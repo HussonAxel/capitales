@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { directories } from '../data/directory'
 import { languages } from '../i18n/language'
-import { indexAnswers, indexLetters, matchText, search } from './answers'
+import { answerId, indexAnswers, indexLetters, matchText, search } from './answers'
 import { advance, defaults, respond, startGame } from './quiz'
 
 const { fr, en } = directories
@@ -30,6 +30,31 @@ describe('index alphabétique', () => {
       { letter: 'P', index: 1, availableIndex: 2 },
       { letter: 'Z', index: 4, availableIndex: -1 },
     ])
+  })
+})
+
+describe('noms courants', () => {
+  it.each([
+    ['GB', ['Angleterre', 'England', 'Grande-Bretagne', 'Great Britain', 'gb']],
+    ['NL', ['Hollande', 'Holland']],
+    ['PG', ['Papouasie', 'Papua']],
+    ['AG', ['Antigua']],
+    ['ST', ['Sao Tomé']],
+    ['KN', ['Saint-Christophe', 'St. Kitts']],
+    ['TT', ['Trinité', 'Trinidad']],
+  ])('admet la partie pour le tout (%s)', (id, answers) => {
+    const game = { ...startGame({ ...defaults, target: 'country' }), deck: [id, 'FR'] }
+    for (const answer of answers) {
+      for (const directory of [fr, en]) {
+        expect(respond(game, answer, directory).phase, answer).toBe('correct')
+      }
+    }
+  })
+
+  it('refuse les nations qui ont une autre capitale et les noms ambigus', () => {
+    for (const answer of ['Écosse', 'Pays de Galles', 'Corée']) {
+      expect(answerId('country', answer), answer).toBeUndefined()
+    }
   })
 })
 

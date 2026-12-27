@@ -98,7 +98,7 @@ export const names: Record<string, Names> = {
   NG: ['Nigeria', 'Abuja'],
   UG: ['Uganda', 'Kampala'],
   RW: ['Rwanda', 'Kigali'],
-  ST: ['São Tomé and Príncipe', 'São Tomé'],
+  ST: ['São Tomé and Príncipe', 'São Tomé', [], ['São Tomé']],
   SN: ['Senegal', 'Dakar'],
   SC: ['Seychelles', 'Victoria', [], ['The Seychelles']],
   SL: ['Sierra Leone', 'Freetown'],
@@ -113,7 +113,7 @@ export const names: Record<string, Names> = {
   ZW: ['Zimbabwe', 'Harare'],
 
   // Amérique du Nord
-  AG: ['Antigua and Barbuda', 'Saint John’s', ['St. John’s']],
+  AG: ['Antigua and Barbuda', 'Saint John’s', ['St. John’s'], ['Antigua']],
   BS: ['Bahamas', 'Nassau', [], ['The Bahamas']],
   BB: ['Barbados', 'Bridgetown'],
   BZ: ['Belize', 'Belmopan'],
@@ -136,7 +136,12 @@ export const names: Record<string, Names> = {
   NI: ['Nicaragua', 'Managua'],
   PA: ['Panama', 'Panama City'],
   DO: ['Dominican Republic', 'Santo Domingo', [], ['The Dominican Republic']],
-  KN: ['Saint Kitts and Nevis', 'Basseterre', [], ['St. Kitts and Nevis']],
+  KN: [
+    'Saint Kitts and Nevis',
+    'Basseterre',
+    [],
+    ['Saint Kitts', 'St. Kitts', 'St. Kitts and Nevis'],
+  ],
   LC: ['Saint Lucia', 'Castries', [], ['St. Lucia']],
   VC: [
     'Saint Vincent and the Grenadines',
@@ -145,7 +150,7 @@ export const names: Record<string, Names> = {
     ['St. Vincent and the Grenadines', 'Saint Vincent', 'St. Vincent'],
   ],
   SV: ['El Salvador', 'San Salvador'],
-  TT: ['Trinidad and Tobago', 'Port of Spain'],
+  TT: ['Trinidad and Tobago', 'Port of Spain', [], ['Trinidad']],
 
   // Amérique du Sud
   AR: ['Argentina', 'Buenos Aires'],
@@ -285,7 +290,14 @@ export const names: Record<string, Names> = {
     'United Kingdom',
     'London',
     [],
-    ['UK', 'The United Kingdom', 'United Kingdom of Great Britain and Northern Ireland'],
+    [
+      'UK',
+      'GB',
+      'England',
+      'Great Britain',
+      'The United Kingdom',
+      'United Kingdom of Great Britain and Northern Ireland',
+    ],
   ],
   RU: ['Russia', 'Moscow', [], ['Russian Federation']],
   SM: ['San Marino', 'San Marino', ['City of San Marino']],
@@ -336,7 +348,7 @@ export const names: Record<string, Names> = {
     [],
     'Ngerulmud lies in the state of Melekeok, on the island of Babeldaob.',
   ],
-  PG: ['Papua New Guinea', 'Port Moresby', [], ['PNG']],
+  PG: ['Papua New Guinea', 'Port Moresby', [], ['PNG', 'Papua']],
   SB: ['Solomon Islands', 'Honiara', [], ['The Solomon Islands', 'Solomons']],
   WS: ['Samoa', 'Apia', [], ['Western Samoa']],
   TO: ['Tonga', 'Nuku’alofa'],
