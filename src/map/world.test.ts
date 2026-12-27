@@ -96,6 +96,34 @@ describe('atlas', () => {
     }
   })
 
+  it('cadre le pays entier et ses voisins', () => {
+    const zoom = (id: string) => initialCamera(overview, { id, point: capitals[id] }, true)
+    for (const id of ['BJ', 'CL', 'FR', 'JP', 'MV', 'MY', 'MZ', 'NR', 'RU', 'VA', 'VN']) {
+      const camera = zoom(id)
+      const country = overview.find((c) => c.id === id)!
+      for (const part of country.parts)
+        if (part.area > country.area * 0.15)
+          expect(
+            part.coordinates[0].every((point) => visible(point as Point, camera)),
+            id,
+          ).toBe(true)
+      const neighbours = visibleShapes(overview, camera).filter(
+        (c) =>
+          c.name &&
+          c.id !== id &&
+          (c.anchor
+            ? visible(c.anchor, camera)
+            : c.geometry.coordinates.some((rings) =>
+                rings[0].some((point) => visible(point as Point, camera)),
+              )),
+      )
+      expect(neighbours.length, id).toBeGreaterThanOrEqual(2)
+    }
+    // Un petit pays reste vu de près, malgré les territoires lointains.
+    expect(zoom('SG').zoom).toBe(20)
+    expect(zoom('FR').zoom).toBeGreaterThan(5)
+  })
+
   it('place les villes admises au bon endroit, y compris les capitales multiples', () => {
     expect(cityFor(placeById.PT, 'Lisboa')).toMatchObject({
       city: 'Lisbonne',

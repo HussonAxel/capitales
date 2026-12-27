@@ -24,6 +24,7 @@ import {
   type World,
 } from '../map/world'
 import { draw } from '../map/draw'
+import type { Point } from '../data/coordinates'
 
 const files = new Map<string, Promise<World>>()
 function loadWorld(file: string) {
@@ -97,8 +98,11 @@ function MapView({
     () => (camera.current.zoom >= 2.6 && detail.current ? detail.current : world),
     [world],
   )
+  // Les noms restent en place quand on fait tourner le globe à la main.
+  const spots = useRef(new Map<string, Point>())
   const paint = useCallback(() => {
-    if (canvas.current) draw(canvas.current, currentMap(), camera.current, selection, expanded)
+    if (canvas.current)
+      draw(canvas.current, currentMap(), camera.current, selection, expanded, spots.current)
   }, [currentMap, selection, expanded])
 
   // Le tracé général reste disponible pendant le chargement du détail.
@@ -125,6 +129,7 @@ function MapView({
     (to: Camera, animate = false) => {
       cancelAnimationFrame(frame.current)
       const from = camera.current
+      if (animate) spots.current.clear()
       if (!animate || reduced || from === to) {
         camera.current = to
         frame.current = requestAnimationFrame(paint)
@@ -140,6 +145,7 @@ function MapView({
         const travel = Math.min(1, distance * 2) * 4 * eased * (1 - eased)
         const scale = from.zoom * (to.zoom / from.zoom) ** eased
         camera.current = t === 1 ? to : { center: route(eased), zoom: scale ** (1 - travel) }
+        spots.current.clear()
         paint()
         if (t < 1) frame.current = requestAnimationFrame(spin)
       }

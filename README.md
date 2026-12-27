@@ -44,6 +44,18 @@ libre saisi.
   les bonnes réponses au premier essai et permet de rejouer toutes les
   associations manquées ou révélées.
 
+## Globe et cartes
+
+- Le petit globe situe la question en cours. Le pays est surligné et un repère
+  marque sa capitale. Faire glisser pour le tourner, utiliser la molette ou
+  deux doigts pour zoomer. Un clic ouvre la carte agrandie.
+- La carte agrandie cadre le pays et nomme ses voisins. Le nom à trouver reste
+  masqué jusqu’à la correction. Ensuite, toucher un autre pays ou le choisir
+  dans la liste montre sa capitale.
+- En extra difficile, le globe reste neutre jusqu’à la correction.
+- Au clavier, les flèches tournent le globe, `+` et `-` règlent le zoom et la
+  touche Début recentre la vue.
+
 ## Sons et animations
 
 Le haut-parleur en haut à droite coupe ou réactive les sons. Le navigateur
@@ -129,4 +141,5 @@ ville témoin pour chaque tracé contesté.
   Les lettres masquées ne deviennent lisibles qu’après validation ou révélation.
   Le réglage système de réduction des animations est respecté.
 - Le globe est [dessiné](src/map/draw.ts) avec [d3-geo](https://d3js.org/d3-geo).
+  [Les noms](src/map/labels.ts) évitent le repère et les pays voisins.
 - Licence de [DM Sans](public/dm-sans-OFL.txt).

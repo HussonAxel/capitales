@@ -42,7 +42,7 @@ export function readWorld(data: Topology<{ countries: GeometryCollection<{ label
       let radius = 0
       for (const point of coordinates[0])
         radius = Math.max(radius, geoDistance(first, point as Point))
-      return { first, radius, coordinates }
+      return { first, radius, coordinates, area: geoArea({ type: 'Polygon', coordinates }) }
     })
     return {
       id,
@@ -59,19 +59,48 @@ export function readWorld(data: Topology<{ countries: GeometryCollection<{ label
 }
 
 export type World = ReturnType<typeof readWorld>
+type Part = World[number]['parts'][number]
 export const maxZoom = 32
 export const globeRadius = 0.45
 
 export function initialCamera(world: World, focus?: Locator, expanded = false): Camera {
   if (!focus) return { center: [12, 20], zoom: 1 }
-  const area = world.find((c) => c.id === focus.id)!.area
-  // Garder les îles isolées dans leur contexte océanique.
-  const ocean =
-    islands.has(focus.id) &&
-    (placeById[focus.id].region === 'oceania' ||
-      ['MV', 'SC', 'MU', 'CV', 'ST', 'KM'].includes(focus.id))
-  const zoom = ocean ? 3 : Math.max(1.6, Math.min(23, 0.55 / Math.sqrt(area)))
-  return { center: focus.point, zoom: expanded ? zoom : 1 }
+  return { center: focus.point, zoom: expanded ? fit(world, focus) : 1 }
+}
+
+// Montrer le pays entier autour du repère, avec au moins deux voisins pour
+// situer une île ou un micro-État. Les territoires lointains, comme la Guyane,
+// l’Alaska ou le Svalbard, n’élargissent pas la vue.
+function fit(world: World, { id, point }: Locator) {
+  const span = ({ coordinates }: Part) => {
+    let near = Math.PI
+    let far = 0
+    for (const vertex of coordinates[0]) {
+      const distance = geoDistance(vertex as Point, point)
+      near = Math.min(near, distance)
+      far = Math.max(far, distance)
+    }
+    return { near, far }
+  }
+  const country = world.find((c) => c.id === id)!
+  const extent = country.parts.flatMap((part) => {
+    const share = part.area / country.area
+    const { near, far } = span(part)
+    return share > 0.01 && near < (share > 0.15 ? 0.45 : 0.17) ? [far] : []
+  })
+  // Une marge laisse voir un morceau de côte, ou le nom d’une île voisine.
+  // Les terres trop lointaines pour entrer dans la vue ne sont pas mesurées.
+  const widest = 1.2
+  const neighbours = world
+    .filter((c) => c.name && c !== country)
+    .map((c) => {
+      if (c.anchor) return 1.4 * geoDistance(c.anchor, point)
+      const close = c.parts.filter((p) => geoDistance(p.first, point) - p.radius < widest / 1.6)
+      return 1.6 * Math.min(...close.map((part) => span(part).near))
+    })
+    .sort((a, b) => a - b)
+  const angle = Math.max(1.12 * Math.max(...extent), neighbours[1])
+  return Math.min(20, 1 / Math.sin(Math.min(angle, widest)))
 }
 
 export function visibleShapes(world: World, camera: Camera) {
