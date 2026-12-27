@@ -8,8 +8,9 @@ import { CountryFacts } from './CountryFacts'
 import { CountryHints } from './CountryHints'
 import { coordinates } from './format'
 
-// La capitale y est contestée ou n’a rien d’officiel : on parle de « ville ».
-const withoutCapital = ['NR', 'PS', 'CH']
+// La capitale y est contestée ou n’a rien d’officiel, ou c’est un chef-lieu : on
+// parle de « ville ».
+const withoutCapital = ['NR', 'PS', 'CH', 'BL', 'MF', 'NC', 'PF', 'PM', 'WF']
 
 interface Props {
   place: Place
@@ -25,6 +26,7 @@ export function CountryDetails({ place, alternative, hidden, compare, explore }:
   const location = cityFor(place, language, alternative)
   const facts = factsFor(place.id, language)
   const neighbours = facts.borders.map((id) => directory.byId[id]).sort(compare)
+  const title = facts.status ?? facts.official
   const hidesCountry = hidden === 'country'
   const country = hidesCountry ? t.countryToFind : place.country
   const city =
@@ -43,12 +45,12 @@ export function CountryDetails({ place, alternative, hidden, compare, explore }:
     >
       <p className="atlas-region">
         <span>{t.regions[place.region]}</span>
-        {!hidesCountry && facts.official && (
+        {!hidesCountry && title && (
           <>
             <span className="atlas-sep" aria-hidden="true">
               ·
             </span>
-            <span className="atlas-official">{facts.official}</span>
+            <span className="atlas-official">{title}</span>
           </>
         )}
       </p>

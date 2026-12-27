@@ -1,0 +1,46 @@
+// Statut des fiches hors ONU, affiché à la place du nom officiel.
+export const statuses: Record<string, string> = {
+  SCT: 'Nation constitutive du Royaume-Uni',
+  WLS: 'Nation constitutive du Royaume-Uni',
+  NIR: 'Nation constitutive du Royaume-Uni',
+  XK: 'Reconnu par une partie des États',
+  TW: 'Gouvernée séparément, revendiquée par la Chine',
+  FO: 'Territoire autonome du Danemark',
+  GL: 'Territoire autonome du Danemark',
+  AX: 'Région autonome de Finlande',
+  GI: 'Territoire britannique, revendiqué par l’Espagne',
+  FK: 'Territoire britannique, revendiqué par l’Argentine',
+  GG: 'Dépendance de la Couronne britannique',
+  IM: 'Dépendance de la Couronne britannique',
+  JE: 'Dépendance de la Couronne britannique',
+  AI: 'Territoire britannique d’outre-mer',
+  BM: 'Territoire britannique d’outre-mer',
+  KY: 'Territoire britannique d’outre-mer',
+  MS: 'Territoire britannique d’outre-mer',
+  SH: 'Territoire britannique d’outre-mer',
+  TC: 'Territoire britannique d’outre-mer',
+  VG: 'Territoire britannique d’outre-mer',
+  AS: 'Territoire des États-Unis',
+  GU: 'Territoire des États-Unis',
+  MP: 'Territoire des États-Unis',
+  PR: 'Territoire des États-Unis',
+  VI: 'Territoire des États-Unis',
+  AW: 'Pays autonome du royaume des Pays-Bas',
+  CW: 'Pays autonome du royaume des Pays-Bas',
+  SX: 'Pays autonome du royaume des Pays-Bas',
+  BL: 'Collectivité française d’outre-mer',
+  MF: 'Collectivité française d’outre-mer',
+  PF: 'Collectivité française d’outre-mer',
+  PM: 'Collectivité française d’outre-mer',
+  WF: 'Collectivité française d’outre-mer',
+  NC: 'Territoire français à statut particulier',
+  CK: 'En libre association avec la Nouvelle-Zélande',
+  NU: 'En libre association avec la Nouvelle-Zélande',
+}
+
+// Frontières que la liste des voisins ne peut pas dire : l’Angleterre n’a pas
+// de fiche.
+export const landBorders: Record<string, string> = {
+  SCT: 'Frontière avec l’Angleterre',
+  WLS: 'Frontière avec l’Angleterre',
+}

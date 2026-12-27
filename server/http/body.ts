@@ -3,7 +3,8 @@ import { HttpServerRequest } from 'effect/http'
 import { ValidationError } from '../../src/shared/schemas.ts'
 import { PayloadTooLargeError } from './errors.ts'
 
-const MAX_JSON_BODY_BYTES = 16 * 1024
+// Une série complète envoyée à la création du compte pèse environ 25 Ko.
+const MAX_JSON_BODY_BYTES = 32 * 1024
 
 /**
  * Lit le corps en s’arrêtant dès que la limite est franchie. Un envoi fragmenté

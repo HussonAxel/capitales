@@ -23,7 +23,7 @@ export function Progress({
   const total = deck.length
   const answered = new Set(results.map((r) => r.id))
   const waiting = Object.keys(game.pending).length
-  const count = idsIn(settings.region).length
+  const count = idsIn(settings).length
   const sizes: Option<Settings['size']>[] = [
     { value: 10, label: t.progress.questions(10) },
     ...(count > 20 ? [{ value: 20 as const, label: t.progress.questions(20) }] : []),

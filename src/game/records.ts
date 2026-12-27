@@ -2,9 +2,10 @@ import type { Settings } from './quiz'
 
 const storageKey = 'meridien:records:v1'
 
-// Deux séries ne se comparent que si tous leurs réglages sont les mêmes.
-function recordKey({ target, region, level, size }: Settings) {
-  return [target, region, level, size].join(':')
+// Deux séries ne se comparent que si tous leurs réglages sont les mêmes. Les
+// records d’avant les nations et territoires restent ceux des États de l’ONU.
+function recordKey({ target, region, unOnly, level, size }: Settings) {
+  return [target, region, level, size, ...(unOnly ? [] : ['all'])].join(':')
 }
 
 function readRecords(): Record<string, unknown> {

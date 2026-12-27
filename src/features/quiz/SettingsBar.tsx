@@ -1,6 +1,6 @@
 import { ArrowRight, Earth, Timer } from 'lucide-react'
 import { Picker, type Option } from '../../components/Picker'
-import { regions } from '../../data/places'
+import { idsIn, regions } from '../../data/places'
 import type { Settings } from '../../game/quiz'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import { LevelIcon } from './LevelIcon'
@@ -12,7 +12,7 @@ interface Props {
 
 export function SettingsBar({ settings, change }: Props) {
   const { t } = useLanguage()
-  const { region, target, level, speedrun } = settings
+  const { region, unOnly, target, level, speedrun } = settings
   const toCapital = target === 'capital'
   const levelChoices: Option<Settings['level']>[] = [
     { value: 'easy', label: t.levels.easy, hint: t.header.easyHint },
@@ -42,6 +42,12 @@ export function SettingsBar({ settings, change }: Props) {
         value={region}
         options={regions.map((value) => ({ value, label: t.regions[value] }))}
         onChange={(region) => change({ region })}
+        toggle={{
+          label: t.header.unOnly,
+          hint: t.header.unOnlyHint(idsIn({ region, unOnly: true }).length),
+          checked: unOnly,
+          onChange: (unOnly) => change({ unOnly }),
+        }}
       >
         <Earth className="menu-icon" size={19} />
         {region === 'north' || region === 'south' ? (

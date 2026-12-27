@@ -8,10 +8,13 @@ import { countryGeo } from './geo.ts'
 describe.each(languages)('fiches pays et anecdotes (%s)', (language) => {
   const { places } = directories[language]
 
-  it('couvre les 195 pays avec des données géographiques et des anecdotes complètes', () => {
-    expect(places).toHaveLength(195)
-    for (const { id } of places) {
+  it('couvre les 231 fiches avec des données géographiques et des anecdotes complètes', () => {
+    expect(places).toHaveLength(231)
+    for (const { id, territory } of places) {
       const facts = factsFor(id, language)
+      // Un territoire annonce son statut, un État son nom officiel.
+      expect(!!facts.status, id).toBe(territory)
+      if (territory) expect(facts.official, id).toBeUndefined()
       expect(facts.population, id).toBeGreaterThan(0)
       expect(facts.area, id).toBeGreaterThan(0)
       expect(facts.languages, id).toHaveLength(countryGeo[id].languages.length)
@@ -39,7 +42,7 @@ describe.each(languages)('fiches pays et anecdotes (%s)', (language) => {
       const facts = factsFor(place.id, language)
       const visibleBeforeAnswer = normalize(
         [
-          facts.official ?? '',
+          facts.official ?? facts.status ?? '',
           ...facts.languages,
           facts.currency,
           facts.demonym,
@@ -67,6 +70,7 @@ it('donne la même forme aux fiches dans les deux langues', () => {
     const en = factsFor(id, 'en')
     expect(!!en.official, id).toBe(!!fr.official)
     expect(!!en.borderNote, id).toBe(!!fr.borderNote)
+    expect(!!en.landBorder, id).toBe(!!fr.landBorder)
     expect(!!directories.en.byId[id].note, id).toBe(!!directories.fr.byId[id].note)
   }
 })

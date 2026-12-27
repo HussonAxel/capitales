@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { idsIn, placeById } from '../../src/data/places'
+import { defaults } from '../../src/game/quiz'
 import { choose, deck, load, saved } from '../helpers'
 
 const speedrun = (page: Page) => page.getByRole('menuitemcheckbox', { name: /^Speedrun/ })
@@ -50,7 +51,8 @@ test('le chrono part à la première lettre, continue après rechargement et fin
 test('un temps moins bon laisse le record, changer de niveau relance la série', async ({
   page,
 }) => {
-  const settings = { level: 'expert', speedrun: true } as const
+  // Un record d’avant les territoires, gardé pour les États de l’ONU.
+  const settings = { level: 'expert', speedrun: true, unOnly: true } as const
   const done = deck.slice(0, 9).map((id) => ({ id, attempts: 1, revealed: false }))
   await page.addInitScript(() => {
     localStorage.setItem('meridien:records:v1', '{"capital:world:expert:10":1000}')
@@ -80,7 +82,7 @@ test.describe('sur téléphone', () => {
   test('le chrono tient avec la plus longue série et des questions en attente', async ({
     page,
   }) => {
-    const ids = idsIn('world')
+    const ids = idsIn(defaults)
     const count = 150
     await load(page, { level: 'expert', speedrun: true, size: 'all' }, ids, {
       results: ids.slice(0, count).map((id) => ({ id, attempts: 1, revealed: false })),

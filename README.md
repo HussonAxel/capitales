@@ -84,8 +84,8 @@ BETTER_AUTH_URL=http://localhost:3001 BETTER_AUTH_SECRET="$(openssl rand -base64
   rate-limiting sur les endpoints d’authentification, re-vérification du mot de
   passe à la suppression du compte.
 - **Effect v4 (`server/`)** : validation stricte par `Schema` sur toutes les
-  entrées/sorties (liste blanche des 195 codes pays, fenêtre anti-triche ±1 jour
-  sur les dates, plafond 16 Ko sur les corps JSON), protection CSRF
+  entrées/sorties (liste blanche des 231 codes de fiches, fenêtre anti-triche ±1 jour
+  sur les dates, plafond 32 Ko sur les corps JSON), protection CSRF
   (`Origin` / `Referer` / `Sec-Fetch-Site` / `Content-Type`), rate-limiting
   `RateLimiter`, requêtes SQLite 100 % paramétrées, permissions `0600` sur la
   base et le secret dev, en-têtes HTTP de sécurité (`CSP`, `X-Frame-Options`,
@@ -225,12 +225,21 @@ site deux fois, sans et avec les comptes, pour tester les deux versions.
 
 ## Données et choix de jeu
 
-Le répertoire de [195 fiches](src/data/places.ts) couvre les 193 membres et les
+Le répertoire de [231 fiches](src/data/places.ts) couvre les 193 membres et les
 deux observateurs permanents présentés par [l’ONU](https://www.un.org/fr/simul%E2%80%99onu/chapitre-2-les-nations-unies-en-bref).
 Le Saint-Siège est représenté par le Vatican. Le découpage reprend les grandes
 zones [M49](https://unstats.un.org/unsd/methodology/m49/) avec deux Amériques.
 L’Amérique du Nord inclut l’Amérique centrale et les Caraïbes. Un pays
 transcontinental n’apparaît que dans une zone.
+
+S’y ajoutent 36 nations et territoires : l’Écosse, le pays de Galles et l’Irlande
+du Nord, le Kosovo, Taïwan, et des territoires autonomes ou d’outre-mer comme le
+Groenland. Ils sont du jeu par défaut. Le réglage « États de l’ONU seulement » du
+menu des zones, ou `un=1` dans l’adresse, revient aux 195 États. Les records
+de temps sont séparés. La fiche d’un territoire affiche [son statut](src/data/territories.ts)
+à la place du nom officiel. N’ont pas de fiche les départements français
+d’outre-mer, l’Angleterre, qui reste acceptée pour le Royaume-Uni, ni les lieux
+sans capitale distincte, comme Hong Kong.
 
 Les graphies françaises s’appuient sur les [noms de pays, territoires et villes du CNIG](https://cnig.gouv.fr/IMG/pdf/liste_pays_territoires_et_villes_du_monde_fev_2025.pdf).
 Les noms officiels et les gentilés sont contrôlés sur la même liste. Les graphies
@@ -243,13 +252,14 @@ dont [l’Afrique du Sud](https://www.gov.za/about-sa/south-africas-provinces),
 et [la Guinée équatoriale](https://www.diplomatie.gouv.fr/fr/information-par-pays/guinee-equatoriale/presentation-de-la-guinee-equatoriale).
 
 [Le script des fiches](scripts/facts.mjs) régénère les populations, les
-superficies, les langues, les monnaies et les frontières. Il corrige ses sources
-là où elles retardent, par exemple avec la liste [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html)
-pour les monnaies.
+superficies, les langues, les monnaies et les frontières. Les populations viennent
+de la Banque mondiale, sinon de l’[ONU](https://population.un.org/wpp/), de
+l’[ONS](https://www.ons.gov.uk/) ou de l’[ÅSUB](https://www.asub.ax/). Le script
+corrige ses sources là où elles retardent, par exemple avec la liste
+[ISO 4217](https://www.iso.org/iso-4217-currency-codes.html) pour les monnaies.
 
-Pour modifier une association, éditer la fiche, conserver le code à deux
-lettres utilisé pour la sauvegarde et relancer les tests. Les noms sont
-maintenus localement.
+Pour modifier une association, éditer la fiche, conserver le code utilisé pour la
+sauvegarde et relancer les tests. Les noms sont maintenus localement.
 
 ## Frontières et repères
 
@@ -262,9 +272,11 @@ Le fichier principal de Natural Earth dessine le contrôle de fait. Il place par
 exemple la Crimée en Russie. [Le script de génération](scripts/atlas.mjs) prend
 donc onze contours dans deux variantes publiées par le même projet, pour suivre
 la position de l’ONU sur l’Ukraine, la Syrie, la Palestine, Chypre, la Somalie
-et le Sahara occidental. Le Kosovo et Taïwan sont dessinés à part. Sous la fiche
-des pays concernés, [une note](src/data/borders.ts) explique le choix. D’autres
-litiges, comme les Kouriles ou l’Essequibo, ne sont pas signalés.
+et le Sahara occidental. Les nations du Royaume-Uni viennent d’un quatrième
+fichier et ne sont dessinées que si elles sont le sujet de la carte. Le Kosovo et
+Taïwan sont dessinés à part. Sous la fiche des pays concernés,
+[une note](src/data/borders.ts) explique le choix. D’autres litiges, comme les
+Kouriles ou l’Essequibo, ne sont pas signalés.
 
 Les repères utilisent les coordonnées de [GeoNames](https://www.geonames.org/)
 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).

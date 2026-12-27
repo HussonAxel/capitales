@@ -12,17 +12,18 @@ import { capitals } from '../src/data/coordinates.ts'
 
 const base = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/'
 const checksums = {
-  '': '239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255',
-  _kor: '0dd7351fd445628d190d40a3f7b756fea21fd058e63e400ad498e4108ea0130c',
-  _pse: 'ec53197338ffdda19bd238d32e309bee2fefbc8cedda368365a62f92d63d8f18',
+  countries: '239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255',
+  countries_kor: '0dd7351fd445628d190d40a3f7b756fea21fd058e63e400ad498e4108ea0130c',
+  countries_pse: 'ec53197338ffdda19bd238d32e309bee2fefbc8cedda368365a62f92d63d8f18',
+  map_units: '57da82be755f4afccd8f3b14251bb2752f5df1395f47d2d86f817470c4a48862',
 }
 
-async function read(variant) {
-  const file = `ne_10m_admin_0_countries${variant}.geojson`
+async function read(name) {
+  const file = `ne_10m_admin_0_${name}.geojson`
   const source = process.argv[2]
     ? readFileSync(join(process.argv[2], file))
     : Buffer.from(await (await fetch(base + file)).arrayBuffer())
-  if (createHash('sha256').update(source).digest('hex') !== checksums[variant])
+  if (createHash('sha256').update(source).digest('hex') !== checksums[name])
     throw new Error('Version de Natural Earth inattendue pour ' + file)
   return JSON.parse(source)
 }
@@ -32,15 +33,15 @@ async function read(variant) {
 // ces contours viennent de deux variantes de Natural Earth. Leur surface totale
 // est identique, sans trou ni double appartenance.
 const replacements = {
-  _kor: ['UKR', 'RUS', 'CYP', 'SOM', 'KAZ', 'MAR', 'SAH'],
-  _pse: ['ISR', 'PSX', 'SYR', 'LBN'],
+  countries_kor: ['UKR', 'RUS', 'CYP', 'SOM', 'KAZ', 'MAR', 'SAH'],
+  countries_pse: ['ISR', 'PSX', 'SYR', 'LBN'],
 }
 // Chypre du Nord, zone tampon, Somaliland et Baïkonour y sont déjà compris.
 const absorbed = ['CYN', 'CNM', 'SOL', 'KAB']
 const codes = { FRA: 'FR', NOR: 'NO', TWN: 'TW', KOS: 'XK' }
 
-const [countries, ...variants] = await Promise.all(
-  ['', ...Object.keys(replacements)].map((variant) => read(variant)),
+const [countries, units, ...variants] = await Promise.all(
+  ['countries', 'map_units', ...Object.keys(replacements)].map(read),
 )
 Object.values(replacements).forEach((ids, i) => {
   for (const id of ids) {
@@ -50,17 +51,35 @@ Object.values(replacements).forEach((ids, i) => {
 })
 countries.features = countries.features.filter((f) => !absorbed.includes(f.properties.ADM0_A3))
 
+// Les nations du Royaume-Uni qui ont une fiche s’ajoutent à son contour entier.
+// Le jeu ne les dessine que lorsqu’elles sont le sujet de la carte.
+const nations = { SCT: 'GB', WLS: 'GB', NIR: 'GB' }
+const nationCodes = new Map()
+for (const f of units.features) {
+  if (!Object.hasOwn(nations, f.properties.GU_A3)) continue
+  nationCodes.set(f, f.properties.GU_A3)
+  countries.features.push(f)
+}
+if (nationCodes.size !== Object.keys(nations).length) throw new Error('Nations introuvables')
+
+const thresholds = {}
 for (const f of countries.features) {
   const p = f.properties
-  f.id = codes[p.ADM0_A3] ?? (p.ISO_A2 !== '-99' ? p.ISO_A2 : p.ADM0_A3)
+  f.id = nationCodes.get(f) ?? codes[p.ADM0_A3] ?? (p.ISO_A2 !== '-99' ? p.ISO_A2 : p.ADM0_A3)
   const label = [p.LABEL_X, p.LABEL_Y].map((x) => +x.toFixed(3))
-  f.properties = geoContains(f, label) ? { label } : {}
+  f.properties = {
+    ...(geoContains(f, label) ? { label } : {}),
+    ...(nationCodes.has(f) ? { within: nations[f.id] } : {}),
+  }
   // Ne retirer que les îlots négligeables à l’échelle de leur pays. Les atolls
   // des Maldives restent, pas les milliers de rochers des côtes norvégiennes.
   const g = f.geometry
   if (g.type !== 'MultiPolygon') continue
   const areas = g.coordinates.map((rings) => geoArea({ type: 'Polygon', coordinates: rings }))
-  const smallest = Math.min(4e-6, 5e-4 * areas.reduce((sum, area) => sum + area))
+  // Une nation garde les mêmes îlots que son pays, traité avant elle.
+  const smallest =
+    thresholds[nations[f.id]] ?? Math.min(4e-6, 5e-4 * areas.reduce((sum, area) => sum + area))
+  thresholds[f.id] = smallest
   g.coordinates = g.coordinates.filter(
     (rings, i) =>
       areas[i] > smallest || (capitals[f.id] && geoDistance(rings[0][0], capitals[f.id]) < 0.025),

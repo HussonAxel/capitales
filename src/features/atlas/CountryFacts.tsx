@@ -46,7 +46,7 @@ export function CountryFacts({ facts, neighbours }: Props) {
           <dd>
             {neighbours.length
               ? t.atlas.neighbours(neighbours.length, !!facts.landlocked)
-              : t.atlas.island}
+              : (facts.landBorder ?? (facts.status ? t.atlas.islands : t.atlas.island))}
           </dd>
         </div>
         <div>

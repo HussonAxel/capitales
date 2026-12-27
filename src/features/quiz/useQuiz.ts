@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSession } from '../../app/session'
-import { idsIn } from '../../data/places'
 import {
   advance,
   currentStreak,
@@ -12,6 +11,7 @@ import {
   type Settings,
 } from '../../game/quiz'
 import { bestTime, recordTime } from '../../game/records'
+import { normalizeSettings } from '../../game/share'
 import { isTimed, runTime, startClock, stopClock } from '../../game/speedrun'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import { formatLocalDate } from '../../shared/stats'
@@ -133,13 +133,12 @@ export function useQuiz() {
   }
 
   function change(patch: Partial<Settings>) {
-    const proposed = { ...settings, ...patch }
+    const proposed = normalizeSettings({ ...settings, ...patch })
     // En speedrun, changer de niveau en route fausserait le record : la série repart.
     if (patch.level && !isTimed(game)) {
       setGame({ ...game, settings: proposed })
       return
     }
-    if (proposed.size === 20 && idsIn(proposed.region).length < 20) proposed.size = 'all'
     const started =
       game.clock ||
       results.length ||

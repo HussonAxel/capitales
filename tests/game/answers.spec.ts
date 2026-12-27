@@ -6,7 +6,7 @@ test('recherche, bande verticale, flèches, complétion, validation et reprise',
   await load(page)
   const field = page.getByRole('combobox')
   await expect(field).toBeFocused()
-  await expect(page.getByRole('option')).toHaveCount(195)
+  await expect(page.getByRole('option')).toHaveCount(231)
   await field.fill('Pa')
   const paris = page.getByRole('option', { name: 'Paris' })
   const kampala = page.getByRole('option', { name: 'Kampala' })
@@ -113,7 +113,7 @@ test('sens inverse, aucune suggestion et changement de niveau sur la même quest
   await expect(page.locator('h1')).toHaveText('Paris')
   await choose(page, 'Zone', 'Europe')
   await page.getByRole('button', { name: 'Commencer' }).click()
-  await expect(page.getByRole('option')).toHaveCount(44)
+  await expect(page.getByRole('option')).toHaveCount(54)
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0')
 })
 

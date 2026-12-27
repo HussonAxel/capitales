@@ -26,9 +26,9 @@ const maps = [
 ] as const
 
 describe('atlas', () => {
-  it.each(maps)('vérifie les contours et les repères des 195 pays sur %s', (_, world) => {
+  it.each(maps)('vérifie les contours et les repères de toutes les fiches sur %s', (_, world) => {
     expect(new Set(world.map((c) => c.id)).size).toBe(world.length)
-    expect(world.filter((c) => c.playable)).toHaveLength(195)
+    expect(world.filter((c) => c.playable)).toHaveLength(231)
     const [named, translated] = Object.values(directories).map(({ mapNames }) =>
       Object.keys(mapNames).sort(),
     )
@@ -58,7 +58,7 @@ describe('atlas', () => {
       expect(x).toBeCloseTo(200)
       expect(y).toBeCloseTo(200)
       expect(
-        visibleShapes(world, camera).some((c) => c.id === id),
+        visibleShapes(world, camera, id).some((c) => c.id === id),
         country,
       ).toBe(true)
     }
@@ -93,6 +93,29 @@ describe('atlas', () => {
     expect(Object.keys(borderNotes).every((id) => placeById[id])).toBe(true)
   })
 
+  it.each(maps)(
+    'dessine une nation du Royaume-Uni seulement quand on la cherche sur %s',
+    (_, world) => {
+      for (const id of ['SCT', 'WLS', 'NIR']) {
+        const nation = world.find((c) => c.id === id)!
+        expect(nation.within).toBe('GB')
+        const focus = { id, point: capitals[id] }
+        const camera = initialCamera(world, focus, true)
+        const ids = (focused?: string) => visibleShapes(world, camera, focused).map((c) => c.id)
+        expect(ids()).not.toContain(id)
+        expect(ids('GB')).not.toContain(id)
+        expect(ids(id).filter((other) => ['GB', 'SCT', 'WLS', 'NIR'].includes(other))).toEqual([
+          'GB',
+          id,
+        ])
+        // Un clic choisit la nation si elle est affichée, sinon le Royaume-Uni.
+        const view = { ...camera, center: nation.label! }
+        expect(countryAt(world, view, 400, 200, 200, focus)).toBe(id)
+        expect(countryAt(world, view, 400, 200, 200)).toBe('GB')
+      }
+    },
+  )
+
   it('conserve les îles des archipels sur le tracé général', () => {
     for (const { id, playable, area, parts } of detail) {
       if (!playable) continue
@@ -105,7 +128,8 @@ describe('atlas', () => {
 
   it('cadre le pays entier et ses voisins', () => {
     const zoom = (id: string) => initialCamera(overview, { id, point: capitals[id] }, true)
-    for (const id of ['BJ', 'CL', 'FR', 'JP', 'MV', 'MY', 'MZ', 'NR', 'RU', 'VA', 'VN']) {
+    const samples = 'BJ CL FR GI GL JP MV MY MZ NIR NR PF RU SCT SX VA VN WLS'
+    for (const id of samples.split(' ')) {
       const camera = zoom(id)
       const country = overview.find((c) => c.id === id)!
       for (const part of country.parts)
@@ -118,6 +142,7 @@ describe('atlas', () => {
         (c) =>
           c.playable &&
           c.id !== id &&
+          c.id !== country.within &&
           (c.anchor
             ? visible(c.anchor, camera)
             : c.geometry.coordinates.some((rings) =>

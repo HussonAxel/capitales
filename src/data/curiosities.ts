@@ -1,4 +1,4 @@
-// Faits géographiques et culturels embarqués pour les 195 pays et leurs capitales.
+// Faits géographiques et culturels embarqués pour les fiches et leurs capitales.
 // Chaque anecdote « country » est rédigée sans mentionner le nom de la capitale
 // afin de rester affichable avant la réponse dans le globe interactif.
 export interface PlaceCuriosity {
@@ -1187,5 +1187,222 @@ export const curiosities: Readonly<Record<string, PlaceCuriosity>> = {
       'Archipel volcanique de 83 îles où est né le saut du Gol (ancêtre du saut à l’élastique) et où l’on parle plus d’une centaine de langues pour 330 000 habitants.',
     capital:
       'Établie sur une baie turquoise de l’île d’Éfaté, elle mêle influences mélanésiennes, francophones et anglophones dans un marché quotidien très animé.',
+  },
+
+  // Nations et territoires (36)
+  SH: {
+    country:
+      'Île isolée de l’Atlantique Sud où Napoléon mourut en exil en 1821. Longtemps accessible par la mer seulement, elle a des vols commerciaux réguliers depuis 2017.',
+    capital:
+      'Serrée au fond d’une vallée étroite, elle est dominée par l’« échelle de Jacob », un escalier de 699 marches qui grimpe jusqu’à un ancien fort.',
+  },
+  AI: {
+    country:
+      'Île plate et corallienne, révoltée en 1967 pour ne plus être gouvernée depuis Saint-Christophe. Son domaine Internet « .ai » lui rapporte une part importante de ses recettes.',
+    capital:
+      'Simple bourg à l’intérieur des terres, elle conserve Wallblake House, une maison de planteur bâtie en 1787.',
+  },
+  AW: {
+    country:
+      'Île aride au large du Venezuela, en marge de la zone habituelle des ouragans, où les alizés couchent les arbres divi-divi.',
+    capital:
+      'Son nom signifie « ville d’Orange », en l’honneur de la maison royale des Pays-Bas. Ses façades pastel mêlent styles néerlandais et caribéen.',
+  },
+  BM: {
+    country:
+      'Archipel de l’Atlantique au climat adouci par le Gulf Stream, connu pour ses plages de sable rose et pour les légendes du triangle maritime qui porte son nom.',
+    capital:
+      'Les hommes d’affaires y portent le bermuda avec veste et cravate. Elle a remplacé Saint-George comme capitale en 1815.',
+  },
+  KY: {
+    country:
+      'Trois îles sans impôt sur le revenu, à la fois grand centre financier et haut lieu de la plongée sous-marine.',
+    capital:
+      'Un seul immeuble du centre, Ugland House, sert d’adresse officielle à des milliers de sociétés.',
+  },
+  CW: {
+    country:
+      'On y parle le papiamento, un créole à base portugaise et espagnole. L’île a donné son nom à une liqueur souvent bleue, parfumée à l’écorce d’une orange amère, la laraha.',
+    capital:
+      'Ses façades néerlandaises colorées sont inscrites au patrimoine mondial de l’UNESCO. Son pont flottant de la reine Emma pivote pour laisser passer les navires.',
+  },
+  GL: {
+    country:
+      'Plus grande île du monde, couverte à près de 80 % par une calotte glaciaire. Faute de routes entre les villes, on s’y déplace en bateau, en avion ou en hélicoptère.',
+    capital:
+      'Fondée en 1728 par le missionnaire Hans Egede, elle réunit environ un tiers de la population de l’île. On observe des baleines dans son fjord.',
+  },
+  MS: {
+    country:
+      'Depuis 1995, les éruptions de la Soufrière Hills ont rendu inhabitable la moitié sud de cette île surnommée « l’émeraude des Caraïbes », en partie pour ses ancêtres irlandais.',
+    capital:
+      'Ensevelie sous les cendres et abandonnée en 1997, cette ville fantôme reste la capitale officielle.',
+  },
+  PR: {
+    country:
+      'Ses habitants, hispanophones, sont citoyens des États-Unis mais n’y votent pas à la présidentielle. El Yunque est la seule forêt tropicale humide des forêts nationales américaines.',
+    capital:
+      'Fondée en 1521, elle garde des rues aux pavés bleutés et le fort El Morro, inscrit au patrimoine mondial de l’UNESCO.',
+  },
+  BL: {
+    country:
+      'Possession suédoise de 1784 à 1878, cette petite île est devenue une destination de luxe. Sa piste d’atterrissage est l’une des plus courtes du monde.',
+    capital:
+      'Nommée en l’honneur du roi Gustave III de Suède, elle affiche encore des noms de rues en suédois.',
+  },
+  MF: {
+    country:
+      'Partie nord d’une île partagée avec les Pays-Bas depuis 1648. Selon la légende, deux marcheurs partis dos à dos auraient tracé la frontière.',
+    capital: 'Les ruines du fort Louis, bâti en 1789, dominent son port et son marché aux épices.',
+  },
+  PM: {
+    country:
+      'Dernier vestige de la Nouvelle-France, à 25 kilomètres de Terre-Neuve. L’archipel a vécu de la pêche à la morue jusqu’au moratoire de 1992.',
+    capital:
+      'Ses maisons de bois colorées disparaissent dans le brouillard plus de cent jours par an. Elle fut un entrepôt d’alcool pendant la Prohibition américaine.',
+  },
+  SX: {
+    country:
+      'Partage une île de 87 km² avec un territoire français, sans contrôle à la frontière. Les avions y frôlent la plage de Maho avant d’atterrir.',
+    capital:
+      'Fondée en 1763 par John Philips, un capitaine écossais au service des Néerlandais, elle occupe une bande de sable entre la mer et un étang salé.',
+  },
+  TC: {
+    country:
+      'Archipel corallien d’une quarantaine d’îles, dont moins de dix sont habitées. Des baleines à bosse longent ses côtes chaque hiver.',
+    capital:
+      'Sur l’île de Grand Turk, elle a vécu du commerce du sel. L’astronaute John Glenn y fut conduit en 1962 après le premier vol orbital américain.',
+  },
+  VI: {
+    country:
+      'Achetées au Danemark en 1917 pour 25 millions de dollars, elles sont le seul territoire américain où l’on roule à gauche.',
+    capital:
+      'Cet ancien port danois de l’île de Saint-Thomas porte le nom d’une reine du Danemark. Sa synagogue a un sol couvert de sable.',
+  },
+  VG: {
+    country:
+      'Une soixantaine d’îles et d’îlots, haut lieu de la voile, où sont immatriculées plusieurs centaines de milliers de sociétés.',
+    capital:
+      'Au creux d’une baie de l’île de Tortola, elle tire son nom de « roads », qui désigne en anglais maritime un mouillage abrité.',
+  },
+  FK: {
+    country:
+      'Plus de 700 îles où vivent des centaines de milliers de manchots et plus de cent moutons par habitant. L’Argentine, qui les revendique, les occupa 74 jours en 1982.',
+    capital:
+      'Elle abrite la cathédrale anglicane la plus australe du monde, à côté d’une arche faite de mâchoires de baleines.',
+  },
+  TW: {
+    country:
+      'Île montagneuse où plus de 200 sommets dépassent 3 000 mètres, et premier fabricant mondial de puces électroniques de pointe.',
+    capital:
+      'Sa tour 101 fut le plus haut gratte-ciel du monde de 2004 à 2010. Une boule d’acier de 660 tonnes y amortit les effets du vent et des séismes.',
+  },
+  AX: {
+    country:
+      'Archipel finlandais de plus de 6 000 îles, de langue suédoise et démilitarisé. Il a son drapeau et ses timbres.',
+    capital:
+      'Seule ville de l’archipel, fondée en 1861, elle porte le nom de l’épouse du tsar Alexandre II. Le quatre-mâts Pommern y est amarré comme musée.',
+  },
+  SCT: {
+    country:
+      'Nation aux quelque 790 îles, des Hébrides aux Shetland. Elle abrite le Ben Nevis, point culminant des îles Britanniques, et le Loch Ness.',
+    capital:
+      'Sa vieille ville médiévale et sa ville nouvelle géorgienne sont inscrites au patrimoine mondial de l’UNESCO. Elle accueille chaque été le Fringe, le plus grand festival d’arts du monde.',
+  },
+  FO: {
+    country:
+      'Dix-huit îles de l’Atlantique Nord où les moutons sont plus nombreux que les habitants. L’un des tunnels qui les relient abrite un rond-point sous la mer.',
+    capital:
+      'Son vieux quartier de Tinganes, aux toits d’herbe, accueille le gouvernement là où se réunissait déjà une assemblée viking.',
+  },
+  GI: {
+    country:
+      'Rocher calcaire de 426 mètres dominant le détroit entre l’Europe et l’Afrique. On y croise les seuls singes sauvages d’Europe.',
+    capital:
+      'La ville occupe le pied du Rocher. La route venant d’Espagne a longtemps traversé la piste de l’aéroport, fermée au passage de chaque avion.',
+  },
+  GG: {
+    country:
+      'Ce bailliage comprend aussi Aurigny, Herm et Sercq, où les voitures sont interdites. Il émet ses propres billets, à parité avec la livre sterling.',
+    capital:
+      'Victor Hugo y décora lui-même Hauteville House, sa maison d’exil devenue musée. Le château Cornet garde le port depuis le XIIIe siècle.',
+  },
+  IM: {
+    country:
+      'Le Tynwald y est réputé le plus ancien parlement du monde encore en activité. L’île est connue pour ses chats sans queue et sa course de motos, le Tourist Trophy.',
+    capital:
+      'Premier port de l’île, elle fait encore rouler sur son front de mer un tramway à chevaux inauguré en 1876.',
+  },
+  NIR: {
+    country:
+      'La Chaussée des Géants y aligne quelque 40 000 colonnes de basalte. Née en 1921 de la partition de l’île, elle compte six comtés.',
+    capital:
+      'Le Titanic fut construit dans ses chantiers navals Harland and Wolff. Un musée raconte son histoire sur le lieu même.',
+  },
+  JE: {
+    country:
+      'Plus grande des îles Anglo-Normandes, à une vingtaine de kilomètres de la Normandie, et berceau de la race bovine laitière qui porte son nom.',
+    capital:
+      'Elle porte le nom d’un ermite martyrisé au VIe siècle. À marée basse, on rejoint à pied le château Elizabeth, bâti sur un îlot.',
+  },
+  XK: {
+    country:
+      'Sa population est l’une des plus jeunes d’Europe. Il utilise l’euro sans faire partie de la zone euro.',
+    capital:
+      'Son monument « Newborn », dévoilé le jour de la proclamation d’indépendance en 2008, est repeint chaque année. Sa bibliothèque nationale est coiffée de 99 coupoles.',
+  },
+  WLS: {
+    country:
+      'Nation celtique au drapeau orné d’un dragon rouge, réputée pour compter plus de châteaux au kilomètre carré que tout autre pays d’Europe.',
+    capital:
+      'L’un des plus grands ports charbonniers du monde au début du XXe siècle, elle n’est capitale officielle que depuis 1955.',
+  },
+  CK: {
+    country:
+      'Quinze îles nommées d’après l’explorateur britannique qui les aborda en 1773. Leurs habitants ont la nationalité néo-zélandaise.',
+    capital:
+      'Elle s’étend sur la côte nord de Rarotonga, une île dont on fait le tour en bus par une route de 32 kilomètres.',
+  },
+  GU: {
+    country:
+      'Plus grande île de Micronésie, « là où commence la journée de l’Amérique ». Les bases militaires en occupent plus du quart.',
+    capital:
+      'Avec un millier d’habitants, ce village est resté la capitale. Des ruines coloniales y entourent la place d’Espagne.',
+  },
+  MP: {
+    country:
+      'Archipel de quatorze îles au bord de la fosse océanique la plus profonde du monde. De l’une d’elles, Tinian, décollèrent les avions qui bombardèrent Hiroshima et Nagasaki.',
+    capital:
+      'Plus grande île et centre du pouvoir de l’archipel, elle fut le théâtre d’une bataille décisive de la guerre du Pacifique en 1944.',
+  },
+  NU: {
+    country:
+      'Surnommée le « Rocher de Polynésie », cette île est un immense atoll soulevé de moins de 2 000 habitants. C’est le premier pays entièrement classé « ciel étoilé ».',
+    capital:
+      'Formée de deux villages, un au nord et un au sud, c’est l’une des plus petites capitales du monde. Des baleines à bosse passent devant ses falaises de juillet à octobre.',
+  },
+  NC: {
+    country:
+      'Son lagon, l’un des plus vastes du monde, est inscrit au patrimoine mondial de l’UNESCO. Son sous-sol détient une part importante des réserves mondiales de nickel.',
+    capital:
+      'Son centre culturel Tjibaou, dessiné par l’architecte Renzo Piano, est consacré à la culture kanak.',
+  },
+  PF: {
+    country:
+      'Quelque 120 îles dispersées sur une étendue marine aussi vaste que l’Europe, de Bora-Bora aux Marquises, où reposent Paul Gauguin et Jacques Brel.',
+    capital:
+      'Premier port de l’île de Tahiti, elle s’anime le soir autour des roulottes, les restaurants ambulants de la place Vai’ete.',
+  },
+  AS: {
+    country:
+      'Seul territoire habité des États-Unis dans l’hémisphère Sud. Ses habitants ont la nationalité américaine sans être citoyens de naissance.',
+    capital:
+      'Son port, l’un des mieux abrités du Pacifique Sud, occupe le cratère effondré d’un ancien volcan.',
+  },
+  WF: {
+    country:
+      'Seul territoire de la République française où règnent trois rois coutumiers, ceux d’Uvea, d’Alo et de Sigave.',
+    capital:
+      'Sur l’île d’Uvea, son palais royal voisine avec une cathédrale de pierre volcanique ornée d’une croix de Malte.',
   },
 }

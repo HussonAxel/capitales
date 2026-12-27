@@ -99,11 +99,11 @@ test('animations de saisie, curseur fluide, défilement liquide et keycaps réac
   // Presser la flèche bas allume le keycap correspondant et fait glisser l’indicateur.
   await field.press('ArrowDown')
   await expect(page.locator('.commands .keycap.pressed')).toHaveCount(1)
-  await expect(page.locator('.choice.active')).toContainText('Panama')
+  await expect(page.locator('.choice.active')).toContainText('Palikir')
 
   // Compléter avec Tab illumine le keycap Tab.
   await field.press('Tab')
-  await expect(field).toHaveValue('Panama')
+  await expect(field).toHaveValue('Palikir')
   await expect(page.locator('.commands .keycap.pressed', { hasText: 'Tab' })).toBeVisible()
 
   // Effacer avec Échap puis boucler vers le bas de la liste avec défilement fluide.

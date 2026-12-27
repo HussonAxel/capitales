@@ -7,17 +7,23 @@ import { placeById } from '../../../data/places'
 // Sur les archipels, un point localise la ville même quand l’île est plus
 // petite qu’un pixel. Le même repère sert à la sélection tactile.
 const islands = new Set(
-  'AG BB BS CV DM FJ FM GD KI KM KN LC MH MU MV NR PW SB SC ST TO TT TV VC VU WS'.split(' '),
+  (
+    'AG AI AS AW AX BB BL BM BS CK CV CW DM FJ FM FO GD GG GU IM JE KI KM KN KY LC MF MH MP MS ' +
+    'MU MV NR NU PF PM PW SB SC SH ST SX TC TO TT TV VC VG VI VU WF WS'
+  ).split(' '),
 )
 
 export type Camera = { center: Point; zoom: number }
 export type Locator = { id: string; point: Point }
 
-export function readWorld(data: Topology<{ countries: GeometryCollection<{ label?: Point }> }>) {
+// `within` : pays dont la nation fait partie, comme l’Écosse au Royaume-Uni.
+type Shapes = GeometryCollection<{ label?: Point; within?: string }>
+
+export function readWorld(data: Topology<{ countries: Shapes }>) {
   const countries = feature(data, data.objects.countries).features.map((shape) => {
     const id = String(shape.id)
     const area = geoArea(shape)
-    const label = shape.properties.label
+    const { label, within } = shape.properties
     const g = shape.geometry
     if (g.type !== 'Polygon' && g.type !== 'MultiPolygon')
       throw new Error('Contour de pays invalide')
@@ -36,6 +42,7 @@ export function readWorld(data: Topology<{ countries: GeometryCollection<{ label
       shape,
       // Les territoires sans fiche dans le jeu sont dessinés, mais pas à deviner.
       playable: Object.hasOwn(placeById, id),
+      within,
       anchor: islands.has(id) ? capitals[id] : undefined,
       parts,
       label: label && geoContains(shape, label) ? label : undefined,
@@ -78,7 +85,7 @@ function fit(world: World, { id, point }: Locator) {
   // Les terres trop lointaines pour entrer dans la vue ne sont pas mesurées.
   const widest = 1.2
   const neighbours = world
-    .filter((c) => c.playable && c !== country)
+    .filter((c) => c.playable && c !== country && !c.within && c.id !== country.within)
     .map((c) => {
       if (c.anchor) return 1.4 * geoDistance(c.anchor, point)
       const close = c.parts.filter((p) => geoDistance(p.first, point) - p.radius < widest / 1.6)
@@ -89,9 +96,12 @@ function fit(world: World, { id, point }: Locator) {
   return Math.min(20, 1 / Math.sin(Math.min(angle, widest)))
 }
 
-export function visibleShapes(world: World, camera: Camera) {
+// Une nation n’apparaît que si elle est le sujet de la carte. Le reste du temps,
+// son pays reste d’un seul tenant.
+export function visibleShapes(world: World, camera: Camera, focus?: string) {
   const viewAngle = Math.asin(1 / camera.zoom)
   return world.flatMap((country) => {
+    if (country.within && country.id !== focus) return []
     const coordinates = country.parts
       .filter(
         ({ first, radius }) =>
@@ -133,7 +143,10 @@ export function countryAt(
   }
   const point = projection.invert!([x, y])
   if (!point) return
-  const country = world.find((c) => c.playable && geoContains(c.shape, point))
+  const inside = (c: World[number]) => c.playable && geoContains(c.shape, point)
+  const selected = world.find((c) => c.id === focus?.id)
+  if (selected?.within && inside(selected)) return selected.id
+  const country = world.find((c) => !c.within && inside(c))
   if (country) return country.id
   let nearest: string | undefined
   let distance = 7

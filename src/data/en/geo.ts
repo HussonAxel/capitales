@@ -1183,4 +1183,184 @@ export const geoTexts: Readonly<Record<string, GeoTexts>> = {
     currency: 'Vanuatu vatu (Vt)',
     demonym: 'Ni-Vanuatu',
   },
+  SH: {
+    languages: ['English'],
+    currency: 'Saint Helena pound (£)',
+    demonym: 'Saint Helenian',
+  },
+  AI: {
+    languages: ['English'],
+    currency: 'Eastern Caribbean dollar ($)',
+    demonym: 'Anguillian',
+  },
+  AW: {
+    languages: ['Dutch', 'Papiamento'],
+    currency: 'Aruban florin (ƒ)',
+    demonym: 'Aruban',
+  },
+  BM: {
+    languages: ['English'],
+    currency: 'Bermudian dollar ($)',
+    demonym: 'Bermudian',
+  },
+  KY: {
+    languages: ['English'],
+    currency: 'Cayman Islands dollar ($)',
+    demonym: 'Caymanian',
+  },
+  CW: {
+    languages: ['Papiamento', 'Dutch', 'English'],
+    currency: 'Caribbean guilder (Cg)',
+    demonym: 'Curaçaoan',
+  },
+  GL: {
+    languages: ['Greenlandic'],
+    currency: 'Danish krone (kr.)',
+    demonym: 'Greenlandic',
+  },
+  MS: {
+    languages: ['English'],
+    currency: 'Eastern Caribbean dollar ($)',
+    demonym: 'Montserratian',
+  },
+  PR: {
+    languages: ['Spanish', 'English'],
+    currency: 'US dollar ($)',
+    demonym: 'Puerto Rican',
+  },
+  BL: {
+    languages: ['French'],
+    currency: 'Euro (€)',
+    demonym: 'Saint Barthélemy Islander',
+  },
+  MF: {
+    languages: ['French'],
+    currency: 'Euro (€)',
+    demonym: 'Saint Martin Islander',
+  },
+  PM: {
+    languages: ['French'],
+    currency: 'Euro (€)',
+    demonym: 'Saint-Pierrais, Miquelonnais',
+  },
+  SX: {
+    languages: ['English', 'Dutch'],
+    currency: 'Caribbean guilder (Cg)',
+    demonym: 'St. Maartener',
+  },
+  TC: {
+    languages: ['English'],
+    currency: 'US dollar ($)',
+    demonym: 'Turks and Caicos Islander',
+  },
+  VI: {
+    languages: ['English'],
+    currency: 'US dollar ($)',
+    demonym: 'Virgin Islander',
+  },
+  VG: {
+    languages: ['English'],
+    currency: 'US dollar ($)',
+    demonym: 'Virgin Islander',
+  },
+  FK: {
+    languages: ['English'],
+    currency: 'Falkland Islands pound (£)',
+    demonym: 'Falkland Islander',
+  },
+  TW: {
+    languages: ['Chinese'],
+    currency: 'New Taiwan dollar ($)',
+    demonym: 'Taiwanese',
+  },
+  AX: {
+    languages: ['Swedish'],
+    currency: 'Euro (€)',
+    demonym: 'Ålander',
+  },
+  SCT: {
+    languages: ['English', 'Scots', 'Scottish Gaelic'],
+    currency: 'British pound (£)',
+    demonym: 'Scottish',
+  },
+  FO: {
+    languages: ['Faroese', 'Danish'],
+    currency: 'Danish krone',
+    demonym: 'Faroese',
+  },
+  GI: {
+    languages: ['English'],
+    currency: 'Gibraltar pound (£)',
+    demonym: 'Gibraltarian',
+  },
+  GG: {
+    languages: ['English', 'French', 'Guernésiais'],
+    currency: 'British pound (£)',
+    demonym: 'Guernseyman, Guernseywoman',
+  },
+  IM: {
+    languages: ['English', 'Manx'],
+    currency: 'British pound (£)',
+    demonym: 'Manx',
+  },
+  NIR: {
+    languages: ['English', 'Irish', 'Scots'],
+    currency: 'British pound (£)',
+    demonym: 'Northern Irish',
+  },
+  JE: {
+    languages: ['English', 'French', 'Jèrriais'],
+    currency: 'British pound (£)',
+    demonym: 'Jerseyman, Jerseywoman',
+  },
+  XK: {
+    languages: ['Albanian', 'Serbian'],
+    currency: 'Euro (€)',
+    demonym: 'Kosovar',
+  },
+  WLS: {
+    languages: ['Welsh', 'English'],
+    currency: 'British pound (£)',
+    demonym: 'Welsh',
+  },
+  CK: {
+    languages: ['English', 'Cook Islands Māori'],
+    currency: 'New Zealand dollar ($)',
+    demonym: 'Cook Islander',
+  },
+  GU: {
+    languages: ['English', 'Chamorro'],
+    currency: 'US dollar ($)',
+    demonym: 'Guamanian',
+  },
+  MP: {
+    languages: ['Carolinian', 'Chamorro', 'English'],
+    currency: 'US dollar ($)',
+    demonym: 'Northern Mariana Islander',
+  },
+  NU: {
+    languages: ['English', 'Niuean'],
+    currency: 'New Zealand dollar ($)',
+    demonym: 'Niuean',
+  },
+  NC: {
+    languages: ['French'],
+    currency: 'CFP franc (₣)',
+    demonym: 'New Caledonian',
+  },
+  PF: {
+    languages: ['French', 'Tahitian'],
+    currency: 'CFP franc (₣)',
+    demonym: 'French Polynesian',
+  },
+  AS: {
+    languages: ['English', 'Samoan'],
+    currency: 'US dollar ($)',
+    demonym: 'American Samoan',
+  },
+  WF: {
+    languages: ['French', 'Wallisian', 'Futunan'],
+    currency: 'CFP franc (₣)',
+    demonym: 'Wallis and Futuna Islander',
+  },
 }

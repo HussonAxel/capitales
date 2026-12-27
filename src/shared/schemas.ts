@@ -1,5 +1,5 @@
 import { Schema } from 'effect'
-import { placeById } from '../data/places.ts'
+import { placeById, places } from '../data/places.ts'
 import { isValidCalendarDate } from './stats.ts'
 
 export const TargetSchema = Schema.Literals(['capital', 'country'])
@@ -11,7 +11,7 @@ export type LevelValue = typeof LevelSchema.Type
 export const PlaceIdSchema = Schema.String.check(
   Schema.makeFilter((id) => Object.hasOwn(placeById, id), {
     title: 'PlaceId',
-    description: 'Code pays ISO-2 reconnu par Capitule',
+    description: 'Code d’une fiche de Capitule',
   }),
 )
 
@@ -42,7 +42,7 @@ export type RecordAnswerInput = typeof RecordAnswerInputSchema.Type
 export const RecordBatchInputSchema = Schema.Struct({
   entries: Schema.Array(RecordAnswerInputSchema).check(
     Schema.isMinLength(1),
-    Schema.isMaxLength(195),
+    Schema.isMaxLength(places.length),
   ),
 })
 

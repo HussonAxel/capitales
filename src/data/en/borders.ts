@@ -19,5 +19,7 @@ export const borderNotes: Record<string, string> = {
   SO: 'Somaliland, which declared independence in 1991, is shown in Somalia, in line with the UN position.',
   SS: abyei,
   SY: 'The Golan Heights, occupied by Israel since 1967, are shown in Syria, in line with the UN position.',
+  TW: 'Taiwan has been governed separately since 1949 and is claimed by China. Most countries, including France, do not recognize it as a state.',
   UA: ukraine,
+  XK: 'Kosovo declared independence in 2008. Around a hundred countries recognize it, including France, but not Serbia. It is not a member of the UN.',
 }

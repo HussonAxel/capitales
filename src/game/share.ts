@@ -30,7 +30,7 @@ function parseBoolean(value: string): boolean | null {
 }
 
 export function normalizeSettings(settings: Settings): Settings {
-  if (settings.size === 20 && idsIn(settings.region).length < 20) {
+  if (settings.size === 20 && idsIn(settings).length < 20) {
     return { ...settings, size: 'all' }
   }
   return settings
@@ -39,6 +39,7 @@ export function normalizeSettings(settings: Settings): Settings {
 export function sameSettings(a: Settings, b: Settings): boolean {
   return (
     a.region === b.region &&
+    a.unOnly === b.unOnly &&
     a.target === b.target &&
     a.level === b.level &&
     a.size === b.size &&
@@ -66,6 +67,13 @@ export function parseSettingsFromSearch(search: string): Settings | null {
   const region = params.get('region')?.trim().toLowerCase()
   if (region && isRegion(region)) {
     next.region = region
+    matched = true
+  }
+
+  const unRaw = params.get('un')?.trim().toLowerCase()
+  const unOnly = unRaw ? parseBoolean(unRaw) : null
+  if (unOnly !== null) {
+    next.unOnly = unOnly
     matched = true
   }
 
@@ -107,6 +115,7 @@ export function formatSettingsSearch(
 
   if (full || settings.target !== defaults.target) params.set('target', settings.target)
   if (full || settings.region !== defaults.region) params.set('region', settings.region)
+  if (settings.unOnly) params.set('un', '1')
   if (full || settings.level !== defaults.level) params.set('level', settings.level)
   if (full || settings.size !== defaults.size) params.set('size', String(settings.size))
   if (settings.speedrun) params.set('speedrun', '1')

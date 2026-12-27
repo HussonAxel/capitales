@@ -53,6 +53,29 @@ test('rotation, zoom et carte agrandie sans réponse jusqu’à la correction', 
   await expect(page.locator('h1')).toHaveText('Italie')
 })
 
+test('la fiche d’une nation donne son statut et garde sa note neutre', async ({ page }) => {
+  await load(page, { target: 'country', level: 'hard' }, ['SCT', ...deck.slice(0, 9)])
+  await expect(page.locator('h1')).toHaveText('Édimbourg')
+  const expand = page.getByRole('button', { name: 'Agrandir la carte' })
+  const modal = page.getByRole('dialog')
+  await expand.click()
+  await expect(modal).toContainText('Pays à trouver')
+  await expect(modal).not.toContainText('Royaume-Uni')
+  await page.keyboard.press('Escape')
+  await page.locator('input').fill('ecosse')
+  await page.locator('input').press('Enter')
+  await expect(page.locator('.game')).toHaveAttribute('data-phase', 'correct')
+  await expand.click()
+  await expect(modal.getByRole('heading', { name: 'Écosse' })).toBeVisible()
+  await expect(modal).toContainText('Nation constitutive du Royaume-Uni')
+  await expect(modal).toContainText('Frontière avec l’Angleterre')
+  await modal.getByRole('combobox').selectOption('XK')
+  await expect(modal).toContainText('Reconnu par une partie des États')
+  await expect(modal).toContainText('Il n’est pas membre de l’ONU')
+  await modal.getByRole('combobox').selectOption('GL')
+  await expect(modal).toContainText('Insulaire')
+})
+
 test('le globe reste neutre en extra difficile et masque le pays en sens inverse', async ({
   page,
 }) => {

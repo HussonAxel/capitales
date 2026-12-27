@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { Effect } from 'effect'
 import { RotateCcw, Target } from 'lucide-react'
 import { useSession } from '../../app/session'
+import { placeById } from '../../data/places'
 import { startGame } from '../../game/quiz'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import type { TargetValue } from '../../shared/schemas'
@@ -67,7 +68,9 @@ export function Practice({ target, setTarget, available }: Props) {
     )
     setBusy(false)
     if (!deck?.placeIds.length) return setEmpty(true)
-    setGame(startGame({ ...game.settings, target, region: 'world' }, [...deck.placeIds]))
+    // Une erreur sur un territoire se révise même si le réglage les écarte.
+    const unOnly = game.settings.unOnly && !deck.placeIds.some((id) => placeById[id].territory)
+    setGame(startGame({ ...game.settings, target, region: 'world', unOnly }, [...deck.placeIds]))
     sounds.select()
     void navigate({ to: '/' })
   }

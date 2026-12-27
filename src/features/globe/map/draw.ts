@@ -65,7 +65,7 @@ export function draw(
   ctx.strokeStyle = '#294dc9'
   ctx.lineWidth = expanded ? 0.85 : Math.max(0.45, Math.min(0.8, size / 450))
   ctx.lineJoin = 'round'
-  const shapes = visibleShapes(world, camera)
+  const shapes = visibleShapes(world, camera, focus?.id)
   const selected = shapes.find((c) => c.id === focus?.id)
   shapes.forEach((country, i) => {
     if (country === selected) return

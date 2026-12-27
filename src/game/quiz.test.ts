@@ -25,18 +25,23 @@ const currentPlace = (game: Game) => placeIn(game, fr)
 const respond = (game: Game, answer: string | null) => respondIn(game, answer, fr)
 
 describe('répertoire', () => {
-  it.each(languages)('couvre les 195 pays en six zones distinctes (%s)', (language) => {
-    const { byId, inRegion, places } = directories[language]
-    expect(Object.keys(byId)).toHaveLength(195)
-    expect(regions.map((region) => inRegion(region).length)).toEqual([195, 54, 23, 12, 48, 44, 14])
+  it.each(languages)('couvre pays et territoires en six zones distinctes (%s)', (language) => {
+    const { byId, inZone, places } = directories[language]
+    expect(Object.keys(byId)).toHaveLength(231)
+    const sizes = (unOnly: boolean) => regions.map((region) => inZone({ region, unOnly }).length)
+    expect(sizes(true)).toEqual([195, 54, 23, 12, 48, 44, 14])
+    expect(sizes(false)).toEqual([231, 55, 38, 13, 49, 54, 22])
     for (const target of ['country', 'capital'] as const) {
       const index = indexAnswers(places, target)
       const canonical = places.map((place) => normalize(place[target]))
-      expect(new Set(canonical).size).toBe(195)
+      // George Town (îles Caïmans) et Georgetown (Guyana).
+      expect(new Set(canonical).size).toBe(target === 'capital' ? 230 : 231)
       for (const place of places) {
         const { id } = place
         const aliases = target === 'capital' ? place.capitalAliases : place.countryAliases
-        expect(search(index, place[target])[0]?.id).toBe(id)
+        const twins = canonical.filter((name) => name === normalize(place[target])).length
+        const found = search(index, place[target]).slice(0, twins)
+        expect(found.map((match) => match.id)).toContain(id)
         for (const text of [place[target], ...aliases]) {
           expect(normalize(text).length).toBeGreaterThan(0)
           expect(acceptedName(target, place, text)).toBe(text)
@@ -48,17 +53,20 @@ describe('répertoire', () => {
     }
   })
 
-  it('ne donne jamais le même nom à deux pays, même d’une langue à l’autre', () => {
+  it('ne donne le même nom à deux fiches que pour George Town et Georgetown', () => {
     for (const target of ['country', 'capital'] as const) {
-      const owners = new Map<string, string>()
+      const owners = new Map<string, Set<string>>()
       for (const place of [...fr.places, ...en.places]) {
         const aliases = target === 'capital' ? place.capitalAliases : place.countryAliases
         for (const text of [place[target], ...aliases]) {
           const key = normalize(text)
-          expect(owners.get(key) ?? place.id, text).toBe(place.id)
-          owners.set(key, place.id)
+          owners.set(key, (owners.get(key) ?? new Set()).add(place.id))
         }
       }
+      const shared = [...owners].filter(([, ids]) => ids.size > 1)
+      expect(shared.map(([key, ids]) => [key, ...ids])).toEqual(
+        target === 'capital' ? [['georgetown', 'GY', 'KY']] : [],
+      )
     }
   })
 
@@ -74,7 +82,7 @@ describe('répertoire', () => {
       after: 'ména',
     })
     expect(search(index, 'portau').map(matchText)).toContain('Port-au-Prince')
-    expect(search(index, '')).toHaveLength(195)
+    expect(search(index, '')).toHaveLength(231)
     expect(search(index, 'zzzzzzz')).toEqual([])
     expect(search(index, 'Lisbon')).toEqual([{ id: 'PT', before: '', hit: 'Lisbon', after: 'ne' }])
     expect(search(index, 'Lisboa')).toEqual([])
@@ -111,12 +119,16 @@ describe('répertoire', () => {
 
 describe('parties', () => {
   it('tire sans répétition des séries courtes et intégrales dans les deux sens', () => {
-    for (const region of regions) {
-      const pool = idsIn(region)
+    const zones = regions.flatMap((region) => [
+      { region, unOnly: false },
+      { region, unOnly: true },
+    ])
+    for (const zone of zones) {
+      const pool = idsIn(zone)
       for (const size of [10, 20, 'all'] as const) {
         for (const target of ['country', 'capital'] as const) {
-          let game = startGame({ ...defaults, region, size, target })
-          const n = Math.min(size === 'all' ? 195 : size, pool.length)
+          let game = startGame({ ...defaults, ...zone, size, target })
+          const n = Math.min(size === 'all' ? 231 : size, pool.length)
           expect(new Set(game.deck).size).toBe(n)
           expect(validGame(game)).toBe(true)
           for (let i = 0; i < n; i++) {
@@ -232,6 +244,20 @@ describe('parties', () => {
     expect(validGame(game)).toBe(true)
     const invented = { ...game.results[0], alternative: 'Londinium' }
     expect(validGame({ ...game, results: [invented, ...game.results.slice(1)] })).toBe(false)
+  })
+
+  it('n’épuise un nom partagé que lorsque ses deux fiches sont placées', () => {
+    const place = (id: string) => ({ id, attempts: 1, revealed: false })
+    const game = (placed: string[], unOnly = false): Game => ({
+      ...startGame({ ...defaults, unOnly }),
+      deck: [...placed, 'FR'],
+      index: placed.length,
+      results: placed.map(place),
+    })
+    expect(respond(game(['GY']), 'Georgetown').mistakes).toBe(1)
+    expect(respond(game(['GY', 'KY']), 'George Town').mistakes).toBe(0)
+    // Sans les territoires, il ne reste que le Guyana.
+    expect(respond(game(['GY'], true), 'Georgetown').mistakes).toBe(0)
   })
 
   it('restaure la série et ignore les sauvegardes inutilisables', () => {

@@ -1,19 +1,19 @@
 import { useMemo, useState } from 'react'
 import {
-  answerId,
+  answerIds,
   indexAnswers,
   indexLetters,
   matchText,
   normalize,
   search,
 } from '../../game/answers'
-import type { Game } from '../../game/quiz'
+import { alreadyPlaced, type Game } from '../../game/quiz'
 import { useLanguage } from '../../i18n/LanguageProvider'
 
 // Les réponses proposées pour la saisie, et celle que le clavier désigne.
 export function useSuggestions({ settings, phase, results }: Game, query: string) {
   const { directory } = useLanguage()
-  const { level, target, region } = settings
+  const { level, target, region, unOnly } = settings
   const easy = level === 'easy'
   const masked = level === 'hard'
   const key = normalize(query)
@@ -21,8 +21,8 @@ export function useSuggestions({ settings, phase, results }: Game, query: string
   const [cursor, setCursor] = useState<number | null>(null)
 
   const index = useMemo(
-    () => indexAnswers(directory.inRegion(region), target),
-    [directory, region, target],
+    () => indexAnswers(directory.inZone({ region, unOnly }), target),
+    [directory, region, unOnly, target],
   )
   const matches = useMemo(() => (visible ? search(index, query) : []), [visible, index, query])
   const placed = useMemo(
@@ -40,8 +40,8 @@ export function useSuggestions({ settings, phase, results }: Game, query: string
   )
 
   const canBrowse = available.length > 0
-  const owner = easy && key ? answerId(target, query) : undefined
-  const reused = owner !== undefined && placed.has(owner)
+  const known = easy && !!key && answerIds(target, query).length > 0
+  const reused = known && alreadyPlaced(settings, query, placed)
   // « UK » doit valider le Royaume-Uni même si la liste ne propose que l’Ukraine.
   // Après avoir placé le Niger, Entrée sur « Niger » ne choisit pas le Nigeria.
   const alias = index.aliases.get(key)
@@ -52,7 +52,7 @@ export function useSuggestions({ settings, phase, results }: Game, query: string
       : (available[0] ?? -1)
   const activeIndex = cursor !== null && available.includes(cursor) ? cursor : initialIndex
   const current = matches[activeIndex]
-  const blocked = easy && !current && (reused || (!owner && matches.length > 0 && !canBrowse))
+  const blocked = easy && !current && (reused || (!known && matches.length > 0 && !canBrowse))
   const completion = current ?? matches[available[0]]
   const canComplete = Boolean(canBrowse && query && completion && query !== matchText(completion))
 

@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { places } from '../../src/data/places.ts'
 import { formatUtcDate } from '../../src/shared/stats.ts'
 import { BASE, cleanups, extractCookieHeader, signUp, startApp } from './helpers.ts'
 
@@ -180,15 +181,34 @@ describe('requêtes hostiles', () => {
       ).status,
     ).toBe(400)
 
-    // Payload > 16 Ko (DoS)
+    // Payload > 32 Ko (DoS)
     const huge = await app.handler(
       new Request(`${BASE}/api/progress/answer`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', origin: BASE, cookie },
-        body: JSON.stringify({ pad: 'x'.repeat(20_000) }),
+        body: JSON.stringify({ pad: 'x'.repeat(40_000) }),
       }),
     )
     expect(huge.status).toBe(413)
+
+    // La plus longue série possible passe en un seul envoi
+    const batch = await app.handler(
+      new Request(`${BASE}/api/progress/batch`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: BASE, cookie },
+        body: JSON.stringify({
+          entries: places.map(({ id }) => ({
+            placeId: id,
+            target: 'country',
+            level: 'expert',
+            attempts: 10,
+            revealed: false,
+            localDate: today,
+          })),
+        }),
+      }),
+    )
+    expect(batch.status).toBe(201)
 
     // Vérifier qu’après les tentatives SQLi, l’enregistrement légitime fonctionne toujours
     expect(

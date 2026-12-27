@@ -123,11 +123,12 @@ export function indexLetters(matches: readonly Match[], used: ReadonlySet<string
 // Une fiche peut être saisie dans les deux langues. On indexe ses variantes
 // une seule fois pour reconnaître une réponse déjà placée à chaque frappe.
 function owners(target: Target) {
-  const ids = new Map<string, string>()
+  const ids = new Map<string, Set<string>>()
   for (const { places } of Object.values(directories)) {
     for (const place of places) {
       for (const label of [place[target], ...aliasesFor(target, place)]) {
-        ids.set(normalize(label), place.id)
+        const key = normalize(label)
+        ids.set(key, (ids.get(key) ?? new Set()).add(place.id))
       }
     }
   }
@@ -136,6 +137,6 @@ function owners(target: Target) {
 
 const byName = { capital: owners('capital'), country: owners('country') }
 
-export function answerId(target: Target, answer: string) {
-  return byName[target].get(normalize(answer))
+export function answerIds(target: Target, answer: string) {
+  return [...(byName[target].get(normalize(answer)) ?? [])]
 }

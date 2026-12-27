@@ -22,9 +22,15 @@ const levels: Record<Level, string> = {
 
 // Questions dont la réponse n’est pas une capitale ordinaire.
 const specialPrompts: Partial<Record<string, string>> = {
+  BL: 'Trouve le chef-lieu',
   CH: 'Trouve la ville fédérale',
+  MF: 'Trouve le chef-lieu',
+  NC: 'Trouve le chef-lieu',
   NR: 'Trouve le siège du gouvernement',
+  PF: 'Trouve le chef-lieu',
+  PM: 'Trouve le chef-lieu',
   PS: 'Trouve la ville associée',
+  WF: 'Trouve le chef-lieu',
   ZA: 'Trouve une des capitales',
 }
 
@@ -129,6 +135,8 @@ export const fr = {
     settings: 'Réglages de la partie',
     direction: 'Sens',
     region: 'Zone',
+    unOnly: 'États de l’ONU seulement',
+    unOnlyHint: (count: number) => `${count} pays, sans les territoires`,
     shortNorth: 'Am. Nord',
     shortSouth: 'Am. Sud',
     level: 'Difficulté',
@@ -165,7 +173,7 @@ export const fr = {
 
   help: {
     title: 'Comment jouer ?',
-    goal: 'Associe chaque pays à sa capitale, ou inverse le sens du jeu. Choisis une zone et la longueur de ta série.',
+    goal: 'Associe chaque pays à sa capitale, ou inverse le sens du jeu. Choisis une zone et la longueur de ta série. Des nations et territoires comme l’Écosse ou le Groenland complètent les pays. Le menu des zones permet de jouer sans eux.',
     globe:
       'Fais tourner le globe en glissant, agrandis-le d’un clic et zoome à la molette ou avec deux doigts. Le pays est en jaune, le point indique la ville. En extra difficile, ces repères apparaissent après la correction.',
     easy: 'Clique sur un nom, utilise l’index A–Z ou les flèches ↑ ↓ puis Entrée. La touche Tab complète ta saisie. Les réponses déjà placées sont marquées et ne peuvent plus être réutilisées.',
@@ -245,6 +253,7 @@ export const fr = {
     billion: 'Md',
     million: 'M',
     island: 'État insulaire',
+    islands: 'Insulaire',
     neighbours: (count: number, landlocked: boolean) =>
       `${count} voisin${count > 1 ? 's' : ''}${landlocked ? ' · enclavé' : ''}`,
     coordinates: 'Coordonnées approximatives du repère',
@@ -276,6 +285,7 @@ export const fr = {
     creditCities: 'Repères',
     creditPopulation: 'Population',
     worldBank: 'Banque mondiale',
+    un: 'ONU',
   },
 
   summary: {

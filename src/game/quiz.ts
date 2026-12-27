@@ -1,13 +1,12 @@
 import type { Directory } from '../data/directory'
-import { idsIn, placeById, regions, type Region } from '../data/places'
+import { idsIn, inZone, placeById, regions, type Zone } from '../data/places'
 import { validClock, type Clock } from './speedrun'
-import { acceptedName, answerId, namesFor, normalize, type Target } from './answers'
+import { acceptedName, answerIds, namesFor, normalize, type Target } from './answers'
 
 export const levels = ['easy', 'hard', 'expert'] as const
 export type Level = (typeof levels)[number]
 
-export interface Settings {
-  region: Region
+export interface Settings extends Zone {
   target: Target
   level: Level
   size: 10 | 20 | 'all'
@@ -17,6 +16,8 @@ export interface Settings {
 
 export const defaults: Settings = {
   region: 'world',
+  // Les nations et territoires hors ONU sont du jeu, sauf demande contraire.
+  unOnly: false,
   target: 'capital',
   level: 'easy',
   size: 10,
@@ -44,7 +45,7 @@ export interface Game {
 }
 
 export function startGame(settings: Settings, reviewIds?: string[]): Game {
-  const ids = reviewIds ? [...reviewIds] : idsIn(settings.region)
+  const ids = reviewIds ? [...reviewIds] : idsIn(settings)
   for (let i = ids.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[ids[i], ids[j]] = [ids[j], ids[i]]
@@ -83,6 +84,13 @@ export function reviewErrors(game: Game) {
   return ids.length ? startGame(game.settings, ids) : game
 }
 
+// « George Town » et « Georgetown » se saisissent de la même façon : un nom est
+// épuisé quand toutes ses fiches en jeu sont placées.
+export function alreadyPlaced(settings: Settings, answer: string, placed: ReadonlySet<string>) {
+  const ids = answerIds(settings.target, answer).filter((id) => inZone(placeById[id], settings))
+  return ids.length > 0 && ids.every((id) => placed.has(id))
+}
+
 // Une seule transition valide la réponse. Les doubles clics et les touches
 // répétées pendant le retour visuel ne modifient pas le score.
 export function respond(game: Game, answer: string | null, directory: Directory): Game {
@@ -94,8 +102,8 @@ export function respond(game: Game, answer: string | null, directory: Directory)
     if (!normalize(answer)) return game
     if (!label) {
       if (game.settings.level === 'easy') {
-        const id = answerId(target, answer)
-        if (id && game.results.some((result) => result.id === id)) return game
+        const placed = new Set(game.results.map((result) => result.id))
+        if (alreadyPlaced(game.settings, answer, placed)) return game
       }
       return { ...game, mistakes: game.mistakes + 1 }
     }
@@ -156,6 +164,7 @@ export function validGame(value: unknown): value is Game {
     !['country', 'capital'].includes(settings.target) ||
     ![10, 20, 'all'].includes(settings.size) ||
     typeof settings.speedrun !== 'boolean' ||
+    typeof settings.unOnly !== 'boolean' ||
     !validClock(clock) ||
     typeof review !== 'boolean' ||
     !Number.isSafeInteger(mistakes) ||
@@ -173,7 +182,7 @@ export function validGame(value: unknown): value is Game {
   )
     return false
 
-  const allowed = new Set(idsIn(settings.region))
+  const allowed = new Set(idsIn(settings))
   const size = settings.size === 'all' ? allowed.size : Math.min(settings.size, allowed.size)
   if ((!review && deck.length !== size) || deck.length > size) return false
   if (new Set(deck).size !== deck.length || !deck.every((id) => allowed.has(id))) return false

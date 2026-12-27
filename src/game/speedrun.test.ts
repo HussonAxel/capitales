@@ -58,6 +58,7 @@ describe('speedrun', () => {
     recordTime(settings, 0)
     expect(bestTime(settings)).toBe(30_000)
     expect(bestTime({ ...settings, level: 'expert' })).toBeUndefined()
+    expect(bestTime({ ...settings, unOnly: true })).toBeUndefined()
     recordTime(settings, 20_000)
     expect(bestTime(settings)).toBe(20_000)
 
@@ -65,6 +66,12 @@ describe('speedrun', () => {
     expect(isRecord(stopClock(finished, 25_000))).toBe(true)
     expect(isRecord(stopClock(finished, 25_000, 30_000))).toBe(true)
     expect(isRecord(stopClock(finished, 25_000, 20_000))).toBe(false)
+  })
+
+  it('rattache les records d’avant les territoires aux États de l’ONU', () => {
+    localStorage.setItem('meridien:records:v1', '{"capital:world:easy:10":25000}')
+    expect(bestTime({ ...settings, unOnly: true })).toBe(25_000)
+    expect(bestTime(settings)).toBeUndefined()
   })
 
   it('survit à des records illisibles ou à un stockage bloqué', () => {
@@ -82,10 +89,16 @@ describe('speedrun', () => {
     save(started)
     expect(restore()).toEqual(started)
 
-    const old = startGame(defaults)
-    const { speedrun: _, ...oldSettings } = old.settings
-    save({ ...old, settings: oldSettings } as Game)
-    expect(restore()).toEqual(old)
+    // Une série complète d’alors n’a que les 195 États, les autres suivent le
+    // nouveau réglage par défaut.
+    for (const old of [
+      startGame(defaults),
+      startGame({ ...defaults, size: 'all', unOnly: true }),
+    ]) {
+      const { speedrun: _, unOnly: __, ...oldSettings } = old.settings
+      save({ ...old, settings: oldSettings } as Game)
+      expect(restore()).toEqual(old)
+    }
     expect(validGame({ ...started, clock: { startedAt: 'hier' } })).toBe(false)
   })
 

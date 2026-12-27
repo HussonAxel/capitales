@@ -1,4 +1,4 @@
-// Noms anglais des 195 fiches. La structure reste celle de ../places.ts, qui
+// Noms anglais des fiches. La structure reste celle de ../places.ts, qui
 // fixe les codes et les zones. Les graphies alternatives comptent pour le même
 // point, comme en français.
 type Names = [
@@ -354,4 +354,58 @@ export const names: Record<string, Names> = {
   TO: ['Tonga', 'Nuku’alofa'],
   TV: ['Tuvalu', 'Funafuti'],
   VU: ['Vanuatu', 'Port Vila'],
+
+  // Nations et territoires
+  SH: ['Saint Helena', 'Jamestown', [], ['St. Helena']],
+  AI: ['Anguilla', 'The Valley'],
+  AW: ['Aruba', 'Oranjestad'],
+  BM: ['Bermuda', 'Hamilton'],
+  KY: ['Cayman Islands', 'George Town', [], ['The Cayman Islands', 'Caymans']],
+  CW: ['Curaçao', 'Willemstad'],
+  GL: ['Greenland', 'Nuuk', ['Godthåb']],
+  MS: [
+    'Montserrat',
+    'Plymouth',
+    ['Brades'],
+    [],
+    'Plymouth, buried by a volcano, has been evacuated since 1997 but remains the official capital. The government sits in Brades.',
+  ],
+  PR: ['Puerto Rico', 'San Juan'],
+  BL: [
+    'Saint Barthélemy',
+    'Gustavia',
+    [],
+    ['St. Barthélemy', 'Saint Barts', 'St. Barts', 'St. Barths'],
+  ],
+  MF: ['Saint Martin', 'Marigot', [], ['St. Martin']],
+  PM: ['Saint Pierre and Miquelon', 'Saint-Pierre', ['St. Pierre'], ['St. Pierre and Miquelon']],
+  SX: ['Sint Maarten', 'Philipsburg', [], ['St. Maarten']],
+  TC: ['Turks and Caicos Islands', 'Cockburn Town', [], ['Turks and Caicos']],
+  VI: [
+    'US Virgin Islands',
+    'Charlotte Amalie',
+    [],
+    ['United States Virgin Islands', 'American Virgin Islands', 'USVI'],
+  ],
+  VG: ['British Virgin Islands', 'Road Town', [], ['BVI']],
+  FK: ['Falkland Islands', 'Stanley', ['Port Stanley'], ['Falklands', 'Malvinas']],
+  TW: ['Taiwan', 'Taipei', [], ['Formosa']],
+  AX: ['Åland Islands', 'Mariehamn', ['Maarianhamina'], ['Åland']],
+  SCT: ['Scotland', 'Edinburgh'],
+  FO: ['Faroe Islands', 'Tórshavn', ['Thorshavn'], ['The Faroe Islands', 'Faroes']],
+  GI: ['Gibraltar', 'Gibraltar'],
+  GG: ['Guernsey', 'Saint Peter Port', ['St. Peter Port']],
+  IM: ['Isle of Man', 'Douglas'],
+  NIR: ['Northern Ireland', 'Belfast'],
+  JE: ['Jersey', 'Saint Helier', ['St. Helier']],
+  XK: ['Kosovo', 'Pristina', ['Prishtina']],
+  WLS: ['Wales', 'Cardiff', [], ['Cymru']],
+  CK: ['Cook Islands', 'Avarua', [], ['The Cook Islands']],
+  GU: ['Guam', 'Hagåtña', ['Agana']],
+  MP: ['Northern Mariana Islands', 'Saipan', ['Capitol Hill'], ['Northern Marianas']],
+  NU: ['Niue', 'Alofi'],
+  NC: ['New Caledonia', 'Nouméa'],
+  PF: ['French Polynesia', 'Papeete'],
+  AS: ['American Samoa', 'Pago Pago', ['Fagatogo'], ['Eastern Samoa']],
+  WF: ['Wallis and Futuna', 'Mata-Utu'],
 }

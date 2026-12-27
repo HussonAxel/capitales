@@ -27,7 +27,7 @@ function read(
   })
   const focus = { id, point: capitals[id] }
   const view = camera ?? initialCamera(world, focus, true)
-  const shapes = visibleShapes(world, view)
+  const shapes = visibleShapes(world, view, id)
   const land = survey(ctx, size)
   const path = geoPath(project(view, size), land.context)
   shapes.forEach((country, i) => {

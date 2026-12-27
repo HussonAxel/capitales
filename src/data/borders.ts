@@ -22,5 +22,7 @@ export const borderNotes: Record<string, string> = {
   SO: 'Le Somaliland, qui a proclamé son indépendance en 1991, est représenté en Somalie, selon la position de l’ONU.',
   SS: abyei,
   SY: 'Le Golan, occupé par Israël depuis 1967, est représenté en Syrie, selon la position de l’ONU.',
+  TW: 'Taïwan est gouvernée séparément depuis 1949 et revendiquée par la Chine. La plupart des pays, dont la France, ne la reconnaissent pas comme un État.',
   UA: ukraine,
+  XK: 'Le Kosovo a proclamé son indépendance en 2008. Une centaine d’États le reconnaissent, dont la France, mais pas la Serbie. Il n’est pas membre de l’ONU.',
 }

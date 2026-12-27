@@ -1183,4 +1183,219 @@ export const curiosities: Readonly<Record<string, PlaceCuriosity>> = {
     capital:
       'On a turquoise bay of the island of Efate, it blends Melanesian, French-speaking and English-speaking influences in a very lively daily market.',
   },
+
+  // Nations et territoires (36)
+  SH: {
+    country:
+      'A remote South Atlantic island where Napoleon died in exile in 1821. Long reachable only by sea, it has had regular commercial flights since 2017.',
+    capital:
+      'Squeezed into a narrow valley, it lies below “Jacob’s Ladder”, a staircase of 699 steps climbing to an old fort.',
+  },
+  AI: {
+    country:
+      'A flat coral island that rebelled in 1967 against being governed from Saint Kitts. Its “.ai” internet domain brings in a large share of its revenue.',
+    capital: 'A small inland town, it is home to Wallblake House, a planter’s house built in 1787.',
+  },
+  AW: {
+    country:
+      'An arid island off Venezuela, on the edge of the usual hurricane belt, where the trade winds bend the divi-divi trees.',
+    capital:
+      'Its name means “Orange Town”, after the Dutch royal house. Its pastel façades mix Dutch and Caribbean styles.',
+  },
+  BM: {
+    country:
+      'An Atlantic archipelago warmed by the Gulf Stream, known for its pink sand beaches and the legends of the triangle named after it.',
+    capital:
+      'Businessmen here wear Bermuda shorts with a jacket and tie. It replaced St. George’s as the capital in 1815.',
+  },
+  KY: {
+    country:
+      'Three islands with no income tax, both a major financial center and a top spot for scuba diving.',
+    capital:
+      'A single downtown building, Ugland House, is the registered address of thousands of companies.',
+  },
+  CW: {
+    country:
+      'People here speak Papiamento, a creole based on Portuguese and Spanish. The island gave its name to an often blue liqueur flavored with the peel of a bitter orange, the laraha.',
+    capital:
+      'Its colorful Dutch façades are a UNESCO World Heritage Site. Its floating Queen Emma Bridge swings open to let ships through.',
+  },
+  GL: {
+    country:
+      'The world’s largest island, almost 80% covered by an ice sheet. With no roads between towns, people travel by boat, plane or helicopter.',
+    capital:
+      'Founded in 1728 by the missionary Hans Egede, it is home to about a third of the island’s population. Whales can be seen in its fjord.',
+  },
+  MS: {
+    country:
+      'Since 1995, eruptions of the Soufrière Hills volcano have made the southern half uninhabitable. It is nicknamed the “Emerald Isle of the Caribbean”, partly for its Irish ancestry.',
+    capital:
+      'Buried under ash and abandoned in 1997, this ghost town is still the official capital.',
+  },
+  PR: {
+    country:
+      'Its Spanish-speaking people are US citizens but cannot vote there for president. El Yunque is the only tropical rainforest in the US national forests.',
+    capital:
+      'Founded in 1521, it still has streets of blue cobblestones and the El Morro fort, a UNESCO World Heritage Site.',
+  },
+  BL: {
+    country:
+      'A Swedish possession from 1784 to 1878, this small island is now a luxury destination. Its runway is one of the shortest in the world.',
+    capital: 'Named after King Gustav III of Sweden, it still has street signs in Swedish.',
+  },
+  MF: {
+    country:
+      'The northern part of an island shared with the Netherlands since 1648. Legend has it that two walkers setting off back to back drew the border.',
+    capital: 'The ruins of Fort Louis, built in 1789, overlook its harbor and its spice market.',
+  },
+  PM: {
+    country:
+      'The last remnant of New France, 25 kilometers off Newfoundland. The archipelago lived on cod fishing until the 1992 moratorium.',
+    capital:
+      'Its colorful wooden houses vanish in fog more than a hundred days a year. It was a liquor warehouse during American Prohibition.',
+  },
+  SX: {
+    country:
+      'It shares an 87 km² island with a French territory, with no border checks. Planes skim Maho Beach just before landing.',
+    capital:
+      'Founded in 1763 by John Philips, a Scottish captain in Dutch service, it sits on a strip of sand between the sea and a salt pond.',
+  },
+  TC: {
+    country:
+      'A coral archipelago of some forty islands, fewer than ten of them inhabited. Humpback whales pass along its coasts every winter.',
+    capital:
+      'On the island of Grand Turk, it once lived on the salt trade. Astronaut John Glenn was taken there in 1962 after the first American orbital flight.',
+  },
+  VI: {
+    country:
+      'Bought from Denmark in 1917 for 25 million dollars, they are the only US territory where people drive on the left.',
+    capital:
+      'This former Danish port on the island of Saint Thomas is named after a queen of Denmark. Its synagogue has a floor covered in sand.',
+  },
+  VG: {
+    country:
+      'Some sixty islands and islets, a sailing paradise where several hundred thousand companies are registered.',
+    capital:
+      'Set in a bay on the island of Tortola, it takes its name from “roads”, a nautical term for a sheltered anchorage.',
+  },
+  FK: {
+    country:
+      'More than 700 islands, with hundreds of thousands of penguins and over a hundred sheep per person. Argentina, which claims them, occupied them for 74 days in 1982.',
+    capital:
+      'It has the world’s southernmost Anglican cathedral, next to an arch made of whale jawbones.',
+  },
+  TW: {
+    country:
+      'A mountainous island with more than 200 peaks above 3,000 meters, and the world’s leading maker of advanced computer chips.',
+    capital:
+      'Its 101 tower was the world’s tallest skyscraper from 2004 to 2010. A 660-tonne steel ball inside it dampens the effects of wind and earthquakes.',
+  },
+  AX: {
+    country:
+      'A Finnish archipelago of more than 6,000 islands, Swedish-speaking and demilitarized. It has its own flag and stamps.',
+    capital:
+      'The archipelago’s only town, founded in 1861, is named after the wife of Tsar Alexander II. The four-masted ship Pommern is moored there as a museum.',
+  },
+  SCT: {
+    country:
+      'A nation of some 790 islands, from the Hebrides to Shetland. It is home to Ben Nevis, the highest point in the British Isles, and to Loch Ness.',
+    capital:
+      'Its medieval Old Town and Georgian New Town are a UNESCO World Heritage Site. Every summer it hosts the Fringe, the world’s largest arts festival.',
+  },
+  FO: {
+    country:
+      'Eighteen North Atlantic islands with more sheep than people. One of the tunnels linking them has a roundabout under the sea.',
+    capital:
+      'Its old quarter of Tinganes, with its grass roofs, houses the government where a Viking assembly once met.',
+  },
+  GI: {
+    country:
+      'A 426-meter limestone rock overlooking the strait between Europe and Africa, home to Europe’s only wild monkeys.',
+    capital:
+      'The town lies at the foot of the Rock. The road from Spain long crossed the airport runway, closing for every plane.',
+  },
+  GG: {
+    country:
+      'This bailiwick also includes Alderney, Herm and Sark, where cars are banned. It issues its own banknotes, at par with the pound sterling.',
+    capital:
+      'Victor Hugo decorated Hauteville House, his home in exile and now a museum, himself. Castle Cornet has guarded the harbor since the 13th century.',
+  },
+  IM: {
+    country:
+      'Its Tynwald is said to be the oldest parliament in the world still in operation. The island is known for its tailless cats and its motorcycle race, the Tourist Trophy.',
+    capital:
+      'The island’s main port still runs horse-drawn trams, opened in 1876, along its seafront.',
+  },
+  NIR: {
+    country:
+      'The Giant’s Causeway lines up some 40,000 basalt columns here. Created in 1921 when the island was partitioned, it has six counties.',
+    capital:
+      'The Titanic was built in its Harland and Wolff shipyards. A museum tells the ship’s story on the very spot.',
+  },
+  JE: {
+    country:
+      'The largest of the Channel Islands, some twenty kilometers from Normandy, and the home of the dairy cattle breed that bears its name.',
+    capital:
+      'It is named after a hermit martyred in the 6th century. At low tide, you can walk to Elizabeth Castle, built on an islet.',
+  },
+  XK: {
+    country:
+      'Its population is one of the youngest in Europe. It uses the euro without being part of the euro area.',
+    capital:
+      'Its “Newborn” monument, unveiled on the day independence was declared in 2008, is repainted every year. Its national library is topped with 99 domes.',
+  },
+  WLS: {
+    country:
+      'A Celtic nation with a red dragon on its flag, said to have more castles per square kilometer than any other country in Europe.',
+    capital:
+      'One of the world’s largest coal ports in the early 20th century, it has only been the official capital since 1955.',
+  },
+  CK: {
+    country:
+      'Fifteen islands named after the British explorer who reached them in 1773. Their people are New Zealand citizens.',
+    capital:
+      'It lies on the north coast of Rarotonga, an island you can circle by bus on a 32-kilometer road.',
+  },
+  GU: {
+    country:
+      'The largest island in Micronesia, “where America’s day begins”. Military bases take up more than a quarter of it.',
+    capital:
+      'With about a thousand residents, this village has remained the capital. Colonial ruins surround its Plaza de España.',
+  },
+  MP: {
+    country:
+      'An archipelago of fourteen islands beside the deepest ocean trench in the world. The planes that bombed Hiroshima and Nagasaki took off from one of them, Tinian.',
+    capital:
+      'The archipelago’s largest island and seat of power, it saw a decisive battle of the Pacific War in 1944.',
+  },
+  NU: {
+    country:
+      'Nicknamed the “Rock of Polynesia”, this island is a huge raised atoll with fewer than 2,000 people. It was the first whole country certified as a dark sky place.',
+    capital:
+      'Made up of two villages, one north and one south, it is one of the world’s smallest capitals. Humpback whales pass its cliffs from July to October.',
+  },
+  NC: {
+    country:
+      'Its lagoon, one of the largest in the world, is a UNESCO World Heritage Site. It also holds a large share of the world’s nickel reserves.',
+    capital:
+      'Its Tjibaou Cultural Centre, designed by the architect Renzo Piano, is devoted to Kanak culture.',
+  },
+  PF: {
+    country:
+      'Some 120 islands scattered over an area of sea as large as Europe, from Bora Bora to the Marquesas, where Paul Gauguin and Jacques Brel are buried.',
+    capital:
+      'The main port of the island of Tahiti, it comes alive in the evening around the food trucks of Place Vai’ete.',
+  },
+  AS: {
+    country:
+      'The only inhabited US territory in the Southern Hemisphere. Its people are US nationals but not citizens by birth.',
+    capital:
+      'Its harbor, one of the most sheltered in the South Pacific, fills the collapsed crater of an ancient volcano.',
+  },
+  WF: {
+    country:
+      'The only territory of the French Republic with three customary kings, those of Uvea, Alo and Sigave.',
+    capital:
+      'On the island of Uvea, its royal palace stands next to a cathedral of volcanic stone bearing a Maltese cross.',
+  },
 }

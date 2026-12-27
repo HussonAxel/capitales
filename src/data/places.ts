@@ -1,4 +1,4 @@
-// Un enregistrement par pays. Les graphies alternatives comptent pour le même point.
+// Un enregistrement par fiche. Les graphies alternatives comptent pour le même point.
 // Les noms anglais sont dans en/places.ts. L’interface passe par directory.ts.
 export const regions = ['world', 'africa', 'north', 'south', 'asia', 'europe', 'oceania'] as const
 
@@ -12,6 +12,8 @@ export interface Place {
   capital: string
   countryAliases: string[]
   capitalAliases: string[]
+  // Hors des 193 membres et deux observateurs de l’ONU.
+  territory: boolean
   note?: string
 }
 
@@ -432,22 +434,105 @@ const groups: Record<Continent, Entry[]> = {
   ],
 }
 
-export const places: Place[] = (Object.keys(groups) as Continent[]).flatMap((region) =>
-  groups[region].map(([id, country, capital, capitalAliases = [], countryAliases = [], note]) => ({
-    id,
-    country,
-    capital,
-    capitalAliases,
-    countryAliases,
-    region,
-    note,
-  })),
-)
+// Nations et territoires ajoutés aux États de l’ONU. Leur statut est dans
+// territories.ts. Un réglage permet de jouer sans eux.
+const extras: Record<Continent, Entry[]> = {
+  africa: [['SH', 'Sainte-Hélène', 'Jamestown']],
+  north: [
+    ['AI', 'Anguilla', 'The Valley'],
+    ['AW', 'Aruba', 'Oranjestad'],
+    ['BM', 'Bermudes', 'Hamilton'],
+    ['KY', 'Îles Caïmans', 'George Town', [], ['Caïmans']],
+    ['CW', 'Curaçao', 'Willemstad'],
+    ['GL', 'Groenland', 'Nuuk', ['Godthåb']],
+    [
+      'MS',
+      'Montserrat',
+      'Plymouth',
+      ['Brades'],
+      [],
+      'Plymouth, ensevelie par un volcan, est évacuée depuis 1997 mais reste la capitale officielle. Le gouvernement siège à Brades.',
+    ],
+    ['PR', 'Porto Rico', 'San Juan'],
+    ['BL', 'Saint-Barthélemy', 'Gustavia', [], ['Saint-Barth']],
+    ['MF', 'Saint-Martin', 'Marigot', [], ['Saint-Martin français']],
+    ['PM', 'Saint-Pierre-et-Miquelon', 'Saint-Pierre'],
+    ['SX', 'Sint Maarten', 'Philipsburg', [], ['Saint-Martin néerlandais']],
+    ['TC', 'Îles Turques-et-Caïques', 'Cockburn Town', [], ['Turques-et-Caïques']],
+    [
+      'VI',
+      'Îles Vierges américaines',
+      'Charlotte Amalie',
+      [],
+      ['Îles Vierges des États-Unis', 'Vierges américaines'],
+    ],
+    ['VG', 'Îles Vierges britanniques', 'Road Town', [], ['Vierges britanniques']],
+  ],
+  south: [
+    [
+      'FK',
+      'Îles Malouines',
+      'Stanley',
+      ['Port Stanley'],
+      ['Malouines', 'Îles Falkland', 'Falkland'],
+    ],
+  ],
+  asia: [['TW', 'Taïwan', 'Taipei', [], ['Formose']]],
+  europe: [
+    ['AX', 'Îles Åland', 'Mariehamn', ['Maarianhamina'], ['Åland']],
+    ['SCT', 'Écosse', 'Édimbourg'],
+    ['FO', 'Îles Féroé', 'Tórshavn', ['Thorshavn'], ['Féroé']],
+    ['GI', 'Gibraltar', 'Gibraltar'],
+    ['GG', 'Guernesey', 'Saint-Pierre-Port'],
+    ['IM', 'Île de Man', 'Douglas'],
+    ['NIR', 'Irlande du Nord', 'Belfast'],
+    ['JE', 'Jersey', 'Saint-Hélier'],
+    ['XK', 'Kosovo', 'Pristina', ['Prishtina']],
+    ['WLS', 'Pays de Galles', 'Cardiff', [], ['Galles']],
+  ],
+  oceania: [
+    ['CK', 'Îles Cook', 'Avarua', [], ['Cook']],
+    ['GU', 'Guam', 'Hagåtña', ['Agana']],
+    ['MP', 'Mariannes du Nord', 'Saipan', ['Capitol Hill'], ['Îles Mariannes du Nord']],
+    ['NU', 'Niue', 'Alofi', [], ['Nioué']],
+    ['NC', 'Nouvelle-Calédonie', 'Nouméa'],
+    ['PF', 'Polynésie française', 'Papeete', [], ['Polynésie']],
+    ['AS', 'Samoa américaines', 'Pago Pago', ['Fagatogo'], ['Samoa orientales']],
+    ['WF', 'Wallis-et-Futuna', 'Mata-Utu', [], ['Wallis']],
+  ],
+}
+
+function list(entries: Record<Continent, Entry[]>, territory: boolean): Place[] {
+  return (Object.keys(entries) as Continent[]).flatMap((region) =>
+    entries[region].map(
+      ([id, country, capital, capitalAliases = [], countryAliases = [], note]) => ({
+        id,
+        country,
+        capital,
+        capitalAliases,
+        countryAliases,
+        region,
+        territory,
+        note,
+      }),
+    ),
+  )
+}
+
+export const places = [...list(groups, false), ...list(extras, true)]
 
 export const placeById = Object.fromEntries(places.map((place) => [place.id, place]))
 
-export function idsIn(region: Region) {
-  return places
-    .filter((place) => region === 'world' || place.region === region)
-    .map((place) => place.id)
+// Les fiches d’une partie, d’après ses réglages.
+export interface Zone {
+  region: Region
+  unOnly: boolean
+}
+
+export function inZone(place: Place, { region, unOnly }: Zone) {
+  return (region === 'world' || place.region === region) && !(unOnly && place.territory)
+}
+
+export function idsIn(zone: Zone) {
+  return places.filter((place) => inZone(place, zone)).map((place) => place.id)
 }

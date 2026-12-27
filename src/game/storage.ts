@@ -12,8 +12,12 @@ function read(): unknown {
     game.index = game.results.length - Number(game.phase !== 'typing')
     game.pending = {}
   }
-  // Et n’avaient pas de mode speedrun.
-  if (game?.settings) game.settings.speedrun ??= false
+  // Et n’avaient ni mode speedrun, ni nations et territoires. Une série complète
+  // d’avant ces ajouts se termine sans eux.
+  if (game?.settings) {
+    game.settings.speedrun ??= false
+    game.settings.unOnly ??= game.settings.size === 'all'
+  }
   return game
 }
 

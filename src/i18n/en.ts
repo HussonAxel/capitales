@@ -55,6 +55,8 @@ export const en: Messages = {
     settings: 'Game settings',
     direction: 'Direction',
     region: 'Region',
+    unOnly: 'UN states only',
+    unOnlyHint: (count) => `${count} countries, no territories`,
     shortNorth: 'N. America',
     shortSouth: 'S. America',
     level: 'Difficulty',
@@ -90,7 +92,7 @@ export const en: Messages = {
 
   help: {
     title: 'How to play',
-    goal: 'Match each country with its capital, or play the other way around. Choose a region and the length of your round.',
+    goal: 'Match each country with its capital, or play the other way around. Choose a region and the length of your round. Nations and territories such as Scotland or Greenland join the countries. The region menu lets you play without them.',
     globe:
       'Drag to spin the globe, click to enlarge it, and zoom with the wheel or two fingers. The country is yellow and the dot marks the city. In extra hard mode, these markers appear once the answer is shown.',
     easy: 'Click a name, use the A–Z index, or press the ↑ ↓ arrows and Enter. Tab completes what you are typing. Crossed-out answers have already been used and can’t be selected again.',
@@ -109,9 +111,15 @@ export const en: Messages = {
     findCapital: 'Find the capital',
     findCountry: 'Find the country',
     specialPrompts: {
+      BL: 'Find the main town',
       CH: 'Find the federal city',
+      MF: 'Find the main town',
+      NC: 'Find the main town',
       NR: 'Find the seat of government',
+      PF: 'Find the main town',
+      PM: 'Find the main town',
       PS: 'Find the associated city',
+      WF: 'Find the main town',
       ZA: 'Find one of the capitals',
     },
     notSaved: 'Local saving unavailable',
@@ -180,6 +188,7 @@ export const en: Messages = {
     billion: 'B',
     million: 'M',
     island: 'Island country',
+    islands: 'Island',
     neighbours: (count, landlocked) =>
       `${count} neighbor${count === 1 ? '' : 's'}${landlocked ? ' · landlocked' : ''}`,
     coordinates: 'Approximate coordinates of the marker',
@@ -211,6 +220,7 @@ export const en: Messages = {
     creditCities: 'Markers',
     creditPopulation: 'Population',
     worldBank: 'World Bank',
+    un: 'UN',
   },
 
   summary: {

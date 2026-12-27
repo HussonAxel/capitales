@@ -37,13 +37,14 @@ describe('partage de configuration par URL', () => {
     const custom: Settings = {
       target: 'country',
       region: 'europe',
+      unOnly: true,
       level: 'expert',
       size: 20,
       speedrun: true,
     }
 
     const compact = formatSettingsSearch(custom)
-    expect(compact).toBe('?target=country&region=europe&level=expert&size=20&speedrun=1')
+    expect(compact).toBe('?target=country&region=europe&un=1&level=expert&size=20&speedrun=1')
     expect(parseSettingsFromSearch(compact)).toEqual(custom)
 
     // Par défaut, l’adresse reste propre sur `/` mais le lien partagé reste explicite.
@@ -55,19 +56,22 @@ describe('partage de configuration par URL', () => {
     expect(parseSettingsFromSearch(new URL(fullDefault).search)).toEqual(defaults)
   })
 
-  it('ignore les paramètres inconnus ou invalides et normalise la taille pour l’Océanie', () => {
+  it('ignore les paramètres inconnus ou invalides et normalise la taille d’une petite zone', () => {
     expect(parseSettingsFromSearch('')).toBeNull()
     expect(parseSettingsFromSearch('?verified=1')).toBeNull()
     expect(parseSettingsFromSearch('?region=mars&level=god&size=999&speedrun=maybe')).toBeNull()
 
     // Paramètre partiel : complète avec `defaults`, pas avec un état arbitraire.
-    expect(parseSettingsFromSearch('?region=oceania&size=20&foo=bar')).toEqual({
+    expect(parseSettingsFromSearch('?region=oceania&un=1&size=20&foo=bar')).toEqual({
       target: 'capital',
       region: 'oceania',
+      unOnly: true,
       level: 'easy',
       size: 'all',
       speedrun: false,
     })
+    // Avec les territoires, l’Océanie a plus de vingt fiches.
+    expect(parseSettingsFromSearch('?region=oceania&size=20')?.size).toBe(20)
   })
 
   it('conserve la partie en cours au rechargement mais applique une nouvelle config partagée', () => {
@@ -76,6 +80,7 @@ describe('partage de configuration par URL', () => {
     const europeHard: Settings = {
       target: 'capital',
       region: 'europe',
+      unOnly: false,
       level: 'hard',
       size: 20,
       speedrun: true,
@@ -97,6 +102,7 @@ describe('partage de configuration par URL', () => {
     expect(shared.settings).toEqual({
       target: 'country',
       region: 'asia',
+      unOnly: false,
       level: 'expert',
       size: 'all',
       speedrun: false,

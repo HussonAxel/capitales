@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { directories } from '../data/directory'
 import { languages } from '../i18n/language'
-import { answerId, indexAnswers, indexLetters, matchText, search } from './answers'
+import { answerIds, indexAnswers, indexLetters, matchText, search } from './answers'
 import { advance, defaults, respond, startGame } from './quiz'
 
 const { fr, en } = directories
@@ -51,10 +51,15 @@ describe('noms courants', () => {
     }
   })
 
-  it('refuse les nations qui ont une autre capitale et les noms ambigus', () => {
-    for (const answer of ['Écosse', 'Pays de Galles', 'Corée']) {
-      expect(answerId('country', answer), answer).toBeUndefined()
-    }
+  it('refuse les noms ambigus et distingue les nations du Royaume-Uni', () => {
+    expect(answerIds('country', 'Corée')).toEqual([])
+    expect(answerIds('country', 'Angleterre')).toEqual(['GB'])
+    expect(answerIds('country', 'Écosse')).toEqual(['SCT'])
+    expect(answerIds('country', 'Wales')).toEqual(['WLS'])
+    const game = { ...startGame({ ...defaults, target: 'country' }), deck: ['SCT', 'GB'] }
+    expect(respond(game, 'Royaume-Uni', fr).mistakes).toBe(1)
+    const next = advance(respond(game, 'Scotland', fr))
+    expect(respond(next, 'Pays de Galles', fr).mistakes).toBe(1)
   })
 })
 

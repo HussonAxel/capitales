@@ -9,21 +9,37 @@ import { placeById, places } from '../src/data/places.ts'
 // La source tarde sur certains changements et range tout par code.
 // Monnaies : ISO 4217, liste du 17 septembre 2026. La Palestine n’a pas de
 // monnaie propre, le shekel y est la plus utilisée.
-const mainCurrency = { BG: 'EUR', CU: 'CUP', FM: 'USD', PS: 'ILS', SL: 'SLE', ZW: 'ZWG' }
-const symbols = { CUP: '$', EUR: '€', ILS: '₪', SLE: 'Le', USD: '$', ZWG: 'ZiG' }
+const mainCurrency = {
+  BG: 'EUR',
+  CK: 'NZD',
+  CU: 'CUP',
+  CW: 'XCG',
+  FM: 'USD',
+  FO: 'DKK',
+  PS: 'ILS',
+  SH: 'SHP',
+  SL: 'SLE',
+  SX: 'XCG',
+  ZW: 'ZWG',
+}
+const symbols = { CUP: '$', EUR: '€', ILS: '₪', SLE: 'Le', USD: '$', XCG: 'Cg', ZWG: 'ZiG' }
 
 // La fiche abrège la liste après deux langues : les principales passent devant.
 const languageLists = {
   AT: ['deu'],
   CH: ['deu', 'fra', 'ita', 'roh'],
   DZ: ['ara', 'ber'],
+  GU: ['eng', 'cha'],
   IN: ['hin', 'eng'],
+  SX: ['eng', 'nld'],
 }
 const firstLanguages = {
   AR: ['spa'],
   BE: ['nld', 'fra'],
   BO: ['spa', 'que'],
   BZ: ['eng'],
+  CW: ['pap', 'nld'],
+  FO: ['fao'],
   ER: ['tir'],
   GQ: ['spa'],
   IQ: ['ara', 'ckb'],
@@ -32,11 +48,14 @@ const firstLanguages = {
   NA: ['eng'],
   NO: ['nob'],
   PE: ['spa', 'que'],
+  PF: ['fra', 'tah'],
   PG: ['tpi'],
+  PR: ['spa'],
   RW: ['kin'],
   TJ: ['tgk'],
   TM: ['tuk'],
   UZ: ['uzb'],
+  WF: ['fra', 'wls', 'fud'],
   ZW: ['sna', 'nde'],
 }
 
@@ -57,7 +76,12 @@ const langOverrides = {
   smi: 'sami',
   nzs: 'langue des signes néo-zélandaise',
   ckb: 'kurde (sorani)',
+  cal: 'carolinien',
   cnr: 'monténégrin',
+  fud: 'futunien',
+  rar: 'maori des îles Cook',
+  sco: 'scots',
+  wls: 'wallisien',
 }
 
 const langOverridesEn = {
@@ -66,20 +90,25 @@ const langOverridesEn = {
   deu: 'German',
   div: 'Dhivehi',
   fas: 'Persian',
+  fud: 'Futunan',
   nau: 'Nauruan',
   pov: 'Guinea-Bissau Creole',
   ron: 'Romanian',
   slv: 'Slovenian',
+  tah: 'Tahitian',
+  wls: 'Wallisian',
 }
 
 const currencyOverrides = {
   KID: { name: 'dollar des Kiribati', symbol: '$' },
   TVD: { name: 'dollar des Tuvalu', symbol: '$' },
+  XCG: { name: 'florin caribéen', symbol: 'Cg' },
   ZWG: { name: 'or du Zimbabwe (ZiG)', symbol: 'ZiG' },
 }
 
 const currencyOverridesEn = {
   CUP: 'Cuban peso',
+  DKK: 'Danish krone',
   EUR: 'Euro',
   GEL: 'Georgian lari',
   GMD: 'Gambian dalasi',
@@ -89,6 +118,7 @@ const currencyOverridesEn = {
   SLE: 'Sierra Leonean leone',
   USD: 'US dollar',
   VES: 'Venezuelan bolívar',
+  XCG: 'Caribbean guilder',
   ZWG: 'Zimbabwe Gold (ZiG)',
 }
 
@@ -122,12 +152,22 @@ const shortNames = new Set(['AG', 'BA', 'BF', 'GE', 'IE', 'IS', 'MY', 'NP', 'VC'
 const demonymOverrides = {
   AE: 'Émirien, Émirienne',
   AG: 'Antiguayen, Antiguayenne',
+  AI: 'Anguillais, Anguillaise',
+  GU: 'Guamanien, Guamanienne',
+  IM: 'Mannois, Mannoise',
   KN: 'Christophien, Christophienne',
+  MP: 'Mariannais, Mariannaise',
   NZ: 'Néo-Zélandais, Néo-Zélandaise',
+  PM: 'Saint-Pierrais, Miquelonnais',
+  SH: 'Saint-Hélénien, Saint-Hélénienne',
   SL: 'Sierra-Léonais, Sierra-Léonaise',
   SZ: 'Swazi, Swazie',
+  TC: 'Habitant, habitante des îles Turques-et-Caïques',
   TJ: 'Tadjik, Tadjike',
   UZ: 'Ouzbek, Ouzbèke',
+  VG: 'Habitant, habitante des îles Vierges britanniques',
+  VI: 'Habitant, habitante des îles Vierges américaines',
+  WF: 'Wallisien, Futunien',
 }
 
 // Noms officiels et habitants d’après l’index des noms géographiques du
@@ -144,14 +184,19 @@ const officialOverridesEn = {
 }
 
 const demonymOverridesEn = {
+  AX: 'Ålander',
   BW: 'Motswana, Batswana',
   CV: 'Cape Verdean',
   DJ: 'Djiboutian',
+  GG: 'Guernseyman, Guernseywoman',
+  GI: 'Gibraltarian',
   GW: 'Bissau-Guinean',
   IS: 'Icelandic',
+  JE: 'Jerseyman, Jerseywoman',
   KG: 'Kyrgyz',
   KN: 'Kittitian, Nevisian',
   LS: 'Mosotho, Basotho',
+  MP: 'Northern Mariana Islander',
   MV: 'Maldivian',
   SI: 'Slovenian',
   SR: 'Surinamese',
@@ -162,9 +207,58 @@ const demonymOverridesEn = {
   VC: 'Vincentian',
 }
 
+// Territoires que la Banque mondiale ne suit pas : ONU (World Population
+// Prospects, 2025), ONS (mi-2025, nations du Royaume-Uni) et ÅSUB (Åland).
 const popOverrides = {
+  AI: 14750,
+  AX: 30836,
+  BL: 11442,
+  CK: 13280,
+  FK: 3493,
+  GG: 64498,
+  JE: 104002,
+  MS: 4383,
+  NIR: 1928400,
+  NU: 1842,
+  PM: 5594,
+  SCT: 5545500,
+  SH: 5220,
+  TW: 23112797,
   VA: 882,
+  WF: 11222,
+  WLS: 3175200,
 }
+
+// Arrondie à 6 km² par la source.
+const areaOverrides = { GI: 6.8 }
+
+// La source range les nations du Royaume-Uni sous un seul code. Leur superficie
+// vient de Wikidata.
+function nation(cca2, flag, area, languages, [m, f], eng, borders = []) {
+  const currencies = { GBP: { name: 'British pound', symbol: '£' } }
+  const demonyms = { fra: { m, f }, eng: { m: eng, f: eng } }
+  return { cca2, cca3: cca2, flag, area, languages, currencies, demonyms, borders }
+}
+const nations = [
+  nation(
+    'SCT',
+    '🏴󠁧󠁢󠁳󠁣󠁴󠁿',
+    78782,
+    { eng: 'English', sco: 'Scots', gla: 'Scottish Gaelic' },
+    ['Écossais', 'Écossaise'],
+    'Scottish',
+  ),
+  nation('WLS', '🏴󠁧󠁢󠁷󠁬󠁳󠁿', 21218, { cym: 'Welsh', eng: 'English' }, ['Gallois', 'Galloise'], 'Welsh'),
+  nation(
+    'NIR',
+    '🇬🇧',
+    14130,
+    { eng: 'English', gle: 'Irish', sco: 'Scots' },
+    ['Nord-Irlandais', 'Nord-Irlandaise'],
+    'Northern Irish',
+    ['IRL'],
+  ),
+]
 
 function capitalize(text) {
   return text ? text[0].toUpperCase() + text.slice(1) : text
@@ -184,6 +278,7 @@ const [wb, ml] = await Promise.all([
   ),
 ])
 
+ml.push(...nations)
 const mlByCca2 = new Map(ml.map((c) => [c.cca2, c]))
 const mlByCca3 = new Map(ml.map((c) => [c.cca3, c]))
 const wbByIso2 = new Map((wb[1] ?? []).filter((r) => r.value != null).map((r) => [r.country.id, r]))
@@ -247,8 +342,11 @@ for (const place of places) {
     m.translations?.fra?.official ??
     ''
   ).replaceAll("'", '’')
+  // Un territoire affiche son statut plutôt que son nom officiel.
   const official =
-    !shortNames.has(place.id) && rawOfficial.toLowerCase() !== place.country.toLowerCase()
+    !place.territory &&
+    !shortNames.has(place.id) &&
+    rawOfficial.toLowerCase() !== place.country.toLowerCase()
       ? rawOfficial
       : undefined
 
@@ -256,7 +354,7 @@ for (const place of places) {
     flag: m.flag,
     ...(official ? { official } : {}),
     population,
-    area: m.area,
+    area: areaOverrides[place.id] ?? m.area,
     languages,
     currency: withSymbol(currency, symbol),
     demonym,
@@ -265,7 +363,9 @@ for (const place of places) {
   }
 
   const demonyms = m.demonyms.eng
-  const officialEn = (officialOverridesEn[place.id] ?? m.name.official).replaceAll("'", '’')
+  const officialEn = place.territory
+    ? english[place.id][0]
+    : (officialOverridesEn[place.id] ?? m.name.official).replaceAll("'", '’')
   recordsEn[place.id] = {
     ...(officialEn !== english[place.id][0] ? { official: officialEn } : {}),
     languages: languageCodes.map(
@@ -276,8 +376,9 @@ for (const place of places) {
   }
 }
 
-const content = `// Données géographiques embarquées : population (Banque mondiale, 2025),
-// superficie, langues, monnaie, gentilé et frontières (mledoze/countries).
+const content = `// Données géographiques embarquées : population (Banque mondiale, ONU et
+// instituts nationaux, 2025), superficie, langues, monnaie, gentilé et
+// frontières (mledoze/countries).
 // Régénérable via \`node scripts/facts.mjs\`.
 export interface CountryGeo {
   readonly flag: string
