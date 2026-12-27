@@ -1,4 +1,5 @@
-import type { MouseEvent, PointerEvent } from 'react'
+import { memo, type MouseEvent, type PointerEvent } from 'react'
+import { Check } from 'lucide-react'
 import { motion } from 'motion/react'
 import { matchText, type Match } from '../../game/answers'
 import { useLanguage } from '../../i18n/LanguageProvider'
@@ -10,6 +11,7 @@ interface Props {
   index: number
   size: Alignment['sizes'][number]
   masked: boolean
+  placedLabel?: string
   query: string
   // Écart avec la ligne choisie. Absent quand la liste ne se parcourt pas.
   distance?: number
@@ -17,11 +19,21 @@ interface Props {
   choose: (answer: string) => void
 }
 
-export function ChoiceRow({ item, index, size, masked, query, distance, point, choose }: Props) {
+export const ChoiceRow = memo(function ChoiceRow({
+  item,
+  index,
+  size,
+  masked,
+  placedLabel,
+  query,
+  distance,
+  point,
+  choose,
+}: Props) {
   const { t } = useLanguage()
   const { before, hit, after } = item
   const active = distance === 0
-  // Seules les premières lignes sont animées : la liste peut en compter 197.
+  // Seules les premières lignes sont animées : la liste peut en compter 195.
   const animated = index < 16
   const interactions = masked
     ? {
@@ -31,12 +43,18 @@ export function ChoiceRow({ item, index, size, masked, query, distance, point, c
     : {
         role: 'option',
         'aria-selected': active,
+        'aria-disabled': !!placedLabel,
         'aria-label': matchText(item),
-        onPointerMove: (event: PointerEvent) => {
-          if (event.pointerType === 'mouse' && (event.movementX || event.movementY)) point(index)
-        },
+        'aria-description': placedLabel,
+        title: placedLabel,
+        onPointerMove: placedLabel
+          ? undefined
+          : (event: PointerEvent) => {
+              if (event.pointerType === 'mouse' && (event.movementX || event.movementY))
+                point(index)
+            },
         onMouseDown: (event: MouseEvent) => event.preventDefault(),
-        onClick: () => choose(matchText(item)),
+        onClick: placedLabel ? undefined : () => choose(matchText(item)),
       }
 
   return (
@@ -68,8 +86,9 @@ export function ChoiceRow({ item, index, size, masked, query, distance, point, c
           <span className="after" style={{ fontSize: size.after + 'em' }}>
             {after}
           </span>
+          {placedLabel && <Check className="placed-mark" size={19} aria-hidden="true" />}
         </>
       )}
     </motion.div>
   )
-}
+})

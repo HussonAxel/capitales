@@ -162,5 +162,8 @@ export function useLiquidScroll(
     }
   }, [active, containerRef, stop])
 
-  return useMemo(() => ({ scrollRowIntoView, snap, stop }), [scrollRowIntoView, snap, stop])
+  return useMemo(
+    () => ({ scrollRowIntoView, snap, stop, isRunning: () => spring.current.running }),
+    [scrollRowIntoView, snap, stop],
+  )
 }

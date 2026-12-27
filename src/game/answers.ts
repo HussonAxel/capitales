@@ -89,3 +89,53 @@ export function search(index: ReturnType<typeof indexAnswers>, query: string): M
 export function matchText(match: Match) {
   return match.before + match.hit + match.after
 }
+
+// Lettre de regroupement dans l’index alphabétique (accents et ponctuation retirés).
+export function initialLetter(text: string) {
+  return normalize(text)[0]?.toUpperCase() ?? ''
+}
+
+export interface LetterAnchor {
+  letter: string
+  index: number
+  // Premier élément disponible (non placé) pour cette lettre, ou -1 si tous sont placés.
+  availableIndex: number
+}
+
+// Repères alphabétiques sur la liste complète, dans son ordre de tri.
+export function indexLetters(matches: readonly Match[], used: ReadonlySet<string>): LetterAnchor[] {
+  const anchors: LetterAnchor[] = []
+  let current: LetterAnchor | undefined
+  for (let i = 0; i < matches.length; i++) {
+    const letter = initialLetter(matchText(matches[i]))
+    if (!letter) continue
+    if (!current || current.letter !== letter) {
+      current = { letter, index: i, availableIndex: -1 }
+      anchors.push(current)
+    }
+    if (current.availableIndex === -1 && !used.has(matches[i].id)) {
+      current.availableIndex = i
+    }
+  }
+  return anchors
+}
+
+// Une fiche peut être saisie dans les deux langues. On indexe ses variantes
+// une seule fois pour reconnaître une réponse déjà placée à chaque frappe.
+function owners(target: Target) {
+  const ids = new Map<string, string>()
+  for (const { places } of Object.values(directories)) {
+    for (const place of places) {
+      for (const label of [place[target], ...aliasesFor(target, place)]) {
+        ids.set(normalize(label), place.id)
+      }
+    }
+  }
+  return ids
+}
+
+const byName = { capital: owners('capital'), country: owners('country') }
+
+export function answerId(target: Target, answer: string) {
+  return byName[target].get(normalize(answer))
+}

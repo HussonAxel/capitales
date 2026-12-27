@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useState, type RefObject } from 'react'
-import type { Match } from '../../game/answers'
+import type { Suggestions } from './useSuggestions'
 
 const measuring = document.createElement('canvas').getContext('2d')!
 
@@ -11,7 +11,7 @@ function measure(value: string) {
 // préfixes. Les noms les plus longs se réduisent indépendamment du reste.
 export function useAlignment(
   board: RefObject<HTMLDivElement | null>,
-  matches: Match[],
+  { matches, letters, visible }: Suggestions,
   text: string,
   masked: boolean,
 ) {
@@ -34,11 +34,16 @@ export function useAlignment(
   return useMemo(() => {
     const { width, height } = dimensions
     const base = Math.round(Math.max(28, Math.min(62, width / 11.85, height / 10.1)))
+    const header = Math.round(base * 1.95)
+    // Deux colonnes sur les écrans courts pour garder les lettres lisibles.
+    const columns = height - header - 8 < letters.length * 12 ? 2 : 1
+    const indexWidth = letters.length ? columns * 26 : 0
     measuring.font = `630 ${base}px "DM Sans Variable", sans-serif`
     measuring.letterSpacing = `${base * -0.055}px`
     const gap = Math.round(base * 0.13)
     const reserved = width < 510 ? 48 : 56
-    const room = Math.max(100, width - reserved)
+    const positionWidth = visible && !masked && text ? 52 : 0
+    const room = Math.max(100, width - reserved - Math.max(indexWidth, positionWidth))
     const partWidth = (part: string) => (masked ? part.length * base * 0.57 : measure(part))
     const widths = matches.map(({ before, hit, after }) => ({
       before: partWidth(before),
@@ -70,13 +75,15 @@ export function useAlignment(
       band,
       sizes,
       height,
-      compact: width - offset - Math.max(band, measure(text)) < 185,
+      columns,
+      indexWidth,
+      compact: width - offset - Math.max(band, measure(text)) < (masked ? 185 : 240),
       gap: band ? gap : 0,
       inputScale: scale((band || room) - 2 * gap, measure(text)),
       line: Math.round(base * 1.275),
-      header: Math.round(base * 1.95),
+      header,
     }
-  }, [dimensions, matches, masked, text])
+  }, [dimensions, letters, matches, masked, text, visible])
 }
 
 export type Alignment = ReturnType<typeof useAlignment>

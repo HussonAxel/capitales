@@ -19,6 +19,33 @@ interface CountProps {
   reducedMotion: boolean
 }
 
+export function MatchPosition({
+  current,
+  count,
+  target,
+  blocked,
+}: {
+  current: number
+  count: number
+  target: Target
+  blocked: boolean
+}) {
+  const { t } = useLanguage()
+  return (
+    <span className="answer-meta match-position" role="status">
+      {blocked && count > 0 && (
+        <span className="placed-label">{t.answer.alreadyPlaced(target)}</span>
+      )}
+      <span className="sr-only">
+        {t.answer.position(current, count)} {t.answer.count(target, count)}
+      </span>
+      <span aria-hidden="true">
+        <strong>{current}</strong> / {count}
+      </span>
+    </span>
+  )
+}
+
 export function MatchCount({ count, target, reducedMotion }: CountProps) {
   const { t } = useLanguage()
   const previous = useRef(0)

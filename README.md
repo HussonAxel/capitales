@@ -139,11 +139,13 @@ le script passent d’environ 2,9 Mo à 1,1 Mo.
 - Choisir 10 questions, 20 si la zone le permet, ou la série complète en bas.
   Le tirage est aléatoire et sans doublon. Une série courte garde toutes les
   suggestions de la zone.
-- **Facile** affiche la liste complète. Taper une partie du nom pour la filtrer.
-  Cliquer sur un choix ou le sélectionner avec les flèches haut et bas.
-  La touche Tab complète la saisie et Entrée valide le choix. Les suggestions
-  suivent la langue choisie. Entrée accepte aussi les noms de l’autre langue et
-  les variantes connues du jeu.
+- **Facile** affiche la liste complète. Cliquer sur une lettre de l’index A–Z
+  ou glisser le doigt sur les lettres pour sauter à une initiale. Taper une
+  partie du nom pour filtrer la liste. Le compteur indique le rang du choix
+  actif parmi les résultats affichés. Les réponses trouvées ou révélées restent
+  visibles, barrées et cochées. Les flèches et la complétion avec Tab les sautent.
+  Un clic ou Entrée valide le choix. Saisir une réponse déjà placée, même dans
+  l’autre langue ou avec une variante admise, ne coûte aucun essai.
 - **Difficile** aligne les occurrences saisies dans la bande blanche.
   Les caractères restants défilent à chaque frappe et au survol. Seule leur
   quantité est envoyée au composant de masquage. Entrée valide le nom complet.

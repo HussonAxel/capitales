@@ -156,12 +156,10 @@ export function Quiz() {
             <QuestionActions quiz={quiz} pulses={pulses} />
           </Question>
           <AnswerField
-            deck={deck}
+            game={game}
             inputRef={inputRef}
             place={place}
             alternative={alternative}
-            settings={settings}
-            phase={phase}
             dialogOpen={dialog !== null}
             canGoPrev={quiz.canGoPrev}
             canGoNext={quiz.canSkip}

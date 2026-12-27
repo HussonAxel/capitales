@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useState, type RefObject } from 'react'
 import type { Place } from '../../data/places'
 import { matchText, normalize } from '../../game/answers'
-import type { Settings } from '../../game/quiz'
+import type { Game } from '../../game/quiz'
 import { sounds } from '../sound/sounds'
 import { useCaret } from './useCaret'
 import { useSuggestions } from './useSuggestions'
@@ -9,9 +9,7 @@ import { useTypingEffects, type EditOptions } from './useTypingEffects'
 
 interface Params {
   place: Place
-  deck: string[]
-  settings: Settings
-  completed: boolean
+  game: Game
   reducedMotion: boolean
   inputRef: RefObject<HTMLInputElement | null>
   submit: (answer: string) => void
@@ -22,22 +20,22 @@ interface Params {
 // La saisie en cours et tout ce qui la modifie.
 export function useAnswer({
   place,
-  deck,
-  settings,
-  completed,
+  game,
   reducedMotion,
   inputRef,
   submit,
   resetError,
   onType,
 }: Params) {
+  const { deck, settings } = game
+  const completed = game.phase !== 'typing'
   // Les brouillons restent en mémoire uniquement pendant la série.
   const drafts = useMemo(() => new Map<string, string>(), [deck, settings.level])
   const [query, setQuery] = useState('')
-  const suggestions = useSuggestions(settings, query, completed)
+  const suggestions = useSuggestions(game, query)
   const typing = useTypingEffects(reducedMotion)
   const caret = useCaret(inputRef)
-  const { setCursor, canComplete, completion, current } = suggestions
+  const { setCursor, canComplete, completion, current, blocked } = suggestions
   const { setIndex, setSelecting } = caret
 
   useLayoutEffect(() => {
@@ -87,20 +85,24 @@ export function useAnswer({
     if (!completed && query) edit('', { evaporate: true })
   }, [completed, edit, query])
 
-  const confirm = useCallback(
-    (answer?: string) => {
-      const value = answer ?? (current ? matchText(current) : query)
-      if (!completed && !normalize(value)) {
-        inputRef.current?.focus()
-        return
-      }
+  const choose = useCallback(
+    (value: string) => {
       submit(value)
       inputRef.current?.focus({ preventScroll: true })
     },
-    [completed, current, inputRef, query, submit],
+    [inputRef, submit],
   )
 
-  return { query, suggestions, typing, caret, edit, complete, clear, confirm }
+  const confirm = useCallback(() => {
+    const value = current ? matchText(current) : query
+    if (!completed && (blocked || !normalize(value))) {
+      inputRef.current?.focus()
+      return
+    }
+    choose(value)
+  }, [blocked, choose, completed, current, inputRef, query])
+
+  return { query, suggestions, typing, caret, edit, complete, clear, choose, confirm }
 }
 
 export type Answer = ReturnType<typeof useAnswer>

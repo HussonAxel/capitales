@@ -1,8 +1,15 @@
+.choice-list {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
 .choices {
   overflow-y: auto;
   position: relative;
   z-index: 1;
   min-height: 0;
+  min-width: 0;
   flex: 1;
   padding-top: 0.34em;
   margin-inline: -12px -6px;
@@ -53,7 +60,7 @@
   white-space: pre;
   user-select: none;
 }
-.choice[role='option'] {
+.choice[role='option']:not([aria-disabled='true']) {
   cursor: pointer;
 }
 .choice.near {
@@ -71,6 +78,25 @@
 .choice .hit {
   color: var(--bg);
   text-align: center;
+}
+.choice[aria-disabled='true'] {
+  color: #ffffff5e;
+  cursor: default;
+}
+.choice[aria-disabled='true'] > span {
+  text-decoration: line-through;
+  text-decoration-thickness: 0.055em;
+}
+.choice[aria-disabled='true'] .hit {
+  opacity: 0.6;
+}
+.placed-mark.lucide {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  translate: 0 -50%;
+  stroke-width: 2.6;
+  color: #ffffff80;
 }
 .before {
   text-align: right;

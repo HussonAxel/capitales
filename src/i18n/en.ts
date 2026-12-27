@@ -93,7 +93,7 @@ export const en: Messages = {
     goal: 'Match each country with its capital, or play the other way around. Choose a region and the length of your round.',
     globe:
       'Drag to spin the globe, click to enlarge it, and zoom with the wheel or two fingers. The country is yellow and the dot marks the city. In extra hard mode, these markers appear once the answer is shown.',
-    easy: 'Click a name, or use the ↑ ↓ arrows and press Enter. The Tab key completes what you are typing.',
+    easy: 'Click a name, use the A–Z index, or press the ↑ ↓ arrows and Enter. Tab completes what you are typing. Crossed-out answers have already been used and can’t be selected again.',
     hard: 'The letters you type stay readable. With “pa”, you may see “PaT#7” or “v4Qpa%L”. Type the full name to submit it.',
     expert: 'Type your answer from memory, without a list.',
     speedrun:
@@ -140,6 +140,10 @@ export const en: Messages = {
         : count === 1
           ? 'capital'
           : 'capitals',
+    position: (current, total) => `${current} of ${total}`,
+    alreadyPlaced: () => 'Already placed',
+    indexLabel: 'Alphabetical index',
+    jumpToLetter: (letter) => `Jump to letter ${letter}`,
     attempt: (attempt) => `Attempt ${attempt}`,
     retry: 'Try again',
     continue: 'Continue',

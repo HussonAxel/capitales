@@ -189,8 +189,22 @@
   flex: none;
   white-space: nowrap;
 }
-.compact .answer-meta:not(.incorrect) {
+.compact .answer-meta:not(.incorrect, .match-position),
+.compact .placed-label {
   display: none;
+}
+.match-position {
+  color: #ffffffa8;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.match-position strong {
+  color: white;
+  font-weight: 670;
+}
+.placed-label {
+  margin-right: 0.75em;
+  color: white;
 }
 .compact .incorrect {
   position: absolute;
@@ -233,7 +247,11 @@
   background: white;
   flex-shrink: 0;
 }
-.submit-icon:hover {
+.submit-icon:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.submit-icon:enabled:hover {
   opacity: 0.86;
 }
 .answers:not(.solo) .submit-icon {

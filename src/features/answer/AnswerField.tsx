@@ -3,12 +3,12 @@ import { CornerDownLeft } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import type { Place } from '../../data/places'
 import { normalize } from '../../game/answers'
-import type { Game, Settings } from '../../game/quiz'
+import type { Game } from '../../game/quiz'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import type { HotkeyPulses } from '../shortcuts/useHotkeyPulses'
 import { useShortcut } from '../shortcuts/useShortcut'
 import { AnswerInput } from './AnswerInput'
-import { MatchCount, WrongAttempt } from './AnswerMeta'
+import { MatchCount, MatchPosition, WrongAttempt } from './AnswerMeta'
 import { Choices } from './Choices'
 import { Commands } from './Commands'
 import { DecryptedText } from './DecryptedText'
@@ -19,11 +19,9 @@ import { useBrowsing } from './useBrowsing'
 
 interface Props {
   place: Place
-  deck: string[]
+  game: Game
   alternative?: string
-  settings: Settings
   inputRef: RefObject<HTMLInputElement | null>
-  phase: Game['phase']
   wrongAttempt: number
   streak: number
   dialogOpen: boolean
@@ -39,11 +37,9 @@ interface Props {
 
 export function AnswerField({
   place,
-  deck,
+  game,
   alternative,
-  settings,
   inputRef,
-  phase,
   wrongAttempt,
   streak,
   dialogOpen,
@@ -57,6 +53,7 @@ export function AnswerField({
   pulses,
 }: Props) {
   const { t } = useLanguage()
+  const { phase, settings } = game
   const { level, target } = settings
   const completed = phase !== 'typing'
   const masked = level === 'hard'
@@ -65,9 +62,7 @@ export function AnswerField({
 
   const answer = useAnswer({
     place,
-    deck,
-    settings,
-    completed,
+    game,
     reducedMotion,
     inputRef,
     submit,
@@ -77,15 +72,15 @@ export function AnswerField({
   const { query, suggestions, caret } = answer
   const count = suggestions.matches.length
   const text = completed ? (alternative ?? place[target]) : query
-  const layout = useAlignment(board, suggestions.matches, text, masked)
+  const layout = useAlignment(board, suggestions, text, masked)
   const { base, header, line, offset, band, inputScale, compact, height } = layout
   const fontSize = completed ? base * inputScale : Math.max(16, base * inputScale)
   const browsing = useBrowsing({
     suggestions,
     line,
     reducedMotion,
-    query,
     placeId: place.id,
+    onBrowse: onType,
   })
 
   const { setSelecting } = caret
@@ -165,14 +160,20 @@ export function AnswerField({
           {completed && masked && <DecryptedText key={text} text={text} fontSize={fontSize} />}
           {wrongAttempt ? (
             <WrongAttempt key={wrongAttempt} attempt={wrongAttempt} />
-          ) : (
-            suggestions.visible && (
-              <MatchCount count={count} target={target} reducedMotion={reducedMotion} />
-            )
-          )}
+          ) : suggestions.visible && !masked ? (
+            <MatchPosition
+              current={suggestions.activeIndex + 1}
+              count={count}
+              target={target}
+              blocked={suggestions.blocked}
+            />
+          ) : suggestions.visible ? (
+            <MatchCount count={count} target={target} reducedMotion={reducedMotion} />
+          ) : null}
           <button
             type="submit"
             className="submit-icon"
+            disabled={suggestions.blocked}
             aria-label={completed ? t.answer.continue : t.answer.submitLabel}
           >
             <CornerDownLeft size={23} />
@@ -188,6 +189,8 @@ export function AnswerField({
             browsing={browsing}
             layout={layout}
             masked={masked}
+            target={target}
+            inputRef={inputRef}
             reducedMotion={reducedMotion}
           />
         )}

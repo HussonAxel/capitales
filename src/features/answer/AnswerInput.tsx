@@ -56,7 +56,7 @@ export function AnswerInput({
         aria-describedby="question"
         role={combobox ? 'combobox' : undefined}
         aria-autocomplete={combobox ? 'list' : undefined}
-        aria-expanded={combobox ? suggestions.canBrowse : undefined}
+        aria-expanded={combobox ? suggestions.matches.length > 0 : undefined}
         aria-controls={combobox ? 'answers' : undefined}
         aria-activedescendant={
           suggestions.current ? `choice-${suggestions.activeIndex}` : undefined

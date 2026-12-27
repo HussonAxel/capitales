@@ -1,7 +1,7 @@
 import type { Directory } from '../data/directory'
 import { idsIn, placeById, regions, type Region } from '../data/places'
 import { validClock, type Clock } from './speedrun'
-import { acceptedName, namesFor, normalize, type Target } from './answers'
+import { acceptedName, answerId, namesFor, normalize, type Target } from './answers'
 
 export const levels = ['easy', 'hard', 'expert'] as const
 export type Level = (typeof levels)[number]
@@ -93,6 +93,10 @@ export function respond(game: Game, answer: string | null, directory: Directory)
   if (answer !== null) {
     if (!normalize(answer)) return game
     if (!label) {
+      if (game.settings.level === 'easy') {
+        const id = answerId(target, answer)
+        if (id && game.results.some((result) => result.id === id)) return game
+      }
       return { ...game, mistakes: game.mistakes + 1 }
     }
   }

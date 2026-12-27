@@ -168,7 +168,7 @@ export const fr = {
     goal: 'Associe chaque pays à sa capitale, ou inverse le sens du jeu. Choisis une zone et la longueur de ta série.',
     globe:
       'Fais tourner le globe en glissant, agrandis-le d’un clic et zoome à la molette ou avec deux doigts. Le pays est en jaune, le point indique la ville. En extra difficile, ces repères apparaissent après la correction.',
-    easy: 'Clique sur un nom ou utilise les flèches ↑ ↓ puis Entrée. La touche Tab complète ta saisie.',
+    easy: 'Clique sur un nom, utilise l’index A–Z ou les flèches ↑ ↓ puis Entrée. La touche Tab complète ta saisie. Les réponses déjà placées sont marquées et ne peuvent plus être réutilisées.',
     hard: 'Les lettres saisies restent lisibles. Avec « pa », tu peux voir « PaT#7 » ou « v4Qpa%L ». Écris le nom entier pour valider.',
     expert: 'Écris ta réponse de mémoire, sans liste.',
     speedrun:
@@ -204,6 +204,11 @@ export const fr = {
     placeholder: 'Ta réponse',
     count: (target: Target, count: number): string =>
       target === 'country' ? 'pays' : count === 1 ? 'capitale' : 'capitales',
+    position: (current: number, total: number) => `${current} sur ${total}`,
+    alreadyPlaced: (target: Target): string =>
+      target === 'country' ? 'Déjà placé' : 'Déjà placée',
+    indexLabel: 'Index alphabétique',
+    jumpToLetter: (letter: string) => `Aller à la lettre ${letter}`,
     attempt: (attempt: number) => `Essai ${attempt}`,
     retry: 'Réessaie',
     continue: 'Continuer',

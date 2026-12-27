@@ -53,6 +53,7 @@ export function Commands({
       <CommandButton
         id="answer.submit"
         label={completed ? t.answer.continue : t.answer.submit}
+        disabled={answer.suggestions.blocked}
         pulses={pulses}
       />
       {!completed && (
