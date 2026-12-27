@@ -2,8 +2,8 @@ import { chmodSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { Context, Effect, Layer } from 'effect'
-import { DatabaseError } from '../src/shared/schemas.ts'
-import { AppConfig } from './config.ts'
+import { DatabaseError } from '../../src/shared/schemas.ts'
+import { AppConfig } from '../config.ts'
 
 export interface DatabaseHandle {
   readonly raw: DatabaseSync

@@ -160,7 +160,7 @@ export function resolveAppConfig(
         }
       }
 
-      const defaultDist = path.resolve('dist')
+      const defaultDist = path.resolve(env.MERIDIEN_STATIC_DIR ?? 'dist')
       const serveStaticDir =
         overrides.serveStaticDir !== undefined
           ? overrides.serveStaticDir

@@ -4,7 +4,7 @@ import { getMigrations } from 'better-auth/db/migration'
 import { Context, Effect, Layer, Redacted } from 'effect'
 import { DatabaseError, UnauthorizedError } from '../src/shared/schemas.ts'
 import { AppConfig } from './config.ts'
-import { DatabaseService } from './db.ts'
+import { DatabaseService } from './storage/db.ts'
 
 export interface AuthenticatedUser {
   readonly id: string
