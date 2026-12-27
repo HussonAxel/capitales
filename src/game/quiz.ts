@@ -1,16 +1,14 @@
-import { inRegion, placeById, regions, type Region } from '../data/places'
-import { acceptedName, normalize, type Target } from './answers'
+import type { Directory } from '../data/directory'
+import { idsIn, placeById, regions, type Region } from '../data/places'
+import { acceptedName, namesFor, normalize, type Target } from './answers'
 
-export const levels = {
-  easy: 'Facile',
-  hard: 'Difficile',
-  expert: 'Extra difficile',
-} as const
+export const levels = ['easy', 'hard', 'expert'] as const
+export type Level = (typeof levels)[number]
 
 export interface Settings {
   region: Region
   target: Target
-  level: keyof typeof levels
+  level: Level
   size: 10 | 20 | 'all'
 }
 
@@ -41,8 +39,7 @@ export interface Game {
 }
 
 export function startGame(settings: Settings, reviewIds?: string[]): Game {
-  const pool = inRegion(settings.region)
-  const ids = reviewIds ? [...reviewIds] : pool.map((p) => p.id)
+  const ids = reviewIds ? [...reviewIds] : idsIn(settings.region)
   for (let i = ids.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[ids[i], ids[j]] = [ids[j], ids[i]]
@@ -60,8 +57,8 @@ export function startGame(settings: Settings, reviewIds?: string[]): Game {
   }
 }
 
-export function currentPlace(game: Game) {
-  return placeById[game.deck[game.index]]
+export function currentPlace(game: Game, { byId }: Directory) {
+  return byId[game.deck[game.index]]
 }
 
 export function isFinished(game: Game) {
@@ -83,9 +80,9 @@ export function reviewErrors(game: Game) {
 
 // Une seule transition valide la réponse. Les doubles clics et les touches
 // répétées pendant le retour visuel ne modifient pas le score.
-export function respond(game: Game, answer: string | null): Game {
+export function respond(game: Game, answer: string | null, directory: Directory): Game {
   if (game.phase !== 'typing' || isFinished(game)) return game
-  const place = currentPlace(game)
+  const place = currentPlace(game, directory)
   const { target } = game.settings
   const label = answer === null ? undefined : acceptedName(target, place, answer)
   if (answer !== null) {
@@ -145,8 +142,8 @@ export function validGame(value: unknown): value is Game {
   const { settings, deck, results, review, phase, mistakes, index, pending } = value as Game
   if (
     !settings ||
-    !Object.hasOwn(regions, settings.region) ||
-    !Object.hasOwn(levels, settings.level) ||
+    !regions.includes(settings.region) ||
+    !levels.includes(settings.level) ||
     !['country', 'capital'].includes(settings.target) ||
     ![10, 20, 'all'].includes(settings.size) ||
     typeof review !== 'boolean' ||
@@ -165,7 +162,7 @@ export function validGame(value: unknown): value is Game {
   )
     return false
 
-  const allowed = new Set(inRegion(settings.region).map((p) => p.id))
+  const allowed = new Set(idsIn(settings.region))
   const size = settings.size === 'all' ? allowed.size : Math.min(settings.size, allowed.size)
   if ((!review && deck.length !== size) || deck.length > size) return false
   if (new Set(deck).size !== deck.length || !deck.every((id) => allowed.has(id))) return false
@@ -199,8 +196,7 @@ export function validGame(value: unknown): value is Game {
       deck.includes(r?.id) &&
       typeof r.revealed === 'boolean' &&
       (r.alternative === undefined ||
-        (typeof r.alternative === 'string' &&
-          acceptedName(settings.target, placeById[r.id], r.alternative) === r.alternative)) &&
+        namesFor(settings.target, placeById[r.id]).includes(r.alternative)) &&
       Number.isSafeInteger(r.attempts) &&
       r.attempts >= (r.revealed ? 0 : 1),
   )

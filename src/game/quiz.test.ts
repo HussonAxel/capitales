@@ -1,45 +1,62 @@
 import { describe, expect, it, vi } from 'vitest'
-import { inRegion, placeById, places, regions, type Region } from '../data/places'
+import { directories } from '../data/directory'
+import { idsIn, regions } from '../data/places'
+import { languages } from '../i18n/language'
 import { indexAnswers, acceptedName, matchText, normalize, promptFor, search } from './answers'
 import {
   advance,
-  currentPlace,
+  currentPlace as placeIn,
   currentStreak,
   defaults,
   isFinished,
   needsReview,
   navigate,
-  respond,
+  respond as respondIn,
   reviewErrors,
   startGame,
   validGame,
+  type Game,
 } from './quiz'
 import { restore, save } from './storage'
 
+const { fr, en } = directories
+const { places, byId: placeById } = fr
+const currentPlace = (game: Game) => placeIn(game, fr)
+const respond = (game: Game, answer: string | null) => respondIn(game, answer, fr)
+
 describe('répertoire', () => {
-  it('couvre les 195 pays en six zones distinctes', () => {
-    expect(Object.keys(placeById)).toHaveLength(195)
-    expect((Object.keys(regions) as Region[]).map((region) => inRegion(region).length)).toEqual([
-      195, 54, 23, 12, 48, 44, 14,
-    ])
+  it.each(languages)('couvre les 195 pays en six zones distinctes (%s)', (language) => {
+    const { byId, inRegion, places } = directories[language]
+    expect(Object.keys(byId)).toHaveLength(195)
+    expect(regions.map((region) => inRegion(region).length)).toEqual([195, 54, 23, 12, 48, 44, 14])
     for (const target of ['country', 'capital'] as const) {
       const index = indexAnswers(places, target)
       const canonical = places.map((place) => normalize(place[target]))
       expect(new Set(canonical).size).toBe(195)
-      const accepted = new Map<string, string>()
       for (const place of places) {
         const { id } = place
         const aliases = target === 'capital' ? place.capitalAliases : place.countryAliases
         expect(search(index, place[target])[0]?.id).toBe(id)
         for (const text of [place[target], ...aliases]) {
-          const key = normalize(text)
-          expect(key.length).toBeGreaterThan(0)
-          expect(accepted.get(key) ?? id, text).toBe(id)
-          accepted.set(key, id)
-          expect(acceptedName(target, placeById[id], text)).toBe(text)
+          expect(normalize(text).length).toBeGreaterThan(0)
+          expect(acceptedName(target, place, text)).toBe(text)
           for (const match of search(index, text)) {
-            expect(matchText(match)).toBe(placeById[match.id][target])
+            expect(matchText(match)).toBe(byId[match.id][target])
           }
+        }
+      }
+    }
+  })
+
+  it('ne donne jamais le même nom à deux pays, même d’une langue à l’autre', () => {
+    for (const target of ['country', 'capital'] as const) {
+      const owners = new Map<string, string>()
+      for (const place of [...fr.places, ...en.places]) {
+        const aliases = target === 'capital' ? place.capitalAliases : place.countryAliases
+        for (const text of [place[target], ...aliases]) {
+          const key = normalize(text)
+          expect(owners.get(key) ?? place.id, text).toBe(place.id)
+          owners.set(key, place.id)
         }
       }
     }
@@ -73,12 +90,29 @@ describe('répertoire', () => {
     expect(acceptedName('capital', placeById.FR, 'paris!')).toBeUndefined()
     expect(acceptedName('country', placeById.CD, 'R.D.C.')).toBe('RDC')
   })
+
+  it('suggère les noms de la langue choisie et accepte ceux de l’autre', () => {
+    const french = indexAnswers(fr.places, 'capital')
+    const english = indexAnswers(en.places, 'capital')
+    expect(search(english, 'lond').map(matchText)).toEqual(['London'])
+    expect(search(french, 'lond').map(matchText)).toEqual(['Londres'])
+    expect(search(english, 'Londres')).toEqual([])
+    expect(acceptedName('capital', en.byId.GB, 'londres')).toBe('Londres')
+    expect(acceptedName('capital', fr.byId.GB, 'LONDON')).toBe('London')
+    expect(acceptedName('country', en.byId.DE, 'allemagne')).toBe('Allemagne')
+    expect(acceptedName('country', fr.byId.DE, 'germany')).toBe('Germany')
+    // « Dominica » est le nom anglais de la Dominique, mais le début français
+    // de la République dominicaine : la liste française garde sa suggestion.
+    const countries = indexAnswers(fr.places, 'country')
+    expect(search(countries, 'dominica').map(({ id }) => id)).toEqual(['DO'])
+    expect(countries.aliases.has('dominica')).toBe(false)
+  })
 })
 
 describe('parties', () => {
   it('tire sans répétition des séries courtes et intégrales dans les deux sens', () => {
-    for (const region of Object.keys(regions) as Region[]) {
-      const pool = inRegion(region)
+    for (const region of regions) {
+      const pool = idsIn(region)
       for (const size of [10, 20, 'all'] as const) {
         for (const target of ['country', 'capital'] as const) {
           let game = startGame({ ...defaults, region, size, target })
@@ -87,7 +121,7 @@ describe('parties', () => {
           expect(validGame(game)).toBe(true)
           for (let i = 0; i < n; i++) {
             const place = currentPlace(game)
-            expect(pool.includes(place)).toBe(true)
+            expect(pool.includes(place.id)).toBe(true)
             expect(promptFor(target, place)).toBe(
               target === 'capital' ? place.country : place.capital,
             )
@@ -183,6 +217,21 @@ describe('parties', () => {
     expect(currentStreak(game.results)).toBe(1)
     game = advance(respond(game, null))
     expect(currentStreak(game.results)).toBe(0)
+  })
+
+  it('continue la même série quand on change de langue', () => {
+    const start = { ...startGame(defaults), deck: ['GB', 'DE', 'EG'], review: true }
+    let game = advance(respondIn(start, 'London', fr))
+    expect(game.results[0]).toMatchObject({ attempts: 1, alternative: 'London' })
+    expect(placeIn(game, en).country).toBe('Germany')
+    game = advance(respondIn(game, 'Berlin', en))
+    expect(game.results[1]).not.toHaveProperty('alternative')
+    game = advance(respondIn(game, 'Le Caire', en))
+    expect(game.results[2]).toMatchObject({ attempts: 1, alternative: 'Le Caire' })
+    expect(isFinished(game)).toBe(true)
+    expect(validGame(game)).toBe(true)
+    const invented = { ...game.results[0], alternative: 'Londinium' }
+    expect(validGame({ ...game, results: [invented, ...game.results.slice(1)] })).toBe(false)
   })
 
   it('restaure la série et ignore les sauvegardes inutilisables', () => {

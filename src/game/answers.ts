@@ -1,3 +1,4 @@
+import { directories } from '../data/directory'
 import type { Place } from '../data/places'
 
 export type Target = 'capital' | 'country'
@@ -18,12 +19,19 @@ export function normalize(value: string) {
     .replace(/œ/g, 'oe')
     .replace(/æ/g, 'ae')
     .replace(/ø/g, 'o')
-    .replace(/[\s\p{Pd}.'‘’ʼ\u0060]/gu, '')
+    .replace(/[\s\p{Pd}.,'‘’ʼ\u0060]/gu, '')
+}
+
+// Les noms admis pour une fiche. La langue de la partie passe en premier, mais
+// un nom correct dans l’autre langue reste une bonne réponse.
+export function namesFor(target: Target, place: Place) {
+  const everywhere = Object.values(directories).map(({ byId }) => byId[place.id])
+  return [place, ...everywhere].flatMap((p) => [p[target], ...aliasesFor(target, p)])
 }
 
 export function acceptedName(target: Target, place: Place, answer: string) {
   const key = normalize(answer)
-  return [place[target], ...aliasesFor(target, place)].find((value) => normalize(value) === key)
+  return namesFor(target, place).find((value) => normalize(value) === key)
 }
 
 // Conserve la position originale des lettres quand une apostrophe, un tiret ou
@@ -39,6 +47,8 @@ function indexName(text: string) {
   return { text, offsets, key }
 }
 
+// Seules les variantes de la langue affichée écartent la suggestion en cours.
+// En français, « dominica » doit continuer de proposer la République dominicaine.
 export function indexAnswers(pool: Place[], target: Target) {
   const aliases = new Map<string, string>()
   const names = pool.map((place) => {
