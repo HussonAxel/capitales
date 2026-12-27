@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ChevronDown, Undo2 } from 'lucide-react'
+import { borderNotes } from '../data/borders'
 import { cityFor, type Point } from '../data/coordinates'
 import { places, placeById, regions, type Place } from '../data/places'
 import type { Target } from '../game/answers'
@@ -53,6 +54,9 @@ export function Atlas({ place, hidden, alternative, close }: Props) {
                 {coordinates(location.point)}
               </p>
               {!hidden && current.note && <p className="atlas-note">{current.note}</p>}
+              {!hidden && borderNotes[current.id] && (
+                <p className="atlas-note">{borderNotes[current.id]}</p>
+              )}
             </div>
           ) : (
             <>

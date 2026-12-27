@@ -1,44 +1,78 @@
 // Géométries partagées entre pays voisins. La source ne sert qu’à la
 // génération, le jeu embarque le résultat et ne contacte aucun service tiers.
+// Un dossier contenant déjà les fichiers sources peut être passé en argument.
 import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { geoArea, geoContains, geoDistance } from 'd3-geo'
 import { topology } from 'topojson-server'
-import { feature, quantize } from 'topojson-client'
+import { feature, mergeArcs, quantize } from 'topojson-client'
 import { presimplify, simplify, sphericalTriangleArea } from 'topojson-simplify'
 import { capitals } from '../src/data/coordinates.ts'
 
-const url =
-  'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_countries.geojson'
-const source = process.argv[2]
-  ? readFileSync(process.argv[2])
-  : Buffer.from(await (await fetch(url)).arrayBuffer())
-if (
-  createHash('sha256').update(source).digest('hex') !==
-  '239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255'
+const base = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/'
+const checksums = {
+  '': '239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255',
+  _kor: '0dd7351fd445628d190d40a3f7b756fea21fd058e63e400ad498e4108ea0130c',
+  _pse: 'ec53197338ffdda19bd238d32e309bee2fefbc8cedda368365a62f92d63d8f18',
+}
+
+async function read(variant) {
+  const file = `ne_10m_admin_0_countries${variant}.geojson`
+  const source = process.argv[2]
+    ? readFileSync(join(process.argv[2], file))
+    : Buffer.from(await (await fetch(base + file)).arrayBuffer())
+  if (createHash('sha256').update(source).digest('hex') !== checksums[variant])
+    throw new Error('Version de Natural Earth inattendue pour ' + file)
+  return JSON.parse(source)
+}
+
+// Le fichier principal dessine le contrôle de fait. La Crimée y est russe, le
+// Golan israélien et Chypre coupée en deux. Pour suivre la position de l’ONU,
+// ces contours viennent de deux variantes de Natural Earth. Leur surface totale
+// est identique, sans trou ni double appartenance.
+const replacements = {
+  _kor: ['UKR', 'RUS', 'CYP', 'SOM', 'KAZ', 'MAR', 'SAH'],
+  _pse: ['ISR', 'PSX', 'SYR', 'LBN'],
+}
+// Chypre du Nord, zone tampon, Somaliland et Baïkonour y sont déjà compris.
+const absorbed = ['CYN', 'CNM', 'SOL', 'KAB']
+const codes = { FRA: 'FR', NOR: 'NO', TWN: 'TW', KOS: 'XK' }
+
+const [countries, ...variants] = await Promise.all(
+  ['', ...Object.keys(replacements)].map((variant) => read(variant)),
 )
-  throw new Error('Version de Natural Earth inattendue')
-const countries = JSON.parse(source)
+Object.values(replacements).forEach((ids, i) => {
+  for (const id of ids) {
+    const find = ({ features }) => features.find((f) => f.properties.ADM0_A3 === id)
+    find(countries).geometry = find(variants[i]).geometry
+  }
+})
+countries.features = countries.features.filter((f) => !absorbed.includes(f.properties.ADM0_A3))
+
 for (const f of countries.features) {
   const p = f.properties
-  f.id =
-    p.ISO_A2 !== '-99' ? p.ISO_A2 : ['FRA', 'NOR'].includes(p.ADM0_A3) ? p.ISO_A2_EH : p.ADM0_A3
+  f.id = codes[p.ADM0_A3] ?? (p.ISO_A2 !== '-99' ? p.ISO_A2 : p.ADM0_A3)
   const label = [p.LABEL_X, p.LABEL_Y].map((x) => +x.toFixed(3))
-  f.properties = capitals[f.id] && geoContains(f, label) ? { label } : {}
-  // Conserver les micro-États, les îles habitées autour des capitales et
-  // au moins la plus grande île de chaque archipel.
+  f.properties = geoContains(f, label) ? { label } : {}
+  // Ne retirer que les îlots négligeables à l’échelle de leur pays. Les atolls
+  // des Maldives restent, pas les milliers de rochers des côtes norvégiennes.
   const g = f.geometry
   if (g.type !== 'MultiPolygon') continue
   const areas = g.coordinates.map((rings) => geoArea({ type: 'Polygon', coordinates: rings }))
-  const largest = Math.max(...areas)
+  const smallest = Math.min(4e-6, 5e-4 * areas.reduce((sum, area) => sum + area))
   g.coordinates = g.coordinates.filter(
     (rings, i) =>
-      areas[i] === largest ||
-      areas[i] > 4e-6 ||
-      (capitals[f.id] && geoDistance(rings[0][0], capitals[f.id]) < 0.025),
+      areas[i] > smallest || (capitals[f.id] && geoDistance(rings[0][0], capitals[f.id]) < 0.025),
   )
 }
-const weighted = presimplify(topology({ countries }), sphericalTriangleArea)
+const source = topology({ countries })
+// La base de Guantánamo est louée, son territoire reste cubain.
+const shapes = source.objects.countries
+const [cuba, leased] = ['CU', 'USG'].map((id) => shapes.geometries.find((g) => g.id === id))
+Object.assign(cuba, mergeArcs(source, [cuba, leased]))
+shapes.geometries = shapes.geometries.filter((g) => g !== leased)
+const weighted = presimplify(source, sphericalTriangleArea)
 // Éviter qu’un petit pays ou une île ne se réduise à un point. Conserver
 // aussi davantage de détail sur les courtes frontières et les côtes.
 for (const shape of weighted.objects.countries.geometries) {

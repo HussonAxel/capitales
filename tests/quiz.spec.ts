@@ -440,6 +440,8 @@ test('rotation, zoom et carte agrandie sans réponse jusqu’à la correction', 
   await modal.getByRole('combobox').selectOption('SG')
   await expect(modal.getByRole('heading', { name: 'Singapour' })).toBeVisible()
   await expect(modal).toContainText('103,85° E')
+  await modal.getByRole('combobox').selectOption('UA')
+  await expect(modal).toContainText('La Crimée et les autres régions annexées par la Russie')
   await modal.getByRole('button', { name: 'Retour à la question' }).click()
   await expect(modal.locator('.atlas-city')).toHaveText('Paris')
   await modal.getByRole('button', { name: 'Fermer' }).click()

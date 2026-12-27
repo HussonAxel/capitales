@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { geoContains, geoDistance } from 'd3-geo'
 import { describe, expect, it } from 'vitest'
+import { borderNotes } from '../data/borders'
 import { capitals, cityFor, type Point } from '../data/coordinates'
 import { placeById, places } from '../data/places'
 import {
@@ -16,43 +17,84 @@ import {
 function load(file: string) {
   return readWorld(JSON.parse(readFileSync('src/data/' + file + '.topo.json', 'utf8')))
 }
+const overview = load('globe')
+const detail = load('countries')
+const maps = [
+  ['le tracé général', overview],
+  ['le tracé détaillé', detail],
+] as const
 
 describe('atlas', () => {
-  it.each(['globe', 'countries'])(
-    'vérifie les contours et les repères des 195 pays sur %s',
-    (file) => {
-      const world = load(file)
-      expect(new Set(world.map((c) => c.id)).size).toBe(world.length)
-      expect(Object.keys(capitals).sort()).toEqual(places.map((p) => p.id).sort())
-      for (const { id, country } of places) {
-        const shape = world.find((c) => c.id === id)!
-        expect(shape.name).toBe(country)
-        expect(shape.area).toBeGreaterThan(0)
-        expect(shape.area).toBeLessThan(1)
-        const point = capitals[id]
-        expect(Math.abs(point[0])).toBeLessThanOrEqual(180)
-        expect(Math.abs(point[1])).toBeLessThanOrEqual(90)
-        if (!geoContains(shape.shape, point)) {
-          // Les côtes généralisées, les atolls et la zone tampon de Nicosie
-          // ne coïncident pas toujours exactement avec le point de la ville.
-          const km = Math.min(
-            ...shape.parts.flatMap((p) =>
-              p.coordinates[0].map((v) => geoDistance(v as Point, point) * 6371),
-            ),
-          )
-          expect(km, country).toBeLessThan(5)
-        }
-        const camera = initialCamera(world, { id, point }, true)
-        const [x, y] = project(camera, 400)(point)!
-        expect(x).toBeCloseTo(200)
-        expect(y).toBeCloseTo(200)
-        expect(
-          visibleShapes(world, camera).some((c) => c.id === id),
-          country,
-        ).toBe(true)
+  it.each(maps)('vérifie les contours et les repères des 195 pays sur %s', (_, world) => {
+    expect(new Set(world.map((c) => c.id)).size).toBe(world.length)
+    expect(Object.keys(capitals).sort()).toEqual(places.map((p) => p.id).sort())
+    for (const { id, country } of places) {
+      const shape = world.find((c) => c.id === id)!
+      expect(shape.name).toBe(country)
+      expect(shape.area).toBeGreaterThan(0)
+      expect(shape.area).toBeLessThan(1)
+      const point = capitals[id]
+      expect(Math.abs(point[0])).toBeLessThanOrEqual(180)
+      expect(Math.abs(point[1])).toBeLessThanOrEqual(90)
+      if (!geoContains(shape.shape, point)) {
+        // Les côtes généralisées, les atolls et la zone tampon de Nicosie
+        // ne coïncident pas toujours exactement avec le point de la ville.
+        const km = Math.min(
+          ...shape.parts.flatMap((p) =>
+            p.coordinates[0].map((v) => geoDistance(v as Point, point) * 6371),
+          ),
+        )
+        expect(km, country).toBeLessThan(5)
       }
-    },
-  )
+      const camera = initialCamera(overview, { id, point }, true)
+      const [x, y] = project(camera, 400)(point)!
+      expect(x).toBeCloseTo(200)
+      expect(y).toBeCloseTo(200)
+      expect(
+        visibleShapes(world, camera).some((c) => c.id === id),
+        country,
+      ).toBe(true)
+    }
+  })
+
+  it.each(maps)('suit les tracés contestés annoncés sur %s', (_, world) => {
+    const witnesses: [city: string, id: string, point: Point][] = [
+      ['Simferopol', 'UA', [34.1, 44.95]],
+      ['Donetsk', 'UA', [37.8, 48]],
+      ['Kherson', 'UA', [32.61, 46.64]],
+      ['Plateau du Golan', 'SY', [35.8, 33]],
+      ['Jérusalem-Est', 'PS', [35.234, 31.783]],
+      ['Gaza', 'PS', [34.45, 31.5]],
+      ['Tel-Aviv', 'IL', [34.8, 32.08]],
+      ['Laâyoune', 'EH', [-13.1, 27.1]],
+      ['Kyrenia', 'CY', [33.32, 35.3]],
+      ['Hargeisa', 'SO', [44.06, 9.56]],
+      ['Pristina', 'XK', [21.17, 42.66]],
+      ['Taipei', 'TW', [121.5, 25]],
+      ['Soukhoumi', 'GE', [41.03, 43]],
+      ['Tskhinvali', 'GE', [43.97, 42.23]],
+      ['Srinagar', 'IN', [74.8, 34.1]],
+      ['Gilgit', 'PK', [74.3, 35.9]],
+      ['Abyei', 'SD', [28.43, 9.6]],
+      ['Baïkonour', 'KZ', [63.3, 45.95]],
+    ]
+    for (const [city, id, point] of witnesses)
+      expect(
+        world.filter((c) => geoContains(c.shape, point)).map((c) => c.id),
+        city,
+      ).toEqual([id])
+    expect(Object.keys(borderNotes).every((id) => placeById[id])).toBe(true)
+  })
+
+  it('conserve les îles des archipels sur le tracé général', () => {
+    for (const { id, name, area, parts } of detail) {
+      if (!name) continue
+      const shape = overview.find((c) => c.id === id)!
+      expect(shape.parts.length, name).toBe(parts.length)
+      expect(shape.area / area, name).toBeGreaterThan(0.8)
+      expect(shape.area / area, name).toBeLessThan(1.05)
+    }
+  })
 
   it('place les villes admises au bon endroit, y compris les capitales multiples', () => {
     expect(cityFor(placeById.PT, 'Lisboa')).toMatchObject({
@@ -73,7 +115,7 @@ describe('atlas', () => {
   })
 
   it('projette seulement la face visible et retrouve un pays au clic', () => {
-    const world = load('globe')
+    const world = overview
     const view = initialCamera(world, { id: 'FR', point: capitals.FR })
     expect(countryAt(world, view, 400, 200, 200)).toBe('FR')
     const [x, y] = project(view, 400)(capitals.DE)!

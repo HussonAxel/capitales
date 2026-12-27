@@ -70,7 +70,7 @@ pnpm build
 pnpm preview
 ```
 
-Vitest vérifie les données, la recherche, la progression et les séries. Playwright
+Vitest vérifie les données, les cartes, la recherche, la progression et les séries. Playwright
 compile le projet et teste la version de production en Chromium, avec clavier
 et écrans tactiles simulés. Pour un hébergement statique, servir `dist/` et
 renvoyer `index.html` pour les accès directs à la route `/bilan`.
@@ -96,6 +96,30 @@ Pour modifier une association, éditer la fiche, conserver le code à deux
 lettres utilisé pour la sauvegarde et relancer les tests. Les noms sont
 maintenus localement.
 
+## Frontières et repères
+
+Les contours viennent de [Natural Earth 5.1.2](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/),
+à l’échelle 1:10 000 000 et dans le domaine public. Le jeu embarque deux
+niveaux de détail. Le plus fin se charge au premier zoom rapproché. Les côtes
+sont simplifiées et les plus petits îlots retirés.
+
+Le fichier principal de Natural Earth dessine le contrôle de fait. Il place par
+exemple la Crimée en Russie. [Le script de génération](scripts/atlas.mjs) prend
+donc onze contours dans deux variantes publiées par le même projet, pour suivre
+la position de l’ONU sur l’Ukraine, la Syrie, la Palestine, Chypre, la Somalie
+et le Sahara occidental. Le Kosovo et Taïwan sont dessinés à part. Sous la fiche
+des pays concernés, [une note](src/data/borders.ts) explique le choix. D’autres
+litiges, comme les Kouriles ou l’Essequibo, ne sont pas signalés.
+
+Les repères utilisent les coordonnées de [GeoNames](https://www.geonames.org/)
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+[Le fichier](src/data/coordinates.ts) garde l’identifiant de chaque ville pour
+le contrôle.
+
+`pnpm atlas` télécharge les sources, vérifie leur empreinte et régénère les deux
+cartes. Les tests contrôlent les contours, la position des capitales et une
+ville témoin pour chaque tracé contesté.
+
 ## Interface
 
 - La [bande de sélection](src/components/useAlignment.ts) tient compte de la
@@ -104,9 +128,5 @@ maintenus localement.
   locale inspirée de [Decrypted Text sur shadcn.io](https://www.shadcn.io/text/decrypted-text).
   Les lettres masquées ne deviennent lisibles qu’après validation ou révélation.
   Le réglage système de réduction des animations est respecté.
-- Le globe décoratif utilise les terres émergées de
-  [Natural Earth](https://www.naturalearthdata.com/downloads/110m-physical-vectors/)
-  via world-atlas. Il tourne selon le numéro de la question. La commande
-  `pnpm land` régénère la grille de points.
-- Licences de [world-atlas](public/world-atlas-LICENSE.txt) et de
-  [DM Sans](public/dm-sans-OFL.txt).
+- Le globe est [dessiné](src/map/draw.ts) avec [d3-geo](https://d3js.org/d3-geo).
+- Licence de [DM Sans](public/dm-sans-OFL.txt).

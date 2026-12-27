@@ -10,6 +10,19 @@ const islands = new Set(
   'AG BB BS CV DM FJ FM GD KI KM KN LC MH MU MV NR PW SB SC ST TO TT TV VC VU WS'.split(' '),
 )
 
+// Territoires sans fiche dans le jeu. Les nommer évite de laisser croire à un
+// oubli, dans un ton plus discret que les pays à deviner.
+const territories: Record<string, string> = {
+  AQ: 'Antarctique',
+  EH: 'Sahara occidental',
+  FK: 'Îles Malouines',
+  GL: 'Groenland',
+  NC: 'Nouvelle-Calédonie',
+  PR: 'Porto Rico',
+  TW: 'Taïwan',
+  XK: 'Kosovo',
+}
+
 export type Camera = { center: Point; zoom: number }
 export type Locator = { id: string; point: Point }
 
@@ -36,6 +49,7 @@ export function readWorld(data: Topology<{ countries: GeometryCollection<{ label
       area,
       shape,
       name,
+      title: name ?? territories[id],
       anchor: islands.has(id) ? capitals[id] : undefined,
       parts,
       label: label && geoContains(shape, label) ? label : undefined,

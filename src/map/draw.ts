@@ -39,9 +39,9 @@ function labels(
   const spaceFor = (x: number, y: number, half: number) =>
     Math.hypot(Math.abs(x - mid) + half, Math.abs(y - mid) + fontSize) <= radius * 0.94 &&
     !boxes.some((b) => Math.abs(x - b.x) < b.half + half + 10 && Math.abs(y - b.y) < fontSize + 9)
-  for (const { id, name, label, area, geometry } of world) {
-    if (!name || id === focus.id) continue
-    const half = ctx.measureText(name).width / 2
+  for (const { id, name, title, label, area, geometry } of world) {
+    if (!title || id === focus.id) continue
+    const half = ctx.measureText(title).width / 2
     if (Math.sqrt(area) * radius * camera.zoom < half * 1.35) continue
     let pos = label && visible(label, camera) && projection(label)
     if (!pos || Math.hypot(pos[0] - mid, pos[1] - mid) > radius * 0.86) {
@@ -55,8 +55,9 @@ function labels(
     const [x, y] = pos
     if (!spaceFor(x, y, half)) continue
     boxes.push({ x, y, half })
-    ctx.strokeText(name, x, y)
-    ctx.fillText(name, x, y)
+    ctx.fillStyle = name ? '#102879' : '#4562b4'
+    ctx.strokeText(title, x, y)
+    ctx.fillText(title, x, y)
   }
   if (camera.zoom < 1.6) return
   ctx.fillStyle = '#fff'
