@@ -8,39 +8,57 @@ export function AccountButton({ onClick }: { onClick: () => void }) {
   const { t } = useLanguage()
   const { user, streak } = useSession()
 
-  return (
-    <>
-      {user && (
-        <Link
-          to="/stats"
-          className="stats-pill"
-          aria-label={t.statsAndMistakes}
-          title={t.header.streak(streak?.current ?? 0)}
-          onClick={() => sounds.tap()}
-        >
-          {(streak?.current ?? 0) > 0 ? (
-            <>
-              <Flame size={16} />
-              <span>{t.header.shortStreak(streak!.current)}</span>
-            </>
-          ) : (
-            <BarChart3 size={18} />
-          )}
-        </Link>
-      )}
+  if (!user) {
+    return (
       <button
         type="button"
-        className={`icon-button account-button ${user ? 'signed-in' : ''}`}
-        aria-label={user ? t.header.account(user.name) : t.header.signedOut}
-        title={user ? t.header.manageAccount(user.name) : t.account.optional}
+        className="icon-button account-button"
+        aria-label={t.header.signedOut}
+        title={t.account.optional}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => {
           onClick()
           sounds.tap()
         }}
       >
-        <User size={22} strokeWidth={1.8} />
+        <User size={20} strokeWidth={1.85} />
       </button>
-    </>
+    )
+  }
+
+  const hasStreak = (streak?.current ?? 0) > 0
+  return (
+    <div className="account-group">
+      <Link
+        to="/stats"
+        className={`stats-pill ${hasStreak ? 'has-streak' : 'icon-only'}`}
+        aria-label={t.statsAndMistakes}
+        title={t.header.streak(streak?.current ?? 0)}
+        onClick={() => sounds.tap()}
+      >
+        {hasStreak ? (
+          <>
+            <Flame size={15} className="streak-flame" />
+            <span>{t.header.shortStreak(streak!.current)}</span>
+          </>
+        ) : (
+          <BarChart3 size={18} strokeWidth={1.9} />
+        )}
+      </Link>
+      <span className="account-group-sep" aria-hidden="true" />
+      <button
+        type="button"
+        className="icon-button account-button signed-in"
+        aria-label={t.header.account(user.name)}
+        title={t.header.manageAccount(user.name)}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => {
+          onClick()
+          sounds.tap()
+        }}
+      >
+        <User size={19} strokeWidth={1.9} />
+      </button>
+    </div>
   )
 }

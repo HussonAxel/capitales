@@ -7,27 +7,42 @@
   }
 }
 @media (max-width: 760px) {
-  .account-button {
-    width: 36px;
+  .header-actions .icon-button {
+    width: 34px;
+    height: 34px;
+  }
+  .account-group {
     height: 36px;
   }
+  .account-group .account-button {
+    width: 30px;
+    height: 30px;
+  }
   .account-button svg {
-    width: 19px;
-    height: 19px;
+    width: 18px;
+    height: 18px;
   }
   .header-actions .sound-toggle svg,
   .header-actions .help svg {
-    width: 22px;
-    height: 22px;
+    width: 21px;
+    height: 21px;
   }
   .language .picker-trigger {
-    height: 36px;
+    height: 34px;
     font-size: 14px;
   }
   .stats-pill {
-    height: 32px;
-    padding: 0 9px;
+    height: 30px;
+    padding: 0 8px;
     font-size: 13px;
+  }
+  .stats-pill.icon-only {
+    width: 30px;
+    padding: 0;
+  }
+  .header-divider {
+    height: 18px;
+    margin: 0 2px;
   }
   .kpi-grid {
     grid-template-columns: 1fr;
@@ -51,7 +66,10 @@
   }
   .header-actions,
   .summary .header-actions {
-    gap: 2px;
+    gap: 3px;
+  }
+  .header-divider {
+    display: none;
   }
   .back-to-game {
     font-size: 0;

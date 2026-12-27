@@ -33,7 +33,7 @@ export function Header({ settings, change, help, shortcuts, account }: Props) {
               sounds.tap()
             }}
           >
-            <CircleQuestionMark size={26} strokeWidth={1.7} />
+            <CircleQuestionMark size={21} strokeWidth={1.85} />
           </button>
         }
       />

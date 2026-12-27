@@ -16,11 +16,18 @@ export function HeaderActions({ openAccount, openShortcuts, before, after }: Pro
   return (
     <div className="header-actions">
       {before}
-      <LanguagePicker />
-      {accountsEnabled && <AccountButton onClick={openAccount} />}
-      <ShortcutsButton onClick={openShortcuts} />
-      <SoundButton />
-      {after}
+      <div className="header-utilities">
+        <LanguagePicker />
+        <ShortcutsButton onClick={openShortcuts} />
+        <SoundButton />
+        {after}
+      </div>
+      {accountsEnabled && (
+        <>
+          <span className="header-divider" aria-hidden="true" />
+          <AccountButton onClick={openAccount} />
+        </>
+      )}
     </div>
   )
 }

@@ -37,6 +37,8 @@
   .help,
   .game .language,
   .shortcuts-button,
+  .header-divider,
+  .account-group,
   .account-button,
   .stats-pill {
     display: none;

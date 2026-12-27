@@ -20,7 +20,7 @@ export function ShortcutsButton({ onClick }: { onClick: () => void }) {
         sounds.tap()
       }}
     >
-      <Keyboard size={23} strokeWidth={1.75} />
+      <Keyboard size={20} strokeWidth={1.85} />
     </button>
   )
 }

@@ -43,9 +43,7 @@ export function Stats() {
     <div className="summary stats-page">
       <div className="summary-inner">
         <header className="top">
-          <Link to="/" className="brand-link">
-            <Brand />
-          </Link>
+          <Brand />
           <HeaderActions
             openAccount={() => setDialog('account')}
             openShortcuts={() => setDialog('shortcuts')}

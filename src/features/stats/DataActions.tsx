@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Effect } from 'effect'
 import { Download, Trash2 } from 'lucide-react'
 import { useSession } from '../../app/session'
+import { Toast } from '../../components/Toast'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import { api } from '../account/api'
 import { downloadData } from '../account/downloadData'
@@ -12,18 +13,23 @@ export function DataActions({ today }: { today: string }) {
   const { stats, refreshStats } = useSession()
   const [busy, setBusy] = useState(false)
   const [confirming, setConfirming] = useState(false)
-  const [feedback, setFeedback] = useState<'resetDone' | 'resetFailed' | null>(null)
+  const [toast, setToast] = useState<{ tone: 'success' | 'error'; message: string } | null>(null)
 
   async function exportData() {
     setBusy(true)
     const done = await downloadData(t.stats.exportFile(today))
     setBusy(false)
-    if (done) sounds.select()
+    if (done) {
+      sounds.select()
+      setToast({ tone: 'success', message: t.account.exported })
+    } else {
+      setToast({ tone: 'error', message: t.account.errors.export })
+    }
   }
 
   async function reset() {
     setBusy(true)
-    setFeedback(null)
+    setToast(null)
     const done = await Effect.runPromise(
       api.resetStats().pipe(
         Effect.map((response) => response.ok),
@@ -32,10 +38,10 @@ export function DataActions({ today }: { today: string }) {
     )
     setBusy(false)
     setConfirming(false)
-    if (!done) return setFeedback('resetFailed')
+    if (!done) return setToast({ tone: 'error', message: t.stats.resetFailed })
     await refreshStats()
     sounds.tap()
-    setFeedback('resetDone')
+    setToast({ tone: 'success', message: t.stats.resetDone })
   }
 
   return (
@@ -65,11 +71,12 @@ export function DataActions({ today }: { today: string }) {
           </button>
         )}
       </section>
-      {feedback && (
-        <p className="stats-feedback" role="status">
-          {t.stats[feedback]}
-        </p>
-      )}
+      <Toast
+        open={toast !== null}
+        tone={toast?.tone ?? 'success'}
+        message={toast?.message ?? ''}
+        onClose={() => setToast(null)}
+      />
     </>
   )
 }

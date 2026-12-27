@@ -1,54 +1,103 @@
+.account-group {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid #ffffff45;
+  background: #ffffff14;
+}
+
+.account-group-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 2px;
+  background: #ffffff30;
+  flex-shrink: 0;
+}
+
 .stats-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 36px;
-  padding: 0 12px;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 10px;
   border-radius: 999px;
-  border: 1px solid #ffffff5a;
-  background: #ffffff14;
   color: inherit;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 620;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   transition:
-    background-color 0.18s,
-    transform 0.18s;
+    background-color 0.16s,
+    transform 0.16s;
 }
+
+.stats-pill.icon-only {
+  width: 32px;
+  padding: 0;
+}
+
 .stats-pill:hover {
-  background: #ffffff28;
+  background: #ffffff22;
 }
+
 .stats-pill:active {
-  transform: scale(0.96);
+  transform: scale(0.95);
 }
-.stats-pill svg {
+
+.stats-pill:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.stats-pill .streak-flame {
   fill: currentColor;
 }
-.summary .stats-pill {
-  border-color: #c8d3fb;
-  background: #eef2ff;
-  color: var(--ink);
-}
-.summary .stats-pill:hover {
-  background: #dfe7ff;
-}
+
 .account-button {
   position: relative;
 }
+
+.account-group .account-button {
+  width: 32px;
+  height: 32px;
+}
+
+.account-group .account-button:focus-visible {
+  outline-offset: -2px;
+}
+
 .account-button.signed-in::after {
   content: '';
   position: absolute;
-  top: 7px;
-  right: 7px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+  top: 5px;
+  right: 5px;
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 999px;
   background: #5ef2b6;
   box-shadow: 0 0 0 2px var(--bg);
 }
+
+.summary .account-group {
+  border-color: #c9d4fc;
+  background: #eef2ff;
+  color: var(--ink);
+}
+
+.summary .account-group-sep {
+  background: #c5d0fa;
+}
+
+.summary .stats-pill:hover,
+.summary .account-group .account-button:hover {
+  background: #dce4ff;
+}
+
 .summary .account-button.signed-in::after {
   background: #058a62;
-  box-shadow: 0 0 0 2px var(--paper);
+  box-shadow: 0 0 0 2px #eef2ff;
 }

@@ -20,7 +20,11 @@ export function SoundButton() {
       onMouseDown={(event) => event.preventDefault()}
       onClick={() => sounds.toggle()}
     >
-      {enabled ? <Volume2 size={24} /> : <VolumeX size={24} />}
+      {enabled ? (
+        <Volume2 size={20} strokeWidth={1.85} />
+      ) : (
+        <VolumeX size={20} strokeWidth={1.85} />
+      )}
     </button>
   )
 }

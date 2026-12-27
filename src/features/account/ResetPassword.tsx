@@ -88,9 +88,7 @@ export function ResetPassword() {
     <div className="summary stats-page">
       <div className="summary-inner">
         <header className="top">
-          <Link to="/" className="brand-link">
-            <Brand />
-          </Link>
+          <Brand />
           <HeaderActions
             openAccount={() => setDialog({ kind: 'account', mode: 'login' })}
             openShortcuts={() => setDialog('shortcuts')}

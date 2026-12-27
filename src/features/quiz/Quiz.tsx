@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate } from '@tanstack/react-router'
-import { X } from 'lucide-react'
 import { accountsEnabled } from '../../app/features'
 import { useSession } from '../../app/session'
+import { Toast } from '../../components/Toast'
 import { promptFor } from '../../game/answers'
 import { currentPlace, currentStreak } from '../../game/quiz'
 import { useLanguage } from '../../i18n/LanguageProvider'
@@ -101,38 +101,6 @@ export function Quiz() {
             {t.question.notSaved}
           </p>
         )}
-        {verifyStatus && (
-          <div
-            className={`verification-banner ${verifyStatus === 'ok' ? 'ok' : 'error'}`}
-            role={verifyStatus === 'ok' ? 'status' : 'alert'}
-          >
-            <span>
-              {verifyStatus === 'ok' ? t.account.verifiedBanner : t.account.verifyErrorBanner}
-            </span>
-            <div className="verification-banner-actions">
-              {verifyStatus === 'error' && (
-                <button
-                  type="button"
-                  className="verification-banner-link"
-                  onClick={() => {
-                    setVerifyStatus(null)
-                    setDialog('account')
-                  }}
-                >
-                  {t.account.verifyOpenAccount}
-                </button>
-              )}
-              <button
-                type="button"
-                className="verification-banner-close"
-                aria-label={t.close}
-                onClick={() => setVerifyStatus(null)}
-              >
-                <X size={16} />
-              </button>
-            </div>
-          </div>
-        )}
         <main className="stage">
           <Question
             place={place}
@@ -178,6 +146,23 @@ export function Quiz() {
         <Progress game={game} resize={(size) => change({ size })} restart={() => change({})} />
       </div>
       <QuizDialogs quiz={quiz} place={located ? place : undefined} alternative={alternative} />
+      <Toast
+        open={verifyStatus !== null}
+        tone={verifyStatus === 'error' ? 'error' : 'success'}
+        message={verifyStatus === 'error' ? t.account.verifyErrorBanner : t.account.verifiedBanner}
+        action={
+          verifyStatus === 'error'
+            ? {
+                label: t.account.verifyOpenAccount,
+                onClick: () => {
+                  setVerifyStatus(null)
+                  setDialog('account')
+                },
+              }
+            : undefined
+        }
+        onClose={() => setVerifyStatus(null)}
+      />
     </div>
   )
 }

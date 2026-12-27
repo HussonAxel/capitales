@@ -1,7 +1,20 @@
+import { Link } from '@tanstack/react-router'
+import { useSession } from '../app/session'
+import { isFinished, startGame } from '../game/quiz'
+import { sounds } from '../features/sound/sounds'
+
 // Le fond change à chaque réponse : les pétales suivent `currentColor`, seul le cœur garde sa couleur.
 export function Brand() {
+  const { game, setGame } = useSession()
   return (
-    <div className="brand">
+    <Link
+      to="/"
+      className="brand"
+      onClick={() => {
+        if (isFinished(game)) setGame(startGame(game.settings))
+        sounds.tap()
+      }}
+    >
       <svg viewBox="0 0 40 40" width="38" height="38" fill="currentColor" aria-hidden="true">
         <path
           fillOpacity={0.7}
@@ -11,6 +24,6 @@ export function Brand() {
         <circle cx="20" cy="20" r="5.9" fill="#ffda65" />
       </svg>
       Capitule
-    </div>
+    </Link>
   )
 }
