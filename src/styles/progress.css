@@ -50,9 +50,23 @@
 .game:is([data-phase='correct'], [data-phase='revealed']) .counter {
   animation: signal 0.35s ease-out;
 }
-.restart {
-  padding-left: clamp(20px, 2.3vw, 40px);
+.progress-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: clamp(16px, 2vw, 32px);
   border-left: 1px solid #ffffff50;
+}
+.share-button {
+  width: 34px;
+  height: 34px;
+  color: white;
+  opacity: 0.85;
+}
+.share-button:hover {
+  opacity: 1;
+}
+.restart {
   height: 26px;
 }
 .restart svg {

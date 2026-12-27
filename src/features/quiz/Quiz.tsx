@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate } from '@tanstack/react-router'
 import { accountsEnabled } from '../../app/features'
 import { useSession } from '../../app/session'
-import { Toast } from '../../components/Toast'
+import { Toast, type ToastAction, type ToastTone } from '../../components/Toast'
 import { promptFor } from '../../game/answers'
 import { currentPlace, currentStreak } from '../../game/quiz'
+import { copyShareUrl, formatSettingsSearch } from '../../game/share'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import { formatLocalDate } from '../../shared/stats'
 import { PENDING_IMPORT_KEY } from '../account/AccountForm'
@@ -27,10 +28,17 @@ function readVerificationStatus(): VerificationStatus {
   return params.get('error') ? 'error' : 'ok'
 }
 
+interface QuizToast {
+  tone: ToastTone
+  message: string
+  action?: ToastAction
+}
+
 export function Quiz() {
   const { t, language, directory } = useLanguage()
   const { persistent, user, authReady, syncBatch } = useSession()
   const [verifyStatus, setVerifyStatus] = useState<VerificationStatus>(readVerificationStatus)
+  const [toast, setToast] = useState<QuizToast | null>(null)
   const importedAfterVerify = useRef(false)
   const quiz = useQuiz()
   const pulses = useHotkeyPulses()
@@ -38,12 +46,16 @@ export function Quiz() {
   useQuizHotkeys(quiz, pulses)
 
   const { game, dialog, setDialog, done, completed, wrongAttempt, change } = quiz
-  const { settings, deck, phase, results } = game
+  const { settings, deck, phase, results, review } = game
 
+  // Synchronise la barre d’adresse avec la configuration courante pour le partage par URL.
   useEffect(() => {
-    if (!verifyStatus || !window.location.search) return
-    window.history.replaceState({}, '', '/')
-  }, [verifyStatus])
+    if (done || window.location.pathname !== '/') return
+    const nextSearch = review ? '' : formatSettingsSearch(settings)
+    if (window.location.search !== nextSearch) {
+      window.history.replaceState({}, '', `/${nextSearch}`)
+    }
+  }, [done, review, settings])
 
   useEffect(() => {
     if (verifyStatus !== 'ok' || !authReady || !user || importedAfterVerify.current) return
@@ -68,6 +80,33 @@ export function Quiz() {
       })),
     )
   }, [verifyStatus, authReady, user, results, settings.target, settings.level, syncBatch])
+
+  const shareConfig = useCallback(async () => {
+    const copied = await copyShareUrl(settings)
+    setVerifyStatus(null)
+    setToast({
+      tone: copied ? 'success' : 'error',
+      message: copied ? t.share.copied : t.share.failed,
+    })
+  }, [settings, t.share.copied, t.share.failed])
+
+  const activeToast: QuizToast | null = verifyStatus
+    ? {
+        tone: verifyStatus === 'error' ? 'error' : 'success',
+        message: verifyStatus === 'error' ? t.account.verifyErrorBanner : t.account.verifiedBanner,
+        action:
+          verifyStatus === 'error'
+            ? {
+                label: t.account.verifyOpenAccount,
+                onClick: () => {
+                  setVerifyStatus(null)
+                  setToast(null)
+                  setDialog('account')
+                },
+              }
+            : undefined,
+      }
+    : toast
 
   const focusField = useCallback(() => {
     if (window.matchMedia('(pointer: fine)').matches)
@@ -143,25 +182,23 @@ export function Quiz() {
                 : ''}
           </div>
         </main>
-        <Progress game={game} resize={(size) => change({ size })} restart={() => change({})} />
+        <Progress
+          game={game}
+          resize={(size) => change({ size })}
+          restart={() => change({})}
+          share={() => void shareConfig()}
+        />
       </div>
       <QuizDialogs quiz={quiz} place={located ? place : undefined} alternative={alternative} />
       <Toast
-        open={verifyStatus !== null}
-        tone={verifyStatus === 'error' ? 'error' : 'success'}
-        message={verifyStatus === 'error' ? t.account.verifyErrorBanner : t.account.verifiedBanner}
-        action={
-          verifyStatus === 'error'
-            ? {
-                label: t.account.verifyOpenAccount,
-                onClick: () => {
-                  setVerifyStatus(null)
-                  setDialog('account')
-                },
-              }
-            : undefined
-        }
-        onClose={() => setVerifyStatus(null)}
+        open={activeToast !== null}
+        tone={activeToast?.tone ?? 'success'}
+        message={activeToast?.message ?? ''}
+        action={activeToast?.action}
+        onClose={() => {
+          setVerifyStatus(null)
+          setToast(null)
+        }}
       />
     </div>
   )

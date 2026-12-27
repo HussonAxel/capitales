@@ -23,6 +23,13 @@ export const en: Messages = {
   close: 'Close',
   backToGame: 'Back to the game',
   newRound: 'New round',
+  share: {
+    button: 'Share',
+    title: 'Copy link to this setup',
+    summaryButton: 'Share this mode',
+    copied: 'Link to this setup copied.',
+    failed: 'Unable to copy the link right now.',
+  },
   revealAnswer: 'Show answer',
   correctAnswer: 'Correct answer',
   answerRevealed: 'Answer revealed',

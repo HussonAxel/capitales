@@ -145,6 +145,14 @@
   .commands {
     display: none;
   }
+  .progress-area .progress-actions {
+    padding-left: 0;
+    border-left: 0;
+    gap: 2px;
+  }
+  .progress-area .share-button {
+    display: none;
+  }
   .progress-area .restart {
     padding: 0 8px;
     margin-right: -7px;

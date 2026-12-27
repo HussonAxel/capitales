@@ -1,4 +1,5 @@
-import { defaults, startGame, validGame, type Game } from './quiz'
+import { defaults, isFinished, startGame, validGame, type Game } from './quiz'
+import { parseSettingsFromSearch, sameSettings } from './share'
 
 const key = 'meridien:game:v1'
 
@@ -16,15 +17,30 @@ function read(): unknown {
   return game
 }
 
-// Une sauvegarde absente, abîmée ou inaccessible lance une nouvelle série.
-export function restore(): Game {
+function readSaved(): Game | null {
   try {
     const game = read()
     if (validGame(game)) return game
   } catch {
     // Même suite que pour une sauvegarde absente.
   }
-  return startGame(defaults)
+  return null
+}
+
+// Si l’URL porte une configuration partagée, on l’applique directement (tout en
+// gardant la partie en cours lors d’un simple rechargement avec les mêmes réglages).
+export function restore(
+  search: string = typeof window !== 'undefined' ? window.location.search : '',
+): Game {
+  const saved = readSaved()
+  const fromUrl = parseSettingsFromSearch(search)
+  if (fromUrl) {
+    if (saved && !saved.review && !isFinished(saved) && sameSettings(saved.settings, fromUrl)) {
+      return saved
+    }
+    return startGame(fromUrl)
+  }
+  return saved ?? startGame(defaults)
 }
 
 export function save(game: Game): boolean {

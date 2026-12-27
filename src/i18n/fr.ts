@@ -97,6 +97,13 @@ export const fr = {
   close: 'Fermer',
   backToGame: 'Retour au jeu',
   newRound: 'Nouvelle série',
+  share: {
+    button: 'Partager',
+    title: 'Copier le lien vers cette configuration',
+    summaryButton: 'Partager ce mode',
+    copied: 'Lien de cette configuration copié.',
+    failed: 'Impossible de copier le lien pour le moment.',
+  },
   revealAnswer: 'Voir la réponse',
   correctAnswer: 'Bonne réponse',
   answerRevealed: 'Réponse révélée',

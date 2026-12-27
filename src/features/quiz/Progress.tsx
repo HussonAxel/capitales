@@ -1,4 +1,4 @@
-import { Layers, RotateCcw } from 'lucide-react'
+import { Layers, Link2, RotateCcw } from 'lucide-react'
 import { Picker, type Option } from '../../components/Picker'
 import { idsIn } from '../../data/places'
 import type { Game, Settings } from '../../game/quiz'
@@ -11,10 +11,12 @@ export function Progress({
   game,
   resize,
   restart,
+  share,
 }: {
   game: Game
   resize: (size: Settings['size']) => void
   restart: () => void
+  share: () => void
 }) {
   const { t } = useLanguage()
   const { deck, settings, results, review } = game
@@ -84,17 +86,33 @@ export function Progress({
           </span>
         )}
       </span>
-      <button
-        className="restart"
-        type="button"
-        aria-label={t.newRound}
-        onClick={() => {
-          restart()
-          sounds.tap()
-        }}
-      >
-        <RotateCcw size={19} /> <span>{t.newRound}</span>
-      </button>
+      <div className="progress-actions">
+        {!review && (
+          <button
+            className="icon-button share-button"
+            type="button"
+            aria-label={t.share.title}
+            title={t.share.title}
+            onClick={() => {
+              share()
+              sounds.tap()
+            }}
+          >
+            <Link2 size={18} strokeWidth={1.9} />
+          </button>
+        )}
+        <button
+          className="restart"
+          type="button"
+          aria-label={t.newRound}
+          onClick={() => {
+            restart()
+            sounds.tap()
+          }}
+        >
+          <RotateCcw size={19} /> <span>{t.newRound}</span>
+        </button>
+      </div>
     </footer>
   )
 }
