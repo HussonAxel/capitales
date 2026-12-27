@@ -1,0 +1,251 @@
+import { test, expect, type Page } from '@playwright/test'
+import { placeById } from '../src/data/places'
+import { defaults, startGame, type Game, type Settings } from '../src/game/quiz'
+
+const deck = ['FR', 'IT', 'BE', 'DE', 'PT', 'GB', 'GN', 'LK', 'BR', 'CI']
+
+async function load(page: Page, settings: Partial<Settings> = {}, ids = deck) {
+  const game = { ...startGame({ ...defaults, ...settings }), deck: ids }
+  await page.addInitScript((game) => {
+    if (!localStorage.getItem('meridien:game:v1'))
+      localStorage.setItem('meridien:game:v1', JSON.stringify(game))
+  }, game)
+  await page.goto('/')
+  await expect(page.locator('input')).toBeVisible()
+}
+
+async function saved(page: Page): Promise<Game> {
+  return page.evaluate(() => JSON.parse(localStorage.getItem('meridien:game:v1')!))
+}
+
+async function choose(page: Page, title: string, value: string) {
+  await page.getByRole('button', { name: new RegExp(`^${title},`) }).click()
+  await page.getByRole('menuitemradio', { name: new RegExp(`^${value}`) }).click()
+}
+
+test('recherche, bande verticale, flèches, complétion, validation et reprise', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await load(page)
+  const field = page.getByRole('combobox')
+  await expect(field).toBeFocused()
+  await expect(page.getByRole('option')).toHaveCount(195)
+  await field.fill('Pa')
+  const paris = page.getByRole('option', { name: 'Paris' })
+  const kampala = page.getByRole('option', { name: 'Kampala' })
+  await expect(paris).toBeVisible()
+  await expect(kampala).toBeAttached()
+  await expect
+    .poll(async () => {
+      const a = await paris.locator('.hit').boundingBox()
+      const b = await kampala.locator('.hit').boundingBox()
+      return Math.abs(a!.x - b!.x)
+    })
+    .toBeLessThan(1)
+  await field.fill('par')
+  await field.press('ArrowDown')
+  await expect(paris).toHaveAttribute('aria-selected', 'true')
+  await field.press('Tab')
+  await expect(field).toHaveValue('Paris')
+  await field.press('Enter')
+  await expect(page.locator('.game')).toHaveAttribute('data-phase', 'correct')
+  await expect(page.locator('h1')).toHaveText('Italie')
+  await expect(field).toHaveValue('')
+  await page.reload()
+  await expect(page.locator('h1')).toHaveText('Italie')
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1')
+  await field.fill('Rome')
+  await page.getByRole('option', { name: 'Rome', exact: true }).click()
+  await expect(page.locator('.game')).toHaveAttribute('data-phase', 'correct')
+})
+
+test('mode difficile, masquage des deux côtés et nouvel essai sans aide', async ({ page }) => {
+  await load(page)
+  await choose(page, 'Difficulté', 'Difficile')
+  const field = page.getByRole('textbox')
+  await field.fill('PA')
+  const rows = page.getByRole('listitem')
+  await expect(rows.filter({ hasText: /^Pa.{3}$/ })).toHaveCount(1)
+  await expect(rows.filter({ hasText: /^.{3}pa.{2}$/ })).toHaveCount(1)
+  await expect(page.locator('.choices')).not.toContainText('Paris')
+  await expect(page.getByRole('option')).toHaveCount(0)
+  await field.press('Enter')
+  await expect(page.locator('.game')).toHaveAttribute('data-phase', 'wrong')
+  await expect(page.locator('h1')).toHaveText('France')
+  expect((await saved(page)).mistakes).toBe(1)
+  await page.keyboard.type('paris')
+  await field.press('Enter')
+  await expect(page.locator('.game')).toHaveAttribute('data-phase', 'correct')
+  expect((await saved(page)).results[0]).toEqual({ id: 'FR', attempts: 2, revealed: false })
+})
+
+test('sens inverse, aucune suggestion et changement de niveau sur la même question', async ({
+  page,
+}) => {
+  await load(page, { target: 'country', level: 'expert' }, ['CI', ...deck.slice(0, 9)])
+  const field = page.getByRole('textbox')
+  await expect(page.locator('h1')).toHaveText('Yamoussoukro')
+  await field.fill('co')
+  await expect(page.locator('.choices,.answer-meta,.masked-help')).toHaveCount(0)
+  await field.fill('COTE D IVOIRE')
+  await field.press('Enter')
+  await expect(page.locator('.game')).toHaveAttribute('data-phase', 'correct')
+  await field.press('Enter')
+  await expect(page.locator('h1')).toHaveText('Paris')
+  await choose(page, 'Difficulté', 'Facile')
+  await expect(page.locator('h1')).toHaveText('Paris')
+  await expect(page.getByRole('option', { name: 'France' })).toBeAttached()
+  await choose(page, 'Zone', 'Europe')
+  await page.getByRole('button', { name: 'Annuler' }).click()
+  await expect(page.locator('h1')).toHaveText('Paris')
+  await choose(page, 'Zone', 'Europe')
+  await page.getByRole('button', { name: 'Commencer' }).click()
+  await expect(page.getByRole('option')).toHaveCount(44)
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0')
+})
+
+test('correction, bilan, rechargement et seconde série ciblée', async ({ page }) => {
+  await load(page, { level: 'expert' })
+  const field = page.locator('input')
+  await field.fill('Lyon')
+  await field.press('Enter')
+  for (const id of deck) {
+    if (id === 'IT') {
+      await page.getByRole('button', { name: 'Voir la réponse' }).click()
+      await expect(field).toHaveValue('Rome')
+      await page.reload()
+      await expect(field).toHaveValue('Rome')
+    } else {
+      await field.fill(placeById[id].capital)
+      await field.press('Enter')
+      await expect(page.locator('.game')).toHaveAttribute('data-phase', 'correct')
+    }
+    await page.locator('.continue').click()
+  }
+  await expect(page).toHaveURL(/\/bilan$/)
+  await expect(page.locator('.score strong')).toHaveText('8 / 10')
+  await expect(page.locator('.result')).toHaveCount(10)
+  await page.reload()
+  await page.getByRole('button', { name: 'Revoir mes erreurs (2)' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '2')
+  expect((await saved(page)).deck.sort()).toEqual(['FR', 'IT'])
+  for (const id of (await saved(page)).deck) {
+    await field.fill(placeById[id].capital)
+    await field.press('Enter')
+    await page.locator('.continue').click()
+  }
+  await expect(page.locator('.score strong')).toHaveText('2 / 2')
+  await expect(page.getByText('Tout juste !')).toBeVisible()
+  await page.getByRole('button', { name: 'Nouvelle série' }).click()
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '10')
+})
+
+test('sélecteurs du jeu et raccourcis', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Comment jouer ?' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).not.toBeVisible()
+  await choose(page, 'Sens', 'Capitale → Pays')
+  await choose(page, 'Longueur de la série', '20 questions')
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '20')
+  await choose(page, 'Zone', 'Océanie')
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '14')
+  await expect(page.getByRole('option')).toHaveCount(14)
+  await choose(page, 'Zone', 'Monde')
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '195')
+  await page.getByRole('combobox').press('ArrowUp')
+  await expect(page.getByRole('option', { name: 'Zimbabwe' })).toBeInViewport()
+  await page.getByRole('button', { name: 'Nouvelle série' }).click()
+  await expect(page.getByRole('option').first()).toBeInViewport()
+})
+
+test.describe('tactile', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
+
+  test('saisie difficile et rotation du téléphone', async ({ page }) => {
+    await load(page)
+    await choose(page, 'Difficulté', 'Difficile')
+    const field = page.getByRole('textbox')
+    await field.tap()
+    await page.setViewportSize({ width: 390, height: 428 })
+    await field.fill('pa')
+    await expect(page.getByRole('listitem').filter({ hasText: /^Pa.{3}$/ })).toBeVisible()
+    await field.fill('Paris')
+    await page.getByRole('button', { name: 'Valider la réponse' }).tap()
+    await expect(page.locator('.game')).toHaveAttribute('data-phase', 'correct')
+    await page.setViewportSize({ width: 844, height: 390 })
+    await expect(page.getByRole('progressbar')).toBeInViewport()
+    await expect(page.locator('h1')).toHaveText('Italie')
+    await expect(field).toBeInViewport()
+    await expect(page.locator('.reveal')).toBeInViewport()
+  })
+
+  test('les noms longs et le clavier ne cachent pas les contrôles', async ({ page }) => {
+    await load(page, {}, ['CD', ...deck.slice(0, 9)])
+    await expect(page.locator('h1')).toHaveText('République démocratique du Congo')
+    for (const [width, height] of [
+      [320, 568],
+      [375, 812],
+      [390, 450],
+      [430, 932],
+      [768, 1024],
+    ]) {
+      await page.setViewportSize({ width, height })
+      await page.locator('input').fill('Sri Jayawardenepura Kotte')
+      await expect(page.getByRole('button', { name: 'Valider la réponse' })).toBeInViewport()
+      await expect(page.getByRole('progressbar')).toBeInViewport()
+      await expect(page.locator('.controls .picker-trigger').last()).toBeInViewport()
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      ).toBeTruthy()
+    }
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.locator('input').fill('Kin')
+    await page.getByRole('option', { name: 'Kinshasa' }).tap()
+    await expect(page.locator('.game')).toHaveAttribute('data-phase', 'correct')
+  })
+})
+
+test('conserve le nom de la capitale admise après validation', async ({ page }) => {
+  await load(page, { level: 'hard' }, ['ZA', ...deck.slice(0, 9)])
+  const field = page.locator('input')
+  await field.fill('le cap')
+  await field.press('Enter')
+  await expect(page.locator('.game')).toHaveAttribute('data-phase', 'correct')
+  await expect(field).toHaveValue('Le Cap')
+  expect((await saved(page)).results[0].alternative).toBe('Le Cap')
+})
+
+test('le défilement change les caractères cachés, ne livre rien au survol et révèle sur demande', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await load(page, { level: 'hard' })
+  await page.locator('input').fill('Pa')
+  const row = page.getByRole('listitem', { name: '0 caractères masqués, Pa, 3 caractères masqués' })
+  await expect(row).toBeVisible()
+  const snapshots = await row.evaluate(
+    (node) =>
+      new Promise<string[]>((resolve) => {
+        const values: string[] = []
+        const observer = new MutationObserver(() => {
+          values.push(node.textContent!)
+          if (values.length >= 5) {
+            observer.disconnect()
+            resolve(values)
+          }
+        })
+        observer.observe(node, { characterData: true, subtree: true })
+      }),
+  )
+  expect(new Set(snapshots).size).toBeGreaterThan(2)
+  expect(snapshots.every((word) => /^Pa.{3}$/.test(word) && /[^A-Za-z]/.test(word))).toBe(true)
+  await row.hover()
+  await expect(row).not.toContainText('Paris')
+  await page.getByRole('button', { name: 'Voir la réponse' }).click()
+  const solution = page.locator('.solution')
+  await expect(solution).not.toHaveText('Paris')
+  await expect(solution).toHaveText('Paris')
+  await expect(page.getByRole('listitem')).toHaveCount(0)
+})
