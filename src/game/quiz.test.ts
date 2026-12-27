@@ -8,6 +8,7 @@ import {
   defaults,
   isFinished,
   needsReview,
+  navigate,
   respond,
   reviewErrors,
   startGame,
@@ -103,6 +104,50 @@ describe('parties', () => {
     }
   })
 
+  it('revient aux questions en attente sans les compter comme des erreurs', () => {
+    const start = startGame(defaults)
+    expect(navigate(start, -1)).toBe(start)
+    let game = navigate(navigate(start, 1), 1)
+    expect(game.index).toBe(2)
+    expect(game.results).toHaveLength(0)
+    expect(validGame(game)).toBe(true)
+    game = navigate(game, -1)
+    expect(game.index).toBe(1)
+    const solve = () => {
+      game = advance(respond(game, currentPlace(game).capital))
+      expect(validGame(game)).toBe(true)
+    }
+    for (let i = 1; i < game.deck.length; i++) {
+      expect(game.index).toBe(i)
+      solve()
+    }
+    expect(game.index).toBe(0)
+    expect(navigate(game, 1)).toBe(game)
+    expect(navigate(game, -1)).toBe(game)
+    solve()
+    expect(isFinished(game)).toBe(true)
+    expect(currentStreak(game.results)).toBe(game.deck.length)
+    expect(game.results.filter(needsReview)).toHaveLength(0)
+  })
+
+  it('conserve les erreurs sur la bonne question et ignore celles déjà résolues', () => {
+    const game = { ...startGame(defaults), deck: ['FR', 'IT', 'PT'], review: true }
+    const skipped = navigate(respond(game, 'Berlin'), 1)
+    expect(skipped.mistakes).toBe(0)
+    const correct = respond(skipped, 'Rome')
+    expect(navigate(correct, -1)).toBe(correct)
+    const back = navigate(advance(correct), -1)
+    expect(currentPlace(back).id).toBe('FR')
+    expect(back.mistakes).toBe(1)
+    const solved = advance(respond(back, 'Paris'))
+    expect(currentPlace(solved).id).toBe('PT')
+    expect(solved.results.map((r) => r.attempts)).toEqual([1, 2])
+    expect(reviewErrors(solved).deck).toEqual(['FR'])
+    expect(validGame({ ...solved, index: 0 })).toBe(false)
+    expect(validGame({ ...solved, pending: { IT: 0 } })).toBe(false)
+    expect(validGame({ ...solved, results: [solved.results[0], solved.results[0]] })).toBe(false)
+  })
+
   it('rejoue uniquement les erreurs, même après plusieurs essais et une révélation', () => {
     const game = startGame(defaults)
     expect(respond(game, '   ')).toBe(game)
@@ -150,6 +195,14 @@ describe('parties', () => {
       const revealed = respond(startGame(defaults), null)
       expect(save(revealed)).toBe(true)
       expect(restore()).toEqual(revealed)
+      data.set(
+        [...data.keys()][0],
+        JSON.stringify({ ...revealed, index: undefined, pending: undefined }),
+      )
+      expect(restore()).toEqual(revealed)
+      const skipped = navigate(respond(advance(revealed), 'incorrect'), 1)
+      expect(save(skipped)).toBe(true)
+      expect(restore()).toEqual(skipped)
       expect(validGame({ ...revealed, results: [] })).toBe(false)
       expect(validGame({ ...revealed, deck: ['xx', ...revealed.deck.slice(1)] })).toBe(false)
       expect(validGame({ ...revealed, deck: Array(10).fill('FR') })).toBe(false)

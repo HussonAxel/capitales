@@ -28,13 +28,18 @@ libre saisi.
   suggestions de la zone.
 - **Facile** affiche la liste complète. Taper une partie du nom pour la filtrer.
   Cliquer sur un choix ou le sélectionner avec les flèches haut et bas.
-  La touche Tab complète la saisie et Entrée valide le choix.
+  La touche Tab complète la saisie et Entrée valide le choix. Les suggestions
+  restent en français. Entrée accepte aussi les variantes connues du jeu.
 - **Difficile** aligne les occurrences saisies dans la bande blanche.
   Les caractères restants défilent à chaque frappe et au survol. Seule leur
   quantité est envoyée au composant de masquage. Entrée valide le nom complet.
 - **Extra difficile** demande une réponse libre sans suggestion.
 - Les accents, la casse, les apostrophes, les espaces et les tirets sont
   facultatifs. Échap efface le champ.
+- « Passer » laisse la question en attente sans pénalité. « Retour » reprend
+  la précédente encore à faire. Les questions en attente reviennent en fin
+  de série. Les essais sont sauvegardés par question. Les brouillons restent
+  en mémoire jusqu’au rechargement ou au changement de niveau ou de série.
 - Réessayer après une erreur ou utiliser « Voir la réponse ». Le bilan compte
   les bonnes réponses au premier essai et permet de rejouer toutes les
   associations manquées ou révélées.

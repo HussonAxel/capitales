@@ -31,6 +31,9 @@ export interface Result {
 export interface Game {
   settings: Settings
   deck: string[]
+  index: number
+  // Nombre d’erreurs sur les questions laissées de côté, même s’il est nul.
+  pending: Record<string, number>
   results: Result[]
   mistakes: number
   review: boolean
@@ -48,6 +51,8 @@ export function startGame(settings: Settings, reviewIds?: string[]): Game {
   return {
     settings,
     deck: reviewIds || settings.size === 'all' ? ids : ids.slice(0, settings.size),
+    index: 0,
+    pending: {},
     results: [],
     mistakes: 0,
     review: !!reviewIds,
@@ -56,8 +61,7 @@ export function startGame(settings: Settings, reviewIds?: string[]): Game {
 }
 
 export function currentPlace(game: Game) {
-  const offset = game.phase === 'typing' ? 0 : 1
-  return placeById[game.deck[game.results.length - offset]]
+  return placeById[game.deck[game.index]]
 }
 
 export function isFinished(game: Game) {
@@ -106,13 +110,39 @@ export function respond(game: Game, answer: string | null): Game {
   }
 }
 
+// Le tirage garde son ordre. On saute les questions terminées et on reprend
+// les questions en attente au début de la série après la dernière carte.
+function move(game: Game, direction: 1 | -1): Game {
+  const { deck, index, results } = game
+  const answered = new Set(results.map((result) => result.id))
+  for (let distance = 1; distance < deck.length; distance++) {
+    const next = (index + direction * distance + deck.length) % deck.length
+    const id = deck[next]
+    if (answered.has(id)) continue
+    if (direction === -1 && !Object.hasOwn(game.pending, id)) return game
+    const pending = { ...game.pending }
+    if (game.phase === 'typing') pending[deck[index]] = game.mistakes
+    const mistakes = pending[id] ?? 0
+    delete pending[id]
+    return { ...game, index: next, phase: 'typing', pending, mistakes }
+  }
+  return game
+}
+
+export function navigate(game: Game, direction: 1 | -1) {
+  return game.phase === 'typing' && !isFinished(game) ? move(game, direction) : game
+}
+
 export function advance(game: Game): Game {
-  return game.phase === 'typing' ? game : { ...game, phase: 'typing' }
+  if (game.phase === 'typing') return game
+  if (game.results.length === game.deck.length)
+    return { ...game, phase: 'typing', index: game.deck.length }
+  return move(game, 1)
 }
 
 export function validGame(value: unknown): value is Game {
   if (!value || typeof value !== 'object') return false
-  const { settings, deck, results, review, phase, mistakes } = value as Game
+  const { settings, deck, results, review, phase, mistakes, index, pending } = value as Game
   if (
     !settings ||
     !Object.hasOwn(regions, settings.region) ||
@@ -123,6 +153,11 @@ export function validGame(value: unknown): value is Game {
     !Number.isSafeInteger(mistakes) ||
     mistakes < 0 ||
     !['typing', 'correct', 'revealed'].includes(phase) ||
+    !Number.isSafeInteger(index) ||
+    index < 0 ||
+    !pending ||
+    typeof pending !== 'object' ||
+    Array.isArray(pending) ||
     !Array.isArray(deck) ||
     !deck.length ||
     !Array.isArray(results) ||
@@ -134,10 +169,34 @@ export function validGame(value: unknown): value is Game {
   const size = settings.size === 'all' ? allowed.size : Math.min(settings.size, allowed.size)
   if ((!review && deck.length !== size) || deck.length > size) return false
   if (new Set(deck).size !== deck.length || !deck.every((id) => allowed.has(id))) return false
-  if (phase !== 'typing' && results.at(-1)?.revealed !== (phase === 'revealed')) return false
+  const answered = new Set(results.map((r) => r?.id))
+  if (answered.size !== results.length) return false
+  if (phase === 'typing') {
+    if (
+      results.length === deck.length
+        ? index !== deck.length
+        : index >= deck.length || answered.has(deck[index])
+    )
+      return false
+  } else if (
+    mistakes ||
+    results.at(-1)?.id !== deck[index] ||
+    results.at(-1)?.revealed !== (phase === 'revealed')
+  )
+    return false
+  for (const [id, count] of Object.entries(pending)) {
+    if (
+      !deck.includes(id) ||
+      id === deck[index] ||
+      answered.has(id) ||
+      !Number.isSafeInteger(count) ||
+      count < 0
+    )
+      return false
+  }
   return results.every(
-    (r, i) =>
-      r?.id === deck[i] &&
+    (r) =>
+      deck.includes(r?.id) &&
       typeof r.revealed === 'boolean' &&
       (r.alternative === undefined ||
         (typeof r.alternative === 'string' &&

@@ -17,6 +17,7 @@ import { DecryptedText, MaskedMatch } from './DecryptedText'
 
 interface Props {
   place: Place
+  deck: string[]
   alternative?: string
   settings: Settings
   inputRef: RefObject<HTMLInputElement | null>
@@ -29,6 +30,7 @@ interface Props {
 
 export function AnswerField({
   place,
+  deck,
   alternative,
   settings,
   phase,
@@ -43,6 +45,8 @@ export function AnswerField({
   const easy = level === 'easy'
   const masked = level === 'hard'
   const reducedMotion = useReducedMotion()
+  // Les brouillons restent en mémoire uniquement pendant la série.
+  const drafts = useMemo(() => new Map<string, string>(), [deck, level])
   const [query, setQuery] = useState('')
   const [cursor, setCursor] = useState<number | null>(null)
   const [overflow, setOverflow] = useState(false)
@@ -74,10 +78,11 @@ export function AnswerField({
   }
 
   useLayoutEffect(() => {
-    setQuery('')
+    if (completed) drafts.delete(place.id)
+    setQuery(drafts.get(place.id) ?? '')
     setCursor(null)
     resetError()
-  }, [place, target, region, level, phase, resetError])
+  }, [place, drafts, completed, resetError])
 
   useLayoutEffect(() => {
     if (!wrongAttempt) return
@@ -106,6 +111,7 @@ export function AnswerField({
 
   function edit(value: string) {
     setCursor(null)
+    drafts.set(place.id, value)
     setQuery(value)
     resetError()
   }

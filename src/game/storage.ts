@@ -6,7 +6,12 @@ export function restore(): Game {
   try {
     const json = localStorage.getItem(key)
     if (json) {
-      const game: unknown = JSON.parse(json)
+      const game = JSON.parse(json)
+      // Les premières sauvegardes avançaient toujours dans l’ordre du tirage.
+      if (Array.isArray(game?.results) && !('index' in game) && !('pending' in game)) {
+        game.index = game.results.length - Number(game.phase !== 'typing')
+        game.pending = {}
+      }
       if (validGame(game)) return game
     }
   } catch {

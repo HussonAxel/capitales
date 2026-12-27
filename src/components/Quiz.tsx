@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate } from '@tanstack/react-router'
-import { ArrowRight, Check, Eye, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Eye, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { inRegion } from '../data/places'
 import { promptFor } from '../game/answers'
@@ -9,6 +9,7 @@ import {
   currentPlace,
   currentStreak,
   isFinished,
+  navigate,
   respond,
   startGame,
   type Settings,
@@ -48,15 +49,24 @@ export function Quiz() {
 
   useEffect(() => {
     if (!dialog && !done) focusField()
-  }, [dialog, phase, deck, settings, done, focusField])
+  }, [dialog, phase, deck, game.index, settings, done, focusField])
 
   if (done) return <Navigate to="/bilan" replace />
 
   const place = currentPlace(game)
   const prompt = promptFor(settings.target, place)
   const completed = phase !== 'typing'
-  const step = results.length - Number(completed)
+  const step = game.index
   const alternative = completed ? results.at(-1)?.alternative : undefined
+
+  const previous = navigate(game, -1)
+  const canSkip = results.length + 1 < deck.length
+
+  function go(direction: 1 | -1) {
+    setWrongAttempt(0)
+    setGame(navigate(game, direction))
+    sounds.tap()
+  }
 
   function onSubmit(value: string | null) {
     if (completed) return next()
@@ -82,7 +92,8 @@ export function Quiz() {
       return
     }
     if (proposed.size === 20 && inRegion(proposed.region).length < 20) proposed.size = 'all'
-    if (game.results.length || game.mistakes || game.review) setDialog(proposed)
+    if (game.results.length || game.mistakes || game.review || Object.keys(game.pending).length)
+      setDialog(proposed)
     else start(proposed)
   }
 
@@ -122,12 +133,37 @@ export function Quiz() {
                 <ArrowRight size={18} />
               </button>
             ) : (
-              <button type="button" className="reveal" onClick={() => onSubmit(null)}>
-                <Eye size={18} /> Voir la réponse
-              </button>
+              <div className="question-actions">
+                <button
+                  type="button"
+                  className="question-nav"
+                  aria-label="Question précédente"
+                  title="Revenir à la question en attente"
+                  disabled={previous === game}
+                  onClick={() => go(-1)}
+                >
+                  <ArrowLeft size={18} />
+                  <span>Retour</span>
+                </button>
+                <button type="button" className="reveal" onClick={() => onSubmit(null)}>
+                  <Eye size={18} /> Voir la réponse
+                </button>
+                <button
+                  type="button"
+                  className="question-nav"
+                  aria-label="Passer la question"
+                  title="Passer et y revenir plus tard"
+                  disabled={!canSkip}
+                  onClick={() => go(1)}
+                >
+                  <span>Passer</span>
+                  <ArrowRight size={18} />
+                </button>
+              </div>
             )}
           </section>
           <AnswerField
+            deck={deck}
             inputRef={inputRef}
             place={place}
             alternative={alternative}

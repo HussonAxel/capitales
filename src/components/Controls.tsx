@@ -284,6 +284,8 @@ export function Progress({
 }) {
   const { deck, settings, results, review } = game
   const total = deck.length
+  const answered = new Set(results.map((r) => r.id))
+  const waiting = Object.keys(game.pending).length
   const count = inRegion(settings.region).length
   const sizes: Option<Settings['size']>[] = [
     { value: 10, label: '10 questions' },
@@ -311,11 +313,25 @@ export function Progress({
         role="progressbar"
         aria-label="Questions terminées"
         aria-valuenow={results.length}
+        aria-valuetext={`${results.length} sur ${total}, ${waiting} en attente`}
         aria-valuemin={0}
         aria-valuemax={total}
       >
         {total <= 25 ? (
-          deck.map((id, i) => <span key={id} className={i < results.length ? 'filled' : ''} />)
+          deck.map((id, i) => (
+            <span
+              key={id}
+              className={
+                answered.has(id)
+                  ? 'filled'
+                  : i === game.index
+                    ? 'current'
+                    : Object.hasOwn(game.pending, id)
+                      ? 'pending'
+                      : ''
+              }
+            />
+          ))
         ) : (
           <span>
             <span className="filled" style={{ width: `${(100 * results.length) / total}%` }} />
@@ -324,6 +340,11 @@ export function Progress({
       </div>
       <span className="counter" aria-live="polite">
         {results.length} <span>/ {total}</span>
+        {waiting > 0 && (
+          <span className="waiting" title={`${waiting} en attente`}>
+            {waiting} en attente
+          </span>
+        )}
       </span>
       <button
         className="restart"
@@ -402,8 +423,8 @@ export function Help({ close }: { close: () => void }) {
         même sans suggestion. Les accents, espaces et traits d’union sont facultatifs.
       </p>
       <p>
-        À la fin, révise les réponses manquées ou révélées. Ta série est enregistrée dans ce
-        navigateur.
+        « Passer » garde la question pour la fin, sans pénalité. « Retour » reprend la précédente
+        encore en attente. Ta série est enregistrée dans ce navigateur.
       </p>
       <button type="button" className="primary" onClick={close}>
         Retour au jeu
