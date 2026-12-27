@@ -33,7 +33,7 @@ export const sounds = {
   },
   correct(streak: number, last: boolean) {
     play('success', {
-      volume: 0.55,
+      volume: 0.78,
       pitch: Math.min(5, Math.max(0, streak - 1)) - 3,
       emphasis: last || (streak > 0 && streak % 5 === 0) ? 'strong' : 'normal',
     })
