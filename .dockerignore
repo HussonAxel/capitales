@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+.auth-secret
+*.sqlite
+*.sqlite-*
+data
+dist
+node_modules
+playwright-report
+test-results

@@ -1,45 +1,138 @@
-# Méridien
+# Capitule
 
-Un jeu en français pour associer les pays à leurs capitales dans les deux sens.
-L’application React et TypeScript utilise Vite, TanStack Router et Motion. Le
-répertoire, le globe et la police sont embarqués. Le jeu fonctionne dans le
-navigateur sans compte, sans clé et sans service de données.
+Un jeu en français ou en anglais pour associer les pays à leurs capitales dans
+les deux sens.
+L’application React et TypeScript utilise Vite, TanStack Router, TanStack Hotkeys,
+Motion, **Effect** (`effect` v4) et **Better Auth** (compte facultatif avec
+stockage SQLite natif `node:sqlite`). Le répertoire, le globe et la police sont
+embarqués. Le jeu fonctionne aussi sans compte ni serveur, entièrement dans le
+navigateur.
 
 ## Lancer le jeu
 
-Avec Node.js 24 ou 26 et pnpm, depuis la racine du projet, exécuter
+Avec Node.js 24 ou 26 et pnpm, depuis la racine du projet :
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Ouvrir l’adresse indiquée par Vite. La partie en cours se conserve dans
-`localStorage` sous la clé `meridien:game:v1`. Revenir à la même adresse dans le
-même navigateur pour la reprendre. Une nouvelle série remplace la précédente.
-La sauvegarde inclut les questions et les essais, sans enregistrer le texte
-libre saisi.
+Pour activer le serveur de comptes facultatif en développement (dans un second
+terminal, proxifié automatiquement par Vite sur `/api`) :
+
+```sh
+pnpm dev:api
+```
+
+Ou pour construire et lancer le serveur unifié (frontend + API + SQLite local) :
+
+```sh
+pnpm build
+BETTER_AUTH_URL=http://localhost:3001 BETTER_AUTH_SECRET="$(openssl rand -base64 32)" \
+  NODE_ENV=production pnpm start
+```
+
+Ouvrir l’adresse indiquée. La partie en cours se conserve dans `localStorage`
+sous la clé `meridien:game:v1`, la langue sous `meridien:language:v1` et les
+raccourcis personnalisés sous `meridien:hotkeys:v1`. Ces clés et la base
+`data/meridien.sqlite` gardent le premier nom du jeu : les renommer ferait
+perdre les parties et les comptes enregistrés.
+
+## Compte facultatif, streaks et erreurs récurrentes
+
+- Le compte est **entièrement facultatif** : le jeu reste jouable sans aucune
+  inscription.
+- Avec un compte (icône utilisateur en haut à droite), chaque question terminée
+  met à jour :
+  - les **streaks quotidiens** (série en cours, record et calendrier d’activité
+    des 35 derniers jours sur `/stats`),
+  - l’**historique des erreurs** par pays/capitale et par sens de jeu, afin de
+    lancer des **séances ciblées sur les erreurs récurrentes**.
+- L’utilisateur peut exporter ses données en JSON (`GET /api/account/export`),
+  réinitialiser ses statistiques ou supprimer définitivement son compte (avec
+  suppression en cascade SQLite `ON DELETE CASCADE`).
+
+### Sécurité
+
+- **Better Auth** : hachage de mots de passe `scrypt`, politique 10–128
+  caractères, cookies `HttpOnly` + `SameSite=Lax` (+ `Secure` en HTTPS),
+  rate-limiting sur les endpoints d’authentification, re-vérification du mot de
+  passe à la suppression du compte.
+- **Effect v4 (`server/`)** : validation stricte par `Schema` sur toutes les
+  entrées/sorties (liste blanche des 195 codes pays, fenêtre anti-triche ±1 jour
+  sur les dates, plafond 16 Ko sur les corps JSON), protection CSRF
+  (`Origin` / `Referer` / `Sec-Fetch-Site` / `Content-Type`), rate-limiting
+  `RateLimiter`, requêtes SQLite 100 % paramétrées, permissions `0600` sur la
+  base et le secret dev, en-têtes HTTP de sécurité (`CSP`, `X-Frame-Options`,
+  `X-Content-Type-Options`, `Referrer-Policy`, `Cache-Control: no-store` sur
+  `/api/*`, `HSTS` en HTTPS).
+- En production (`NODE_ENV=production`), `BETTER_AUTH_SECRET` (≥ 32 caractères)
+  est obligatoire ; le serveur refuse de démarrer s’il est absent ou trop court.
+  Il refuse aussi une `BETTER_AUTH_URL` absente ou en HTTP hors de `localhost`.
+
+## Mettre en ligne
+
+### Sans comptes
+
+`pnpm build` puis servir `dist/` sur un hébergement statique, avec
+`index.html` renvoyé pour `/bilan` et `/stats`. Le jeu est complet. Le dialogue
+de compte indique que le serveur est indisponible. Les en-têtes de sécurité du
+serveur sont alors à régler chez l’hébergeur.
+
+### Avec comptes
+
+Il faut un seul processus Node, un disque persistant pour SQLite et un proxy
+HTTPS devant le serveur. Un hébergement « serverless » ou à plusieurs instances
+ne convient pas : la base et les limites de requêtes sont locales au processus.
+
+```sh
+docker build -t capitule .
+docker run -d --name capitule --restart unless-stopped \
+  -p 127.0.0.1:3001:3001 -v capitule-data:/data --env-file .env capitule
+```
+
+| Variable             | Rôle                                                                                                                                                       |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BETTER_AUTH_URL`    | Adresse publique exacte, en `https://`. Obligatoire.                                                                                                       |
+| `BETTER_AUTH_SECRET` | Résultat de `openssl rand -base64 32`. Obligatoire. Le changer déconnecte tout le monde.                                                                   |
+| `TRUSTED_PROXIES`    | Adresses ou réseaux du proxy, séparés par des virgules (`172.17.0.1`, `10.0.0.0/8`). Sans elle, tous les visiteurs partagent la même limite de connexions. |
+| `TRUSTED_ORIGINS`    | Autres adresses publiques acceptées, séparées par des virgules.                                                                                            |
+| `HOST`, `PORT`       | `127.0.0.1` et `3001` par défaut. L’image Docker écoute sur `0.0.0.0`.                                                                                     |
+| `MERIDIEN_DB_PATH`   | Fichier SQLite, `/data/meridien.sqlite` dans l’image. À sauvegarder.                                                                                       |
+
+Garder ces valeurs dans un fichier `.env` (ignoré par git et par Docker) ou dans
+les secrets de l’hébergeur. Activer la compression sur le proxy : les cartes et
+le script passent d’environ 2,9 Mo à 1,1 Mo.
 
 ## Jouer
 
 - Choisir le sens du jeu, la zone et le niveau dans la barre du haut.
+- « FR » ou « EN », en haut à droite, change la langue du site sans interrompre
+  la partie. Le site s’ouvre en français tant qu’aucune langue n’est choisie.
 - Choisir 10 questions, 20 si la zone le permet, ou la série complète en bas.
   Le tirage est aléatoire et sans doublon. Une série courte garde toutes les
   suggestions de la zone.
 - **Facile** affiche la liste complète. Taper une partie du nom pour la filtrer.
   Cliquer sur un choix ou le sélectionner avec les flèches haut et bas.
   La touche Tab complète la saisie et Entrée valide le choix. Les suggestions
-  restent en français. Entrée accepte aussi les variantes connues du jeu.
+  suivent la langue choisie. Entrée accepte aussi les noms de l’autre langue et
+  les variantes connues du jeu.
 - **Difficile** aligne les occurrences saisies dans la bande blanche.
   Les caractères restants défilent à chaque frappe et au survol. Seule leur
   quantité est envoyée au composant de masquage. Entrée valide le nom complet.
 - **Extra difficile** demande une réponse libre sans suggestion.
 - Les accents, la casse, les apostrophes, les espaces et les tirets sont
   facultatifs. Échap efface le champ.
-- « Passer » laisse la question en attente sans pénalité. « Retour » reprend
-  la précédente encore à faire. Les questions en attente reviennent en fin
-  de série. Les essais sont sauvegardés par question. Les brouillons restent
-  en mémoire jusqu’au rechargement ou au changement de niveau ou de série.
+- « Passer » (`Ctrl+→` / `⌘→`) laisse la question en attente sans pénalité.
+  « Retour » (`Ctrl+←` / `⌘←`) reprend la précédente encore à faire.
+  « Voir la réponse » (`Ctrl+I` / `⌘I`) révèle la solution.
+  Les questions en attente reviennent en fin de série. Les essais sont
+  sauvegardés par question. Les brouillons restent en mémoire jusqu’au
+  rechargement ou au changement de niveau ou de série.
+- Tous les raccourcis clavier sont gérés avec `@tanstack/react-hotkeys`,
+  consultables et personnalisables via le bouton clavier (ou `Ctrl+K` / `⌘K`).
+  Les raccourcis modifiés sont sauvegardés dans `localStorage` sous la clé
+  `meridien:hotkeys:v1`.
 - Réessayer après une erreur ou utiliser « Voir la réponse ». Le bilan compte
   les bonnes réponses au premier essai et permet de rejouer toutes les
   associations manquées ou révélées.
@@ -60,9 +153,8 @@ libre saisi.
 
 Le haut-parleur en haut à droite coupe ou réactive les sons. Le navigateur
 mémorise ce choix indépendamment de la partie. Les effets sonores sont
-synthétisés localement par [Ruido](https://ruido.ana.sh/playground)
-([licence MIT](public/ruido-LICENSE.txt)). On peut les ajuster dans
-[le module des sons](src/game/sounds.ts).
+synthétisés localement avec l’API Web Audio, sans compresseur ni fichier audio
+externe, et peuvent s’ajuster dans [le module des sons](src/game/sounds.ts).
 
 Chaque erreur fait réagir le champ et affiche le numéro de l’essai, même si
 le fond est encore rouge. À partir de deux bonnes réponses consécutives du
@@ -71,6 +163,14 @@ révélée interrompt la série. Ce compteur ne change pas le score du bilan.
 
 Le réglage système de réduction des animations préserve les indications
 textuelles et supprime la secousse, la pulsation et les étincelles.
+
+## Français et anglais
+
+Les textes de l’interface sont dans [fr.ts](src/i18n/fr.ts) et
+[en.ts](src/i18n/en.ts). TypeScript refuse un texte écrit dans une seule langue.
+Les noms, les notes et les anecdotes en anglais sont dans
+[src/data/en](src/data/en), sous les mêmes codes que les fiches françaises.
+Corriger un fait dans une langue demande de le corriger dans l’autre.
 
 ## Vérifier et construire
 
@@ -82,10 +182,11 @@ pnpm build
 pnpm preview
 ```
 
-Vitest vérifie les données, les cartes, la recherche, la progression et les séries. Playwright
-compile le projet et teste la version de production en Chromium, avec clavier
-et écrans tactiles simulés. Pour un hébergement statique, servir `dist/` et
-renvoyer `index.html` pour les accès directs à la route `/bilan`.
+Vitest vérifie les données dans les deux langues, les cartes, la recherche, la
+progression et les séries. Playwright compile le projet et teste la version de
+production en Chromium, avec clavier et écrans tactiles simulés. Pour un
+hébergement statique, servir `dist/` et renvoyer `index.html` pour les accès
+directs à la route `/bilan`.
 
 ## Données et choix de jeu
 
@@ -97,12 +198,19 @@ L’Amérique du Nord inclut l’Amérique centrale et les Caraïbes. Un pays
 transcontinental n’apparaît que dans une zone.
 
 Les graphies françaises s’appuient sur les [noms de pays, territoires et villes du CNIG](https://cnig.gouv.fr/IMG/pdf/liste_pays_territoires_et_villes_du_monde_fev_2025.pdf).
+Les noms officiels et les gentilés sont contrôlés sur la même liste. Les graphies
+anglaises s’appuient sur [l’index du gouvernement britannique](https://www.gov.uk/government/publications/geographical-names-and-information).
 Un nom principal sert de question en sens inverse. Les variantes acceptées
 comptent pour le même point. [Naoero](https://www.un.org/fr/about-us/member-states/naoero)
 remplace Nauru, qui reste accepté. Les notes du bilan explicitent les cas particuliers,
 dont [l’Afrique du Sud](https://www.gov.za/about-sa/south-africas-provinces),
 [la Palestine](https://www.diplomatie.gouv.fr/fr/information-par-pays/israelpalestine/presentation-de-la-palestine)
 et [la Guinée équatoriale](https://www.diplomatie.gouv.fr/fr/information-par-pays/guinee-equatoriale/presentation-de-la-guinee-equatoriale).
+
+[Le script des fiches](scripts/facts.mjs) régénère les populations, les
+superficies, les langues, les monnaies et les frontières. Il corrige ses sources
+là où elles retardent, par exemple avec la liste [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html)
+pour les monnaies.
 
 Pour modifier une association, éditer la fiche, conserver le code à deux
 lettres utilisé pour la sauvegarde et relancer les tests. Les noms sont
