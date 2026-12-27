@@ -398,8 +398,8 @@ export function Help({ close }: { close: () => void }) {
         </p>
       </div>
       <p>
-        Les accents, espaces et traits d’union sont facultatifs. Valide avec Entrée. Tu peux
-        réessayer autant que tu veux.
+        La liste affiche les noms français. Tu peux aussi valider une variante connue avec Entrée,
+        même sans suggestion. Les accents, espaces et traits d’union sont facultatifs.
       </p>
       <p>
         À la fin, révise les réponses manquées ou révélées. Ta série est enregistrée dans ce

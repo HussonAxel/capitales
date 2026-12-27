@@ -6,8 +6,8 @@ export function promptFor(target: Target, place: Place) {
   return target === 'capital' ? place.country : place.capital
 }
 
-function variants(target: Target, place: Place) {
-  return [place[target], ...(target === 'capital' ? place.capitalAliases : place.countryAliases)]
+function aliasesFor(target: Target, place: Place) {
+  return target === 'capital' ? place.capitalAliases : place.countryAliases
 }
 
 export function normalize(value: string) {
@@ -23,7 +23,7 @@ export function normalize(value: string) {
 
 export function acceptedName(target: Target, place: Place, answer: string) {
   const key = normalize(answer)
-  return variants(target, place).find((value) => normalize(value) === key)
+  return [place[target], ...aliasesFor(target, place)].find((value) => normalize(value) === key)
 }
 
 // Conserve la position originale des lettres quand une apostrophe, un tiret ou
@@ -40,7 +40,12 @@ function indexName(text: string) {
 }
 
 export function indexAnswers(pool: Place[], target: Target) {
-  return pool.map((place) => ({ id: place.id, names: variants(target, place).map(indexName) }))
+  const aliases = new Map<string, string>()
+  const names = pool.map((place) => {
+    for (const alias of aliasesFor(target, place)) aliases.set(normalize(alias), place.id)
+    return { id: place.id, ...indexName(place[target]) }
+  })
+  return { names, aliases }
 }
 
 export interface Match {
@@ -55,17 +60,13 @@ const collator = new Intl.Collator('fr', { sensitivity: 'base' })
 export function search(index: ReturnType<typeof indexAnswers>, query: string): Match[] {
   const key = normalize(query)
   const rows: Match[] = []
-  for (const { id, names } of index) {
-    // Une réponse exacte doit toujours être sélectionnable en premier, y compris
-    // pour les variantes courtes comme « Congo ».
-    const name =
-      names.find((name) => name.key === key) ?? names.find((name) => name.key.includes(key))
-    if (!name) continue
+  for (const name of index.names) {
     const position = name.key.indexOf(key)
+    if (position === -1) continue
     const start = name.offsets[position] ?? 0
     const end = key ? name.offsets[position + key.length - 1] + 1 : 0
     rows.push({
-      id,
+      id: name.id,
       before: name.text.slice(0, start),
       hit: name.text.slice(start, end),
       after: name.text.slice(end),

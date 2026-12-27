@@ -58,6 +58,42 @@ test('recherche, bande verticale, flèches, complétion, validation et reprise',
   await expect(page.locator('.game')).toHaveAttribute('data-phase', 'correct')
 })
 
+test('propose seulement les noms français et accepte les variantes sans suggestion', async ({
+  page,
+}) => {
+  await load(page, {}, ['PT', ...deck.filter((id) => id !== 'PT')])
+  const field = page.locator('input')
+  await field.fill('Lisbo')
+  await field.press('n')
+  await expect(page.getByRole('option')).toHaveText('Lisbonne')
+  await field.press('Tab')
+  await expect(field).toHaveValue('Lisbonne')
+  await field.fill('Lisboa')
+  await expect(page.getByRole('option')).toHaveCount(0)
+  await field.press('Enter')
+  await expect(page.locator('.game')).toHaveAttribute('data-phase', 'correct')
+})
+
+test('valide UK sans imposer Ukraine et respecte un choix explicite', async ({ page }) => {
+  await load(page, { target: 'country' }, [
+    'GB',
+    'UA',
+    ...deck.filter((id) => id !== 'GB').slice(0, 8),
+  ])
+  const field = page.locator('input')
+  await field.fill('UK')
+  const ukraine = page.getByRole('option', { name: 'Ukraine' })
+  await expect(ukraine).toHaveAttribute('aria-selected', 'false')
+  await field.press('Enter')
+  await expect(page.locator('.game')).toHaveAttribute('data-phase', 'correct')
+  await field.press('Enter')
+  await field.fill('UK')
+  await field.press('ArrowDown')
+  await expect(ukraine).toHaveAttribute('aria-selected', 'true')
+  await field.press('Enter')
+  await expect(page.locator('.game')).toHaveAttribute('data-phase', 'correct')
+})
+
 test('mode difficile, masquage des deux côtés et nouvel essai sans aide', async ({ page }) => {
   await load(page)
   await choose(page, 'Difficulté', 'Difficile')

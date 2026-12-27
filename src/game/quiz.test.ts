@@ -26,13 +26,19 @@ describe('répertoire', () => {
       const canonical = places.map((place) => normalize(place[target]))
       expect(new Set(canonical).size).toBe(195)
       const accepted = new Map<string, string>()
-      for (const { id, names } of index) {
-        for (const { text, key } of names) {
+      for (const place of places) {
+        const { id } = place
+        const aliases = target === 'capital' ? place.capitalAliases : place.countryAliases
+        expect(search(index, place[target])[0]?.id).toBe(id)
+        for (const text of [place[target], ...aliases]) {
+          const key = normalize(text)
           expect(key.length).toBeGreaterThan(0)
           expect(accepted.get(key) ?? id, text).toBe(id)
           accepted.set(key, id)
           expect(acceptedName(target, placeById[id], text)).toBe(text)
-          expect(search(index, text)[0]?.id).toBe(id)
+          for (const match of search(index, text)) {
+            expect(matchText(match)).toBe(placeById[match.id][target])
+          }
         }
       }
     }
@@ -52,6 +58,9 @@ describe('répertoire', () => {
     expect(search(index, 'portau').map(matchText)).toContain('Port-au-Prince')
     expect(search(index, '')).toHaveLength(195)
     expect(search(index, 'zzzzzzz')).toEqual([])
+    expect(search(index, 'Lisbon')).toEqual([{ id: 'PT', before: '', hit: 'Lisbon', after: 'ne' }])
+    expect(search(index, 'Lisboa')).toEqual([])
+    expect(search(index, 'London')).toEqual([])
     expect(search(index, 'sao tome').map(matchText)).toEqual(['São Tomé'])
   })
 

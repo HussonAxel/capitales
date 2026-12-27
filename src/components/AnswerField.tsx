@@ -44,7 +44,7 @@ export function AnswerField({
   const masked = level === 'hard'
   const reducedMotion = useReducedMotion()
   const [query, setQuery] = useState('')
-  const [cursor, setCursor] = useState(0)
+  const [cursor, setCursor] = useState<number | null>(null)
   const [overflow, setOverflow] = useState(false)
   const list = useRef<HTMLDivElement>(null)
   const board = useRef<HTMLDivElement>(null)
@@ -60,8 +60,12 @@ export function AnswerField({
     useAlignment(board, matches, text, masked)
   const inputSize = completed ? base * inputScale : Math.max(16, base * inputScale)
   const name = target === 'country' ? 'pays' : count > 1 || !count ? 'capitales' : 'capitale'
-  const hasSelection = easy && count > 0
-  const current = matches[cursor]
+  const canBrowse = easy && count > 0
+  // « UK » doit valider le Royaume-Uni même si la liste ne propose que l’Ukraine.
+  const alias = easy ? index.aliases.get(normalize(query)) : undefined
+  const activeIndex = cursor ?? (alias ? matches.findIndex((item) => item.id === alias) : 0)
+  const current = matches[activeIndex]
+  const completion = current ?? matches[0]
   const hasRows = !completed && (easy || (masked && !!normalize(query)))
   const bandStyle: CSSProperties = {
     left: offset,
@@ -71,7 +75,7 @@ export function AnswerField({
 
   useLayoutEffect(() => {
     setQuery('')
-    setCursor(0)
+    setCursor(null)
     resetError()
   }, [place, target, region, level, phase, resetError])
 
@@ -101,13 +105,14 @@ export function AnswerField({
   }, [query, count, line, hasRows, place])
 
   function edit(value: string) {
-    setCursor(0)
+    setCursor(null)
     setQuery(value)
     resetError()
   }
 
   function go(delta: number) {
-    const index = (cursor + delta + count) % count
+    const index =
+      activeIndex < 0 ? (delta > 0 ? 0 : count - 1) : (activeIndex + delta + count) % count
     setCursor(index)
     sounds.select()
     const row = list.current?.children[index] as HTMLElement | undefined
@@ -121,7 +126,7 @@ export function AnswerField({
   }
 
   function confirm(answer?: string) {
-    const value = answer ?? (hasSelection && current ? matchText(current) : query)
+    const value = answer ?? (canBrowse && current ? matchText(current) : query)
     if (!completed && !normalize(value)) {
       inputRef.current?.focus()
       return
@@ -162,7 +167,7 @@ export function AnswerField({
             aria-autocomplete={easy && !completed ? 'list' : undefined}
             aria-expanded={easy && !completed ? !!count : undefined}
             aria-controls={easy && !completed ? 'answers' : undefined}
-            aria-activedescendant={hasSelection && current ? `choice-${cursor}` : undefined}
+            aria-activedescendant={canBrowse && current ? `choice-${activeIndex}` : undefined}
             autoComplete="off"
             spellCheck={false}
             autoCorrect="off"
@@ -185,7 +190,7 @@ export function AnswerField({
                 return
               }
               if (event.key === 'Escape' && !completed) edit('')
-              if (!hasSelection) return
+              if (!canBrowse) return
               if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                 event.preventDefault()
                 go(event.key === 'ArrowDown' ? 1 : -1)
@@ -194,11 +199,11 @@ export function AnswerField({
                 event.key === 'Tab' &&
                 !event.shiftKey &&
                 query &&
-                current &&
-                query !== matchText(current)
+                completion &&
+                query !== matchText(completion)
               ) {
                 event.preventDefault()
-                edit(matchText(current))
+                edit(matchText(completion))
                 sounds.select()
               }
             }}
@@ -238,7 +243,7 @@ export function AnswerField({
           >
             {matches.map((item, i) => {
               const { before, hit, after } = item
-              const active = easy && i === cursor
+              const active = easy && i === activeIndex
               const size = sizes[i]
               return (
                 <motion.div
@@ -292,7 +297,9 @@ export function AnswerField({
                 </motion.div>
               )
             })}
-            {!count && <p className="empty">Aucune correspondance</p>}
+            {!count && (
+              <p className="empty">Aucune suggestion en français. Tu peux quand même valider.</p>
+            )}
           </div>
         )}
         {completed && (
@@ -319,7 +326,7 @@ export function AnswerField({
         )}
       </div>
       <div className="commands">
-        {hasSelection && (
+        {canBrowse && (
           <>
             <span>
               <kbd>
