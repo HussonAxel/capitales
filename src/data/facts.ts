@@ -29,3 +29,5 @@ export function factsFor(id: string, language: Language) {
     borderNote: notes[id],
   }
 }
+
+export type Facts = ReturnType<typeof factsFor>

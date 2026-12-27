@@ -15,8 +15,8 @@ import {
   type RecordResultResponse,
   type StatsSummary,
   type TargetValue,
-} from '../shared/schemas.ts'
-import { formatLocalDate } from '../shared/stats.ts'
+} from '../../shared/schemas.ts'
+import { formatLocalDate } from '../../shared/stats.ts'
 
 export type ClientApiError =
   UnauthorizedError | ForbiddenError | ValidationError | RateLimitedError | ApiUnavailableError

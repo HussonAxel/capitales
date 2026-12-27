@@ -2,11 +2,13 @@
 
 Un jeu en français ou en anglais pour associer les pays à leurs capitales dans
 les deux sens.
-L’application React et TypeScript utilise Vite, TanStack Router, TanStack Hotkeys,
-Motion, **Effect** (`effect` v4) et **Better Auth** (compte facultatif avec
-stockage SQLite natif `node:sqlite`). Le répertoire, le globe et la police sont
-embarqués. Le jeu fonctionne aussi sans compte ni serveur, entièrement dans le
-navigateur.
+L’application React et TypeScript utilise Vite, TanStack Router, TanStack Hotkeys
+et Motion. Le répertoire, le globe et la police sont embarqués. Le jeu fonctionne
+entièrement dans le navigateur, sans serveur.
+
+Des comptes facultatifs existent aussi, avec un serveur **Effect** (`effect` v4),
+**Better Auth** et une base SQLite (`node:sqlite`). Ils sont **désactivés pour
+l’instant** : voir [Comptes](#comptes-désactivés-pour-linstant).
 
 ## Lancer le jeu
 
@@ -17,28 +19,51 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Pour activer le serveur de comptes facultatif en développement (dans un second
-terminal, proxifié automatiquement par Vite sur `/api`) :
-
-```sh
-pnpm dev:api
-```
-
-Ou pour construire et lancer le serveur unifié (frontend + API + SQLite local) :
-
-```sh
-pnpm build
-BETTER_AUTH_URL=http://localhost:3001 BETTER_AUTH_SECRET="$(openssl rand -base64 32)" \
-  NODE_ENV=production pnpm start
-```
-
 Ouvrir l’adresse indiquée. La partie en cours se conserve dans `localStorage`
 sous la clé `meridien:game:v1`, la langue sous `meridien:language:v1` et les
 raccourcis personnalisés sous `meridien:hotkeys:v1`. Ces clés et la base
 `data/meridien.sqlite` gardent le premier nom du jeu : les renommer ferait
 perdre les parties et les comptes enregistrés.
 
-## Compte facultatif, streaks et erreurs récurrentes
+## Organisation du code
+
+```
+src/
+  app/          point d’entrée, routes, session, fonctions activées ou non
+  components/   éléments partagés (fenêtre, menu, touche, en-tête)
+  features/     un dossier par fonction : quiz, answer, globe, atlas, summary,
+                shortcuts, sound, account, stats
+  game/         règles du jeu, sans interface
+  data/         pays, capitales, fiches et contours
+  i18n/         textes français et anglais
+  hooks/        petits outils React
+  shared/       types et calculs communs au site et au serveur
+  styles/       CSS par sujet, chargé dans l’ordre de index.css
+server/
+  http/         gardes et réponses : origine, limites, en-têtes, fichiers
+  routes/       routes de l’API
+  storage/      base SQLite et requêtes
+tests/          parcours dans le navigateur (jeu, comptes)
+```
+
+## Comptes (désactivés pour l’instant)
+
+Le site construit par défaut n’affiche aucun compte, n’appelle jamais le serveur
+et renvoie `/stats` vers le jeu. Pour les réactiver, construire avec
+`VITE_ACCOUNTS=1`. En développement, dans deux terminaux :
+
+```sh
+VITE_ACCOUNTS=1 pnpm dev
+pnpm dev:api
+```
+
+Ou pour essayer le site et l’API sur un seul serveur :
+
+```sh
+VITE_ACCOUNTS=1 pnpm build
+BETTER_AUTH_URL=http://localhost:3001 BETTER_AUTH_SECRET="$(openssl rand -base64 32)" \
+  NODE_ENV=production pnpm start
+```
 
 - Le compte est **entièrement facultatif** : le jeu reste jouable sans aucune
   inscription.
@@ -75,9 +100,8 @@ perdre les parties et les comptes enregistrés.
 ### Sans comptes
 
 `pnpm build` puis servir `dist/` sur un hébergement statique, avec
-`index.html` renvoyé pour `/bilan` et `/stats`. Le jeu est complet. Le dialogue
-de compte indique que le serveur est indisponible. Les en-têtes de sécurité du
-serveur sont alors à régler chez l’hébergeur.
+`index.html` renvoyé pour `/bilan` et `/stats`. Le jeu est complet. Les en-têtes
+de sécurité sont alors à régler chez l’hébergeur.
 
 ### Avec comptes
 
@@ -86,7 +110,7 @@ HTTPS devant le serveur. Un hébergement « serverless » ou à plusieurs instan
 ne convient pas : la base et les limites de requêtes sont locales au processus.
 
 ```sh
-docker build -t capitule .
+docker build --build-arg VITE_ACCOUNTS=1 -t capitule .
 docker run -d --name capitule --restart unless-stopped \
   -p 127.0.0.1:3001:3001 -v capitule-data:/data --env-file .env capitule
 ```
@@ -154,7 +178,7 @@ le script passent d’environ 2,9 Mo à 1,1 Mo.
 Le haut-parleur en haut à droite coupe ou réactive les sons. Le navigateur
 mémorise ce choix indépendamment de la partie. Les effets sonores sont
 synthétisés localement avec l’API Web Audio, sans compresseur ni fichier audio
-externe, et peuvent s’ajuster dans [le module des sons](src/game/sounds.ts).
+externe, et peuvent s’ajuster dans [le module des sons](src/features/sound/cues).
 
 Chaque erreur fait réagir le champ et affiche le numéro de l’essai, même si
 le fond est encore rouge. À partir de deux bonnes réponses consécutives du
@@ -184,9 +208,8 @@ pnpm preview
 
 Vitest vérifie les données dans les deux langues, les cartes, la recherche, la
 progression et les séries. Playwright compile le projet et teste la version de
-production en Chromium, avec clavier et écrans tactiles simulés. Pour un
-hébergement statique, servir `dist/` et renvoyer `index.html` pour les accès
-directs à la route `/bilan`.
+production en Chromium, avec clavier et écrans tactiles simulés. Il construit le
+site deux fois, sans et avec les comptes, pour tester les deux versions.
 
 ## Données et choix de jeu
 
@@ -242,12 +265,12 @@ ville témoin pour chaque tracé contesté.
 
 ## Interface
 
-- La [bande de sélection](src/components/useAlignment.ts) tient compte de la
+- La [bande de sélection](src/features/answer/useAlignment.ts) tient compte de la
   largeur réelle du texte et du préfixe de chaque résultat.
-- [DecryptedText](src/components/DecryptedText.tsx) est une implémentation
+- [DecryptedText](src/features/answer/DecryptedText.tsx) est une implémentation
   locale inspirée de [Decrypted Text sur shadcn.io](https://www.shadcn.io/text/decrypted-text).
   Les lettres masquées ne deviennent lisibles qu’après validation ou révélation.
   Le réglage système de réduction des animations est respecté.
-- Le globe est [dessiné](src/map/draw.ts) avec [d3-geo](https://d3js.org/d3-geo).
-  [Les noms](src/map/labels.ts) évitent le repère et les pays voisins.
+- Le globe est [dessiné](src/features/globe/map/draw.ts) avec [d3-geo](https://d3js.org/d3-geo).
+  [Les noms](src/features/globe/map/labels.ts) évitent le repère et les pays voisins.
 - Licence de [DM Sans](public/dm-sans-OFL.txt).

@@ -1,0 +1,63 @@
+.progress-area {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 2.3vw, 40px);
+  min-height: clamp(80px, 11vh, 116px);
+  border-top: 1px solid #ffffff44;
+  z-index: 2;
+}
+.progress-area .picker-trigger {
+  height: 40px;
+  border: 0;
+  padding: 0 8px;
+  margin-left: -8px;
+  border-radius: 10px;
+}
+.progress-area .menu {
+  top: auto;
+  bottom: calc(100% + 10px);
+}
+.counter {
+  font-size: clamp(17px, 1.35vw, 23px);
+  font-weight: 620;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+.counter span {
+  color: #ffffffb3;
+}
+.progress {
+  flex: 1;
+  display: flex;
+  gap: clamp(4px, 0.5vw, 9px);
+}
+.progress span {
+  display: block;
+  flex: 1;
+  height: 6px;
+  border-radius: 5px;
+  background: #ffffff40;
+  transition:
+    background 0.28s,
+    width 0.35s;
+}
+.progress .filled {
+  background: white;
+}
+.progress > .filled {
+  animation: progress-step 0.44s ease-out;
+}
+.game:is([data-phase='correct'], [data-phase='revealed']) .counter {
+  animation: signal 0.35s ease-out;
+}
+.restart {
+  padding-left: clamp(20px, 2.3vw, 40px);
+  border-left: 1px solid #ffffff50;
+  height: 26px;
+}
+.restart svg {
+  transition: rotate 0.4s;
+}
+.restart:hover svg {
+  rotate: -90deg;
+}

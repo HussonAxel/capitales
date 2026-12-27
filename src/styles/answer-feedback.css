@@ -1,0 +1,56 @@
+.feedback {
+  padding-top: 1.2em;
+}
+.feedback > div {
+  flex-wrap: wrap;
+  font-size: 1.2em;
+  animation: pop 0.27s ease-out;
+}
+.success-check {
+  stroke-width: 2.7;
+  stroke-dasharray: 24;
+  animation: checkmark 0.35s ease-out both;
+}
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.3em 0.65em 0.3em 0.45em;
+  margin-left: 0.4em;
+  font-size: 0.73em;
+  letter-spacing: -0.025em;
+  font-weight: 630;
+  white-space: nowrap;
+  background: white;
+  color: var(--bg);
+  border-radius: 2em;
+}
+.streak svg {
+  fill: currentColor;
+}
+.game[data-phase='correct'] .globe {
+  animation: lift 0.68s ease-out;
+}
+.sparkles {
+  overflow: visible;
+}
+.spark {
+  transform-origin: 200px 38px;
+  animation: sparkle 0.75s ease-out both;
+}
+.feedback p {
+  margin-top: 0.8em;
+  max-width: 38ch;
+  font-weight: 460;
+  line-height: 1.5;
+}
+.solo .lookup {
+  justify-content: center;
+}
+.solo .entry {
+  margin-top: -6vh;
+}
+.solo .feedback {
+  position: absolute;
+  top: calc(50% + 4vh);
+}

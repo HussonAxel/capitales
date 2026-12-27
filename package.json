@@ -3,6 +3,11 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "./src/main.tsx",
+    "./server/index.ts"
+  ],
   "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=24"

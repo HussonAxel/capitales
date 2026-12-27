@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { geoPath } from 'd3-geo'
 import { expect, it } from 'vitest'
-import { capitals, type Point } from '../data/coordinates'
-import { directories } from '../data/directory'
-import { languages, type Language } from '../i18n/language'
+import { capitals, type Point } from '../../../data/coordinates'
+import { directories } from '../../../data/directory'
+import { languages, type Language } from '../../../i18n/language'
 import { drawLabels, survey } from './labels'
 import { initialCamera, project, readWorld, rotate, visibleShapes, type Camera } from './world'
 

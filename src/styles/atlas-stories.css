@@ -1,0 +1,140 @@
+.atlas-stories {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 14px;
+}
+.atlas-story {
+  margin: 0;
+  padding: 1px 0 1px 14px;
+  border-left: 2px solid #ffffff55;
+}
+.atlas-story.country {
+  border-left-color: #ffde80;
+}
+.atlas-story.capital {
+  border-left-color: #ffffffcc;
+}
+.atlas-story-title {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 11.5px;
+  font-weight: 640;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #d7e3ff;
+}
+.atlas-story p {
+  margin: 0;
+  font-size: 14.2px;
+  line-height: 1.5;
+  color: #eef3ff;
+  letter-spacing: -0.012em;
+}
+.atlas-info .atlas-teaser {
+  margin: 4px 0 0;
+  padding-left: 14px;
+  border-left: 2px solid #ffffff24;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #aebfff;
+}
+
+.atlas-neighbors {
+  margin-top: 13px;
+  padding-top: 11px;
+  border-top: 1px solid #ffffff1c;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.atlas-neighbors-label {
+  font-size: 12px;
+  font-weight: 560;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b4c6ff;
+}
+.atlas-neighbor-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.neighbor-chip {
+  font-size: 13px;
+  font-weight: 510;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid #ffffff38;
+  background: transparent;
+  color: #e6eeff;
+}
+.neighbor-chip:hover {
+  background: #ffffff1a;
+  border-color: #ffffff85;
+  color: white;
+}
+.atlas-info .atlas-note,
+.atlas-info .atlas-help {
+  font-size: 13.5px;
+  line-height: 1.48;
+  max-width: 44ch;
+  margin-top: 14px;
+}
+.atlas-info .atlas-help {
+  color: #b4c6ff;
+  font-size: 12.8px;
+}
+.atlas-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.atlas-selection label,
+.atlas-selection button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 520;
+  gap: 8px;
+}
+.atlas-selection label {
+  border: 1px solid #ffffff69;
+  border-radius: 26px;
+  padding: 9px 14px;
+}
+.atlas-selection label:hover {
+  background: #ffffff16;
+}
+.atlas-selection label:focus-within {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.atlas-selection select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.credits {
+  border-top: 1px solid #ffffff30;
+  padding-top: 16px;
+  color: #c8d6ff;
+  font-size: 13px;
+  line-height: 1.4;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.credits a {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+.credits a:hover {
+  color: white;
+}

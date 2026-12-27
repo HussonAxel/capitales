@@ -1,0 +1,98 @@
+import { expect, test } from '@playwright/test'
+import { placeById } from '../../src/data/places'
+import { choose, deck, load, saved } from '../helpers'
+
+test('correction, bilan, rechargement et seconde série ciblée', async ({ page }) => {
+  await load(page, { level: 'expert' })
+  const field = page.locator('input')
+  await field.fill('Lyon')
+  await field.press('Enter')
+  for (const id of deck) {
+    if (id === 'IT') {
+      await page.getByRole('button', { name: 'Voir la réponse' }).click()
+      await expect(field).toHaveValue('Rome')
+      await page.reload()
+      await expect(field).toHaveValue('Rome')
+    } else {
+      await field.fill(placeById[id].capital)
+      await field.press('Enter')
+      await expect(page.locator('.game')).toHaveAttribute('data-phase', 'correct')
+    }
+    await page.locator('.continue').click()
+  }
+  await expect(page).toHaveURL(/\/bilan$/)
+  await expect(page.locator('.score strong')).toHaveText('8 / 10')
+  await expect(page.locator('.result')).toHaveCount(10)
+  await page.getByRole('button', { name: 'Localiser Italie' }).click()
+  await expect(page.getByRole('dialog').locator('.atlas-city')).toHaveText('Rome')
+  await page.keyboard.press('Escape')
+  await page.reload()
+  await page.getByRole('button', { name: 'Revoir mes erreurs (2)' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '2')
+  expect((await saved(page)).deck.sort()).toEqual(['FR', 'IT'])
+  for (const id of (await saved(page)).deck) {
+    await field.fill(placeById[id].capital)
+    await field.press('Enter')
+    await page.locator('.continue').click()
+  }
+  await expect(page.locator('.score strong')).toHaveText('2 / 2')
+  await expect(page.getByText('Tout juste !')).toBeVisible()
+  await page.getByRole('button', { name: 'Nouvelle série' }).click()
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '10')
+})
+
+test('sélecteurs du jeu et raccourcis', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Comment jouer ?' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).not.toBeVisible()
+  await choose(page, 'Sens', 'Capitale → Pays')
+  await choose(page, 'Longueur de la série', '20 questions')
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '20')
+  await choose(page, 'Zone', 'Océanie')
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '14')
+  await expect(page.getByRole('option')).toHaveCount(14)
+  await choose(page, 'Zone', 'Monde')
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '195')
+  await page.getByRole('combobox').press('ArrowUp')
+  await expect(page.getByRole('option', { name: 'Zimbabwe' })).toBeInViewport()
+  await page.getByRole('button', { name: 'Nouvelle série' }).click()
+  await expect(page.getByRole('option').first()).toBeInViewport()
+})
+
+test('passe, revient au brouillon et reprend les essais en attente après rechargement', async ({
+  page,
+}) => {
+  await load(page, { level: 'expert' })
+  const skip = page.getByRole('button', { name: 'Passer la question' })
+  const back = page.getByRole('button', { name: 'Question précédente' })
+  const field = page.locator('input')
+  await expect(back).toBeDisabled()
+  await field.fill('Pa')
+  await skip.click()
+  await expect(page.locator('h1')).toHaveText('Italie')
+  await expect(field).toBeFocused()
+  await expect(field).toHaveValue('')
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0')
+  await expect(page.locator('.waiting')).toHaveText('1 en attente')
+  await field.fill('Lisbonne')
+  await field.press('Enter')
+  await back.click()
+  await expect(page.locator('h1')).toHaveText('France')
+  await expect(field).toHaveValue('Pa')
+  await expect(page.locator('.game')).toHaveAttribute('data-phase', 'typing')
+  await page.reload()
+  await expect(page.locator('h1')).toHaveText('France')
+  await expect(field).toHaveValue('')
+  await field.fill('Paris')
+  await field.press('Enter')
+  await field.press('Enter')
+  await expect(page.locator('h1')).toHaveText('Italie')
+  await expect(page.locator('.waiting')).toHaveCount(0)
+  await expect(back).toBeDisabled()
+  await field.fill('Rome')
+  await field.press('Enter')
+  expect((await saved(page)).results.map((r) => r.attempts)).toEqual([1, 2])
+})

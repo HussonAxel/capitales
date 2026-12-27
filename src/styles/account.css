@@ -1,0 +1,237 @@
+.account-modal {
+  width: min(92%, 480px);
+}
+.modal-body .account-lead {
+  margin: 10px 0 16px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: #42538c;
+}
+.modal-body .account-offline {
+  margin: 0 0 14px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: #fff6df;
+  color: #7c5200;
+  font-size: 13.5px;
+  font-weight: 520;
+}
+.account-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 14px;
+  background: #eef2ff;
+  margin-bottom: 16px;
+}
+.account-tabs button {
+  height: 40px;
+  border-radius: 10px;
+  gap: 7px;
+  font-size: 14.5px;
+  font-weight: 580;
+  color: #465894;
+}
+.account-tabs button.active {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 3px 10px #1432c81c;
+}
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.account-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 580;
+  color: var(--ink);
+}
+.account-field input {
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px solid #cbd5fb;
+  background: #f8faff;
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 500;
+  outline: none;
+  transition:
+    border-color 0.16s,
+    background-color 0.16s;
+}
+.account-field input:focus {
+  border-color: var(--blue);
+  background: white;
+}
+.account-field small {
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b7ab0;
+}
+.account-field small.ok {
+  color: #057754;
+}
+.account-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.5px;
+  color: #364780;
+  cursor: pointer;
+}
+.account-checkbox input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--blue);
+}
+.modal-body .account-error {
+  margin: 2px 0;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #ffedf1;
+  color: #a6193a;
+  font-size: 13.5px;
+  font-weight: 550;
+}
+.modal-body .account-notice {
+  margin: 2px 0;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #e7faf3;
+  color: #056b4c;
+  font-size: 13.5px;
+  font-weight: 550;
+}
+.modal-body .account-security-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #e4eafe;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #5a6aa0;
+}
+.account-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 12px;
+}
+.account-identity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #f3f6ff;
+}
+.account-identity strong {
+  display: block;
+  font-size: 18px;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.account-identity span {
+  font-size: 13.5px;
+  color: #54659a;
+}
+.account-identity .account-streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--blue);
+  color: white;
+  font-size: 14px;
+  font-weight: 640;
+  white-space: nowrap;
+}
+.account-streak-pill svg {
+  fill: currentColor;
+}
+.account-mini-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.account-mini-stats > div {
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid #dfe6fe;
+  background: #fafbff;
+}
+.account-mini-stats span {
+  display: block;
+  font-size: 12px;
+  color: #5d6ea4;
+}
+.account-mini-stats strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 21px;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.account-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.account-stack > .primary {
+  width: 100%;
+}
+.account-danger {
+  padding-top: 12px;
+  border-top: 1px solid #e7ecfe;
+}
+.danger-link {
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 540;
+  color: #a6193a;
+}
+.danger-link:hover {
+  text-decoration: underline;
+}
+.delete-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.modal-body .delete-confirm p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #7c1830;
+}
+.delete-confirm input {
+  height: 42px;
+  padding: 0 13px;
+  border-radius: 11px;
+  border: 1.5px solid #f0b4c2;
+  background: #fff8f9;
+  color: var(--ink);
+  font-size: 14.5px;
+}
+.danger-button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 600;
+  background: #b61d40;
+  color: white;
+}
+.danger-button:hover {
+  background: #921431;
+}

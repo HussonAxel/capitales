@@ -1,5 +1,5 @@
 import { geoGraticule, geoPath } from 'd3-geo'
-import type { Point } from '../data/coordinates'
+import type { Point } from '../../../data/coordinates'
 import { drawLabels, survey } from './labels'
 import {
   globeRadius,

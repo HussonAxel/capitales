@@ -1,0 +1,198 @@
+.shortcuts-modal {
+  width: min(92%, 620px);
+}
+.shortcuts-modal .modal-body {
+  display: flex;
+  flex-direction: column;
+  max-height: 88dvh;
+}
+.modal-body .shortcuts-intro {
+  margin: 10px 0 14px;
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: #46578f;
+}
+.shortcuts-list {
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  margin-inline: -12px;
+  padding-inline: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.shortcuts-group h3 {
+  margin: 0 0 6px;
+  padding-inline: 10px;
+  font-size: 11.5px;
+  font-weight: 670;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6776aa;
+}
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 10px;
+  border-radius: 13px;
+  border-top: 1px solid #ebeffe;
+  transition: background-color 0.18s ease-out;
+}
+.shortcuts-group .shortcut-row:first-of-type {
+  border-top-color: transparent;
+}
+.shortcut-row:hover {
+  background: #f6f8ff;
+}
+.shortcut-row.recording {
+  background: #edf1ff;
+}
+.shortcut-copy {
+  min-width: 0;
+  flex: 1;
+}
+.shortcut-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.shortcut-badge {
+  font-size: 11px;
+  font-weight: 620;
+  letter-spacing: 0.01em;
+  color: var(--blue);
+  background: #e1e8ff;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.modal-body .shortcut-desc {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.32;
+  color: #55669a;
+}
+.modal-body .shortcut-hint,
+.modal-body .shortcut-error {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  line-height: 1.32;
+  font-weight: 530;
+}
+.modal-body .shortcut-hint {
+  color: var(--blue);
+}
+.modal-body .shortcut-error {
+  color: #b51d3f;
+}
+.shortcut-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.shortcut-trigger {
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  transition:
+    background-color 0.16s,
+    border-color 0.16s,
+    transform 0.16s;
+}
+.shortcut-trigger:hover {
+  background: #e7edff;
+  border-color: #c9d4fc;
+}
+.shortcut-trigger.unbound {
+  border-color: #d6dffb;
+  border-style: dashed;
+  padding-inline: 12px;
+}
+.shortcut-trigger.active {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+  padding-inline: 12px;
+}
+.recording-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 580;
+  letter-spacing: -0.015em;
+}
+.recording-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffda65;
+  animation: recording-pulse 1.1s ease-in-out infinite;
+}
+.shortcut-mini {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: #5b6ca3;
+  background: #eef2ff;
+}
+.shortcut-mini:hover {
+  color: var(--ink);
+  background: #dbe3ff;
+}
+.shortcuts-globe {
+  background: #f5f7ff;
+  border: 1px solid #e1e8ff;
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+.globe-shortcuts-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  font-size: 13.5px;
+  font-weight: 520;
+  color: #3b4c84;
+}
+.globe-shortcuts-grid > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.modal-body .shortcuts-footer {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #e1e8ff;
+}
+
+@media (max-width: 600px) {
+  .shortcut-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .shortcut-controls {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 760px) {
+  .shortcuts-button {
+    width: 36px;
+    height: 36px;
+  }
+  .shortcuts-button svg {
+    width: 20px;
+    height: 20px;
+  }
+}

@@ -1,0 +1,110 @@
+.narrow-label,
+.short-level {
+  display: none;
+}
+/* Les réglages et les icônes tiennent sur une ligne jusqu’au format téléphone. */
+@media (max-width: 1120px) {
+  .controls .menu-icon,
+  .language .chevron,
+  .wide-label {
+    display: none;
+  }
+  .narrow-label {
+    display: inline;
+  }
+  .header-actions {
+    gap: 2px;
+  }
+  .header-actions .icon-button {
+    width: 36px;
+    height: 36px;
+  }
+  .language .picker-trigger {
+    padding: 0 7px;
+  }
+}
+@media (max-width: 900px) {
+  .full-level {
+    display: none;
+  }
+  .short-level {
+    display: inline;
+  }
+  /* Les raccourcis restent dans la barre du bas et dans l’aide. */
+  .game .shortcuts-button {
+    display: none;
+  }
+}
+@media (max-width: 1080px) {
+  .shell {
+    width: 92%;
+  }
+  .stage {
+    padding-right: 0;
+    grid-template-columns: minmax(0, 43fr) minmax(0, 52fr);
+  }
+  .picker-trigger {
+    padding: 0 13px;
+  }
+  .controls {
+    gap: 6px;
+  }
+  .commands {
+    gap: 12px;
+  }
+  .place {
+    font-size: min(16cqw, 9.5vh);
+  }
+  .answer-meta {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 900px) {
+  .controls .picker-trigger {
+    font-size: 14px;
+    padding: 0 10px;
+    height: 38px;
+    max-width: 100%;
+  }
+  .controls,
+  .controls .picker,
+  .controls .picker-trigger > span {
+    min-width: 0;
+  }
+  .controls .picker-trigger > span:not(.direction) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .controls .picker:first-child,
+  .header-actions {
+    flex-shrink: 0;
+  }
+  .top {
+    gap: 13px;
+  }
+  .commands {
+    font-size: 12px;
+  }
+  .instruction {
+    font-size: 17px;
+  }
+  .reveal {
+    font-size: 14px;
+  }
+  .restart span {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .commands {
+    display: none;
+  }
+  .answers:not(.solo) .submit-icon {
+    display: inline-flex;
+  }
+  .active-icon {
+    display: none;
+  }
+}

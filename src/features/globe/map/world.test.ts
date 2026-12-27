@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { geoContains, geoDistance } from 'd3-geo'
 import { describe, expect, it } from 'vitest'
-import { borderNotes } from '../data/borders'
-import { capitals, cityFor, type Point } from '../data/coordinates'
-import { directories } from '../data/directory'
-import { placeById, places } from '../data/places'
+import { borderNotes } from '../../../data/borders'
+import { capitals, cityFor, type Point } from '../../../data/coordinates'
+import { directories } from '../../../data/directory'
+import { placeById, places } from '../../../data/places'
 import {
   countryAt,
   initialCamera,

@@ -1,0 +1,94 @@
+dialog {
+  color: var(--ink);
+  background: white;
+  padding: 0;
+  width: min(91%, 525px);
+  border: none;
+  border-radius: 26px;
+  max-height: 88dvh;
+  scrollbar-color: #bcc7f1 transparent;
+  animation: pop 0.24s ease-out;
+  box-shadow: 0 25px 100px #0f145e45;
+}
+dialog::backdrop {
+  background: #05114f65;
+  backdrop-filter: blur(7px);
+}
+.modal-body {
+  padding: clamp(24px, 3vw, 36px);
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.modal-header h2 {
+  font-size: clamp(28px, 3.2vw, 40px);
+  letter-spacing: -0.065em;
+  line-height: 1.1;
+}
+.modal-header .icon-button {
+  margin-right: -10px;
+}
+.modal-header .icon-button:hover {
+  background: #eef0ff;
+}
+.modal-body p {
+  font-size: 16px;
+  line-height: 1.4;
+  margin: 18px 0;
+  color: #23326b;
+  letter-spacing: -0.018em;
+}
+.help-levels {
+  border-block: 1px solid #d5ddfc;
+}
+.help-levels strong {
+  display: block;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.modal-body .actions {
+  margin-top: 26px;
+}
+.primary,
+.secondary {
+  font-size: 17px;
+  min-height: 49px;
+  padding: 12px 19px;
+  font-weight: 580;
+  letter-spacing: -0.025em;
+  gap: 9px;
+  border-radius: 14px;
+}
+.primary {
+  background: var(--blue);
+  color: white;
+}
+.primary:hover {
+  background: #0e269e;
+}
+.primary:focus-visible {
+  outline-color: var(--ink);
+}
+.secondary {
+  background: #edf0ff;
+  color: var(--ink);
+}
+.secondary:hover {
+  background: #d7ddff;
+}
+.modal-body .primary,
+.modal-body .secondary {
+  flex: 1;
+}
+.modal-body > .primary {
+  width: 100%;
+  margin-top: 5px;
+}

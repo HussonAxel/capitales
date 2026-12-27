@@ -1,0 +1,190 @@
+@media (max-width: 760px) {
+  .shell {
+    width: min(90%, 560px);
+    min-height: 400px;
+  }
+  .top {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    min-height: auto;
+    padding: 14px 0 0;
+    gap: 12px;
+  }
+  .brand {
+    font-size: 25px;
+  }
+  .header-actions {
+    grid-area: 1/2;
+  }
+  .help .lucide {
+    height: 24px;
+    width: 24px;
+  }
+  .controls {
+    grid-column: 1/-1;
+    justify-content: space-between;
+  }
+  .controls .picker-trigger {
+    font-size: clamp(12px, 3.5vw, 15px);
+    gap: 5px;
+    height: 36px;
+  }
+  .controls .chevron {
+    width: 13px;
+    margin: 0;
+  }
+  .direction {
+    gap: 4px;
+  }
+  .direction svg {
+    width: 14px;
+  }
+  .controls .align-center .menu {
+    left: 38%;
+  }
+  .menu {
+    min-width: 190px;
+  }
+  .stage {
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 16px;
+  }
+  .question {
+    padding: 0;
+    height: clamp(140px, 30dvh, 310px);
+    flex-shrink: 0;
+    position: relative;
+  }
+  .globe {
+    margin: 0;
+    height: 53%;
+    max-height: 53%;
+  }
+  .question-copy {
+    position: relative;
+  }
+  .place {
+    font-size: min(12cqw, 6dvh);
+    line-height: 1.06;
+  }
+  .place[data-length='medium'] {
+    font-size: min(8.7cqw, 5.4dvh);
+  }
+  .place[data-length='long'] {
+    font-size: min(7.5cqw, 4.1dvh);
+  }
+  .instruction {
+    font-size: 15px;
+    margin-bottom: 3px;
+  }
+  .reveal {
+    font-size: 13px;
+    height: 33px;
+    min-height: 33px;
+    margin-top: 12px;
+    gap: 0.45em;
+    padding: 0 12px;
+  }
+  .reveal svg {
+    width: 16px;
+  }
+  .answers {
+    flex: 1;
+    margin-top: 18px;
+  }
+  .answers:not(.solo) .submit-icon,
+  .submit-icon {
+    display: inline-flex;
+    width: 33px;
+    height: 33px;
+    border-radius: 10px;
+  }
+  .submit-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+  .active-icon,
+  .commands {
+    display: none;
+  }
+  .answer-meta,
+  .feedback,
+  .empty {
+    font-size: 14px;
+  }
+  .entry {
+    gap: 8px;
+  }
+  .solo .lookup {
+    justify-content: flex-start;
+  }
+  .solo .entry {
+    margin: 0;
+  }
+  .solo .feedback {
+    position: static;
+    padding: 1em 0;
+    overflow-y: auto;
+  }
+  .progress-area {
+    gap: 14px;
+    min-height: 70px;
+  }
+  .progress-area .picker-trigger {
+    padding-right: 0;
+    gap: 4px;
+  }
+  .progress-area .picker-trigger,
+  .counter,
+  .review-label {
+    font-size: 14px;
+  }
+  .progress-area .menu-icon,
+  .commands {
+    display: none;
+  }
+  .progress-area .restart {
+    padding: 0 8px;
+    margin-right: -7px;
+    height: 40px;
+    border: 0;
+  }
+  .progress span {
+    height: 4px;
+  }
+  .progress {
+    gap: 2px;
+  }
+
+  .summary .top {
+    padding: 24px 0;
+    font-size: 14px;
+  }
+  .summary .header-actions {
+    gap: 4px;
+  }
+  .summary .actions {
+    width: 100%;
+    flex-direction: column-reverse;
+  }
+  .summary main {
+    padding: 38px 0 56px;
+  }
+  .summary h2 {
+    margin-top: 40px;
+  }
+  .result {
+    grid-template-columns: 1fr;
+  }
+  .result-pair {
+    gap: 6px;
+  }
+  .status {
+    font-size: 14px;
+  }
+  .result small {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+}

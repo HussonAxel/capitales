@@ -1,7 +1,7 @@
 import type { AppHotkeyId } from '@tanstack/react-hotkeys'
 import type { Region } from '../data/places'
 import type { Target } from '../game/answers'
-import type { HotkeyGroup } from '../game/hotkeys'
+import type { HotkeyGroup } from '../features/shortcuts/hotkeys'
 import type { Level } from '../game/quiz'
 
 const regions: Record<Region, string> = {

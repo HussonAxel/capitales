@@ -4,6 +4,9 @@ RUN npm install --global pnpm@12.29.0
 COPY package.json pnpm-lock.yaml ./
 
 FROM base AS build
+# Mettre à 1 pour construire le site avec les comptes.
+ARG VITE_ACCOUNTS
+ENV VITE_ACCOUNTS=$VITE_ACCOUNTS
 RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build

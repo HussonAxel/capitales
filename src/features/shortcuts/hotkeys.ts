@@ -7,7 +7,7 @@ import {
   type HotkeyChord,
   type HotkeyChordRecorderValidationContext,
 } from '@tanstack/react-hotkeys'
-import type { Messages } from '../i18n/fr'
+import type { Messages } from '../../i18n/fr'
 
 export const hotkeysStorageKey = 'meridien:hotkeys:v1'
 

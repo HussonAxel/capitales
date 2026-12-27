@@ -1,8 +1,8 @@
 import { geoArea, geoContains, geoDistance, geoOrthographic } from 'd3-geo'
 import { feature } from 'topojson-client'
 import type { GeometryCollection, Topology } from 'topojson-specification'
-import { capitals, type Point } from '../data/coordinates'
-import { placeById } from '../data/places'
+import { capitals, type Point } from '../../../data/coordinates'
+import { placeById } from '../../../data/places'
 
 // Sur les archipels, un point localise la ville même quand l’île est plus
 // petite qu’un pixel. Le même repère sert à la sélection tactile.

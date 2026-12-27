@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useState, type RefObject } from 'react'
-import type { Match } from '../game/answers'
+import type { Match } from '../../game/answers'
 
 const measuring = document.createElement('canvas').getContext('2d')!
 
@@ -78,3 +78,5 @@ export function useAlignment(
     }
   }, [dimensions, matches, masked, text])
 }
+
+export type Alignment = ReturnType<typeof useAlignment>

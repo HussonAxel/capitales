@@ -13,8 +13,8 @@ import {
   saveHotkeys,
   validateRecordedHotkey,
 } from './hotkeys'
-import { en } from '../i18n/en'
-import { fr, type Messages } from '../i18n/fr'
+import { en } from '../../i18n/en'
+import { fr, type Messages } from '../../i18n/fr'
 
 function makeContext(chord: HotkeyChord): HotkeyChordRecorderValidationContext {
   return {

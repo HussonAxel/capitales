@@ -1,0 +1,50 @@
+.game {
+  position: relative;
+  isolation: isolate;
+  --bg: var(--blue);
+  background: var(--bg);
+  transition: background-color 0.34s cubic-bezier(0.15, 0.55, 0.3, 1);
+}
+
+.game[data-phase='wrong'] {
+  --bg: #a1203c;
+}
+.game[data-phase='correct'] {
+  --bg: #057754;
+}
+.game[data-phase='revealed'] {
+  --bg: #182eac;
+}
+.miss-pulse {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 70% 42%, #ff7785, #ff3f49 48%, transparent 85%);
+  opacity: 0;
+  pointer-events: none;
+  animation: miss-pulse 0.48s ease-out;
+}
+.shell,
+.summary-inner {
+  width: min(91%, 1640px);
+  margin: 0 auto;
+}
+.shell {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 530px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.top {
+  min-height: clamp(86px, 11.6vh, 118px);
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2vw, 38px);
+  position: relative;
+  z-index: 3;
+}

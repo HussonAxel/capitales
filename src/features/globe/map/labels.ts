@@ -1,5 +1,5 @@
 import type { GeoContext } from 'd3-geo'
-import type { Point } from '../data/coordinates'
+import type { Point } from '../../../data/coordinates'
 import {
   globeRadius,
   project,

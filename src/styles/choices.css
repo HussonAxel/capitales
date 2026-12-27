@@ -1,0 +1,140 @@
+.choices {
+  overflow-y: auto;
+  position: relative;
+  z-index: 1;
+  min-height: 0;
+  flex: 1;
+  padding-top: 0.34em;
+  margin-inline: -12px -6px;
+  padding-inline: 12px 6px;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+.choices.fade-bottom {
+  mask-image: linear-gradient(black 76%, transparent 100%);
+}
+.choices.fade-top {
+  mask-image: linear-gradient(transparent 0%, black 14%);
+}
+.choices.fade-both {
+  mask-image: linear-gradient(transparent 0%, black 12%, black 78%, transparent 100%);
+}
+.choices::-webkit-scrollbar {
+  display: none;
+}
+.choice-indicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0.34em;
+  z-index: 0;
+  border-radius: 14px;
+  pointer-events: none;
+  transform-origin: center;
+  background: linear-gradient(90deg, #ffffff20, #ffffff14 62%, #ffffff20);
+  box-shadow:
+    inset 0 1px 0 #ffffff30,
+    inset 0 -1px 0 #ffffff10;
+  will-change: transform, height;
+}
+.choice {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: var(--offset) var(--band) minmax(0, 1fr);
+  align-items: center;
+  height: var(--line);
+  color: #ffffff96;
+  transition:
+    color 0.16s ease-out,
+    grid-template-columns 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: pre;
+  user-select: none;
+}
+.choice[role='option'] {
+  cursor: pointer;
+}
+.choice.near {
+  color: #ffffffbe;
+}
+.choice.active {
+  color: white;
+}
+.choice > span {
+  display: block;
+  line-height: 1.2;
+  min-width: 0;
+  letter-spacing: -0.055em;
+}
+.choice .hit {
+  color: var(--bg);
+  text-align: center;
+}
+.before {
+  text-align: right;
+}
+.choice > .masked-word {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+.cipher {
+  font-family: ui-monospace, 'Liberation Mono', monospace;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+  color: #ffffffb3;
+}
+.entry input.decoding {
+  opacity: 0;
+}
+.solution {
+  position: absolute;
+  left: 0;
+  white-space: pre;
+  max-width: calc(100% - 44px);
+  letter-spacing: -0.055em;
+  line-height: 1.26;
+}
+.slot {
+  position: relative;
+}
+.slot::before {
+  content: attr(data-letter);
+  visibility: hidden;
+}
+.slot > span {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+.slot > .cycling {
+  opacity: 0.8;
+  scale: 0.82;
+}
+.slot:is(
+    [data-letter='i'],
+    [data-letter='l'],
+    [data-letter='I'],
+    [data-letter='j'],
+    [data-letter='t']
+  )
+  > .cycling {
+  scale: 0.48 0.82;
+}
+
+.active-icon {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  translate: 0 -50%;
+  color: white;
+}
+.active-icon.lucide {
+  stroke-width: 2.35;
+}
+.empty {
+  padding-top: 1em;
+}

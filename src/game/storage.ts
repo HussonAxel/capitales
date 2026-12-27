@@ -1,39 +1,35 @@
-import { Effect } from 'effect'
 import { defaults, startGame, validGame, type Game } from './quiz'
 
 const key = 'meridien:game:v1'
 
-export function restoreEffect(): Effect.Effect<Game> {
-  return Effect.try({
-    try: () => {
-      const json = localStorage.getItem(key)
-      if (!json) return startGame(defaults)
-      const game = JSON.parse(json)
-      // Les premières sauvegardes avançaient toujours dans l’ordre du tirage.
-      if (Array.isArray(game?.results) && !('index' in game) && !('pending' in game)) {
-        game.index = game.results.length - Number(game.phase !== 'typing')
-        game.pending = {}
-      }
-      return validGame(game) ? game : startGame(defaults)
-    },
-    catch: () => startGame(defaults),
-  }).pipe(Effect.catch(() => Effect.succeed(startGame(defaults))))
+function read(): unknown {
+  const json = localStorage.getItem(key)
+  if (!json) return null
+  const game = JSON.parse(json)
+  // Les premières sauvegardes avançaient toujours dans l’ordre du tirage.
+  if (Array.isArray(game?.results) && !('index' in game) && !('pending' in game)) {
+    game.index = game.results.length - Number(game.phase !== 'typing')
+    game.pending = {}
+  }
+  return game
 }
 
-export function saveEffect(game: Game): Effect.Effect<boolean> {
-  return Effect.try({
-    try: () => {
-      localStorage.setItem(key, JSON.stringify(game))
-      return true
-    },
-    catch: () => false,
-  }).pipe(Effect.catch(() => Effect.succeed(false)))
-}
-
+// Une sauvegarde absente, abîmée ou inaccessible lance une nouvelle série.
 export function restore(): Game {
-  return Effect.runSync(restoreEffect())
+  try {
+    const game = read()
+    if (validGame(game)) return game
+  } catch {
+    // Même suite que pour une sauvegarde absente.
+  }
+  return startGame(defaults)
 }
 
 export function save(game: Game): boolean {
-  return Effect.runSync(saveEffect(game))
+  try {
+    localStorage.setItem(key, JSON.stringify(game))
+    return true
+  } catch {
+    return false
+  }
 }

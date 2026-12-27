@@ -6,10 +6,10 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { directories, type Directory } from './data/directory'
-import { en } from './i18n/en'
-import { fr, type Messages } from './i18n/fr'
-import { restoreLanguage, saveLanguage, type Language } from './i18n/language'
+import { directories, type Directory } from '../data/directory'
+import { en } from './en'
+import { fr, type Messages } from './fr'
+import { restoreLanguage, saveLanguage, type Language } from './language'
 
 const messages: Record<Language, Messages> = { fr, en }
 

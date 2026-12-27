@@ -1,0 +1,88 @@
+@keyframes miss-pulse {
+  0% {
+    opacity: 0.08;
+  }
+  20% {
+    opacity: 0.32;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes signal {
+  from {
+    transform: scale(0.87);
+  }
+  42% {
+    transform: scale(1.09);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes checkmark {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lift {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  18% {
+    transform: scale(0.955) rotate(-2deg);
+  }
+  50% {
+    transform: scale(1.06) rotate(2deg);
+  }
+  77% {
+    transform: scale(0.99);
+  }
+}
+@keyframes sparkle {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  35% {
+    transform: translateY(-18px) scale(1.1);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-45px) scale(0.5);
+    opacity: 0;
+  }
+}
+@keyframes progress-step {
+  0% {
+    transform: scale(0.4, 1);
+  }
+  45% {
+    transform: scale(1, 1.75);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes reveal {
+  from {
+    clip-path: inset(0 43% 0 55%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}

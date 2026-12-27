@@ -1,0 +1,32 @@
+@keyframes caret-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.16;
+  }
+}
+@keyframes entry-ripple {
+  0% {
+    opacity: 0.95;
+    transform: scaleX(0.22);
+    transform-origin: var(--caret-x, 24px) 50%;
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+    transform-origin: var(--caret-x, 24px) 50%;
+  }
+}
+@keyframes recording-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.76);
+  }
+}

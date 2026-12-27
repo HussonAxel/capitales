@@ -1,0 +1,110 @@
+.commands {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 8px;
+  column-gap: clamp(10px, 1.05vw, 18px);
+  align-items: center;
+  font-size: clamp(12px, 0.92vw, 15px);
+  letter-spacing: -0.02em;
+  color: #ffffffcf;
+  font-weight: 480;
+  min-height: 44px;
+  padding-top: 14px;
+}
+.command-item {
+  display: inline-flex;
+  gap: 0.38em;
+  align-items: center;
+  color: #ffffffc8;
+  transition:
+    color 0.16s ease-out,
+    opacity 0.16s ease-out;
+}
+.command-item:hover:enabled,
+.command-item.lit {
+  color: #ffffff;
+}
+.command-item:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+.command-shortcuts {
+  margin-left: 0;
+}
+.keycap-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.26em;
+}
+.keycap-chord {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22em;
+}
+.keycap-then {
+  font-size: 0.8em;
+  opacity: 0.7;
+  margin-inline: 0.12em;
+}
+.keycap {
+  font: inherit;
+  font-size: 0.88em;
+  font-weight: 540;
+  height: 1.82em;
+  min-width: 1.82em;
+  border-radius: 7px;
+  border: 1px solid #ffffff62;
+  background: #ffffff0e;
+  box-shadow:
+    0 2px 0 #ffffff2c,
+    inset 0 1px 0 #ffffff24;
+  padding: 0 0.36em;
+  display: inline-grid;
+  place-items: center;
+  line-height: 1;
+  will-change: transform;
+  transition:
+    background-color 0.14s ease-out,
+    color 0.14s ease-out,
+    border-color 0.14s ease-out,
+    box-shadow 0.14s ease-out;
+}
+.keycap.wide {
+  padding: 0 0.48em;
+}
+.keycap.pressed {
+  background: white;
+  color: var(--bg);
+  border-color: white;
+  box-shadow:
+    0 0 0 #ffffff2c,
+    0 0 16px #ffffff5c;
+}
+.keycap-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.keycap svg {
+  width: 1em;
+  height: 1em;
+  stroke-width: 2.1;
+}
+.keycap-group.light .keycap {
+  font-size: 13px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--ink);
+  background: #f2f5ff;
+  border: 1px solid #c9d4fc;
+  box-shadow:
+    0 2px 0 #d5defd,
+    inset 0 1px 0 white;
+}
+.hotkey-unbound {
+  font-size: 13px;
+  color: #6a78a8;
+  font-weight: 500;
+}

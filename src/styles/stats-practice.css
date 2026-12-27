@@ -1,0 +1,107 @@
+.practice-card {
+  margin-top: 40px;
+  padding: clamp(24px, 3vw, 34px);
+  border-radius: 26px;
+  background: linear-gradient(135deg, #eef2ff 0%, #ffffff 70%);
+  border: 1px solid #cdd8fd;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.practice-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 660;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+.practice-copy h2 {
+  margin: 6px 0 8px;
+}
+.practice-copy p {
+  font-size: 16px;
+  line-height: 1.48;
+  color: #3f5087;
+  max-width: 62ch;
+}
+.practice-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.segmented {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 14px;
+  background: #e5ebff;
+  gap: 4px;
+}
+.segmented button {
+  min-height: 38px;
+  padding: 6px 13px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  font-weight: 560;
+  color: #3f5089;
+}
+.segmented button.active {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 2px 8px #1432c81a;
+}
+.practice-launch:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.stats-feedback {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 550;
+  color: var(--blue);
+}
+
+.mistake-status {
+  flex-wrap: wrap;
+}
+.mistake-pill,
+.reveal-pill {
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.mistake-pill {
+  background: #ffe8ee;
+  color: #a6193a;
+}
+.reveal-pill {
+  background: #e8edff;
+  color: var(--ink);
+}
+.mastery-meta {
+  font-size: 14px;
+  color: #54659a;
+}
+
+.stats-data-actions {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid #d5ddfc;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.inline-confirm {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 14.5px;
+  font-weight: 560;
+  color: #8c1733;
+}

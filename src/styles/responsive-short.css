@@ -1,0 +1,144 @@
+@media (max-width: 760px) and (max-height: 710px) {
+  .top {
+    padding-top: 6px;
+    gap: 5px;
+  }
+  .globe {
+    display: none;
+  }
+  .question {
+    height: auto;
+    padding-top: 18px;
+  }
+  .answers {
+    margin-top: 10px;
+  }
+  .progress-area {
+    min-height: 55px;
+  }
+  .reveal {
+    margin-top: 9px;
+  }
+}
+@media (max-width: 760px) and (max-height: 535px) {
+  .game .top {
+    display: flex;
+    padding-top: 5px;
+    justify-content: center;
+    gap: 4px;
+  }
+  .game .sound-toggle {
+    width: 34px;
+  }
+  .game .sound-toggle svg {
+    width: 21px;
+  }
+  .game .brand,
+  .help,
+  .game .language,
+  .shortcuts-button,
+  .account-button,
+  .stats-pill {
+    display: none;
+  }
+  .controls {
+    flex: 1;
+    min-width: 0;
+  }
+  .instruction {
+    font-size: 13px;
+    margin: 0;
+  }
+  .question {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+    gap: 10px;
+    padding-top: 14px;
+  }
+  .reveal {
+    font-size: 12px;
+    min-height: 30px;
+    height: 30px;
+  }
+  .place {
+    font-size: 31px;
+  }
+  .place[data-length='medium'],
+  .place[data-length='long'] {
+    font-size: 21px;
+  }
+  .stage {
+    padding-bottom: 7px;
+  }
+  .progress-area {
+    min-height: 50px;
+  }
+}
+@media (max-width: 385px) {
+  .shell {
+    width: 92%;
+  }
+  .controls .picker-trigger {
+    gap: 3px;
+    padding: 0 7px;
+  }
+  .controls .picker:first-child .chevron {
+    display: none;
+  }
+  .answer-meta {
+    font-size: 12px;
+  }
+  .progress-area {
+    gap: 9px;
+  }
+}
+@media (min-width: 761px) and (max-height: 610px) {
+  .shell {
+    min-height: 360px;
+  }
+  .top {
+    min-height: 60px;
+  }
+  .progress-area {
+    min-height: 60px;
+  }
+  .stage {
+    padding-block: 8px 12px;
+  }
+  .globe {
+    height: 40dvh;
+  }
+  .reveal {
+    margin-top: 15px;
+  }
+  .commands {
+    display: none;
+  }
+}
+@media (max-width: 1080px) {
+  .incorrect > span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .streak {
+    animation: signal 0.36s 0.13s ease-out both;
+  }
+  .score strong {
+    animation: pop 0.34s 0.22s ease-out both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .miss-pulse,
+  .entry-ripple,
+  .liquid-caret {
+    display: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
