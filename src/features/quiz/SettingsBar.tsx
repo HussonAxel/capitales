@@ -1,4 +1,4 @@
-import { ArrowRight, Earth } from 'lucide-react'
+import { ArrowRight, Earth, Timer } from 'lucide-react'
 import { Picker, type Option } from '../../components/Picker'
 import { regions } from '../../data/places'
 import type { Settings } from '../../game/quiz'
@@ -12,7 +12,7 @@ interface Props {
 
 export function SettingsBar({ settings, change }: Props) {
   const { t } = useLanguage()
-  const { region, target, level } = settings
+  const { region, target, level, speedrun } = settings
   const toCapital = target === 'capital'
   const levelChoices: Option<Settings['level']>[] = [
     { value: 'easy', label: t.levels.easy, hint: t.header.easyHint },
@@ -60,8 +60,14 @@ export function SettingsBar({ settings, change }: Props) {
         value={level}
         options={levelChoices}
         onChange={(level) => change({ level })}
+        toggle={{
+          label: t.speedrun.name,
+          hint: t.speedrun.hint,
+          checked: speedrun,
+          onChange: (speedrun) => change({ speedrun }),
+        }}
       >
-        <LevelIcon level={level} />
+        {speedrun ? <Timer className="menu-icon" size={20} /> : <LevelIcon level={level} />}
         {level === 'expert' ? (
           <>
             <span className="full-level">{t.levels[level]}</span>

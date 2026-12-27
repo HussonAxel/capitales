@@ -16,6 +16,7 @@ interface Params {
   inputRef: RefObject<HTMLInputElement | null>
   submit: (answer: string) => void
   resetError: () => void
+  onType: () => void
 }
 
 // La saisie en cours et tout ce qui la modifie.
@@ -28,6 +29,7 @@ export function useAnswer({
   inputRef,
   submit,
   resetError,
+  onType,
 }: Params) {
   // Les brouillons restent en mémoire uniquement pendant la série.
   const drafts = useMemo(() => new Map<string, string>(), [deck, settings.level])
@@ -54,13 +56,25 @@ export function useAnswer({
       setQuery(value)
       setCursor(null)
       resetError()
+      onType()
       typing.play(query, value, options)
 
       const end = options ? value.length : (inputRef.current?.selectionEnd ?? value.length)
       setIndex(Math.min(end, value.length))
       setSelecting(false)
     },
-    [drafts, inputRef, place.id, query, resetError, setCursor, setIndex, setSelecting, typing.play],
+    [
+      drafts,
+      inputRef,
+      place.id,
+      onType,
+      query,
+      resetError,
+      setCursor,
+      setIndex,
+      setSelecting,
+      typing.play,
+    ],
   )
 
   const complete = useCallback(() => {

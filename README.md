@@ -145,6 +145,13 @@ le script passent d’environ 2,9 Mo à 1,1 Mo.
   Les caractères restants défilent à chaque frappe et au survol. Seule leur
   quantité est envoyée au composant de masquage. Entrée valide le nom complet.
 - **Extra difficile** demande une réponse libre sans suggestion.
+- **Speedrun**, en bas du menu de difficulté, ajoute un chrono à n’importe quel
+  niveau. Il part à la première action et s’arrête à la dernière réponse, même
+  si la page est rechargée ou fermée entre-temps. Une réponse révélée coûte
+  10 secondes. Changer de niveau relance la série. Le meilleur temps est gardé
+  pour chaque combinaison de sens, de zone, de niveau et de longueur, dans
+  `localStorage` sous la clé `meridien:records:v1`. Les révisions ne sont pas
+  chronométrées.
 - Les accents, la casse, les apostrophes, les espaces et les tirets sont
   facultatifs. Échap efface le champ.
 - « Passer » (`Ctrl+→` / `⌘→`) laisse la question en attente sans pénalité.

@@ -1,5 +1,6 @@
 import type { Directory } from '../data/directory'
 import { idsIn, placeById, regions, type Region } from '../data/places'
+import { validClock, type Clock } from './speedrun'
 import { acceptedName, namesFor, normalize, type Target } from './answers'
 
 export const levels = ['easy', 'hard', 'expert'] as const
@@ -10,6 +11,8 @@ export interface Settings {
   target: Target
   level: Level
   size: 10 | 20 | 'all'
+  // Un chrono par-dessus le niveau choisi.
+  speedrun: boolean
 }
 
 export const defaults: Settings = {
@@ -17,6 +20,7 @@ export const defaults: Settings = {
   target: 'capital',
   level: 'easy',
   size: 10,
+  speedrun: false,
 }
 
 export interface Result {
@@ -36,6 +40,7 @@ export interface Game {
   mistakes: number
   review: boolean
   phase: 'typing' | 'correct' | 'revealed'
+  clock?: Clock
 }
 
 export function startGame(settings: Settings, reviewIds?: string[]): Game {
@@ -139,13 +144,15 @@ export function advance(game: Game): Game {
 
 export function validGame(value: unknown): value is Game {
   if (!value || typeof value !== 'object') return false
-  const { settings, deck, results, review, phase, mistakes, index, pending } = value as Game
+  const { settings, deck, results, review, phase, mistakes, index, pending, clock } = value as Game
   if (
     !settings ||
     !regions.includes(settings.region) ||
     !levels.includes(settings.level) ||
     !['country', 'capital'].includes(settings.target) ||
     ![10, 20, 'all'].includes(settings.size) ||
+    typeof settings.speedrun !== 'boolean' ||
+    !validClock(clock) ||
     typeof review !== 'boolean' ||
     !Number.isSafeInteger(mistakes) ||
     mistakes < 0 ||

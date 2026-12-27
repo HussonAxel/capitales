@@ -31,6 +31,7 @@ interface Props {
   canGoNext: boolean
   submit: (answer: string) => void
   resetError: () => void
+  onType: () => void
   navigate: (direction: 1 | -1) => void
   openShortcuts: () => void
   pulses: HotkeyPulses
@@ -50,6 +51,7 @@ export function AnswerField({
   canGoNext,
   submit,
   resetError,
+  onType,
   navigate,
   openShortcuts,
   pulses,
@@ -70,6 +72,7 @@ export function AnswerField({
     inputRef,
     submit,
     resetError,
+    onType,
   })
   const { query, suggestions, caret } = answer
   const count = suggestions.matches.length

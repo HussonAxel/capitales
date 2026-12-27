@@ -131,6 +131,18 @@ export const fr = {
     shortExpert: 'Extra',
   },
 
+  speedrun: {
+    name: 'Speedrun',
+    hint: 'Contre la montre, au niveau choisi',
+    time: 'Temps',
+    waiting: 'Le chrono part à ta première lettre',
+    decimal: ',',
+    penalty: (seconds: number) => `dont ${seconds} s de pénalité`,
+    best: (time: string) => `Ton record : ${time}`,
+    firstTime: 'Premier temps enregistré',
+    newRecord: 'Nouveau record !',
+  },
+
   progress: {
     size: 'Longueur de la série',
     questions: (count: number) => `${count} questions`,
@@ -152,6 +164,8 @@ export const fr = {
     easy: 'Clique sur un nom ou utilise les flèches ↑ ↓ puis Entrée. La touche Tab complète ta saisie.',
     hard: 'Les lettres saisies restent lisibles. Avec « pa », tu peux voir « PaT#7 » ou « v4Qpa%L ». Écris le nom entier pour valider.',
     expert: 'Écris ta réponse de mémoire, sans liste.',
+    speedrun:
+      'S’ajoute au niveau choisi. Le chrono part à ta première action et s’arrête à la dernière réponse. Révéler une réponse coûte 10 secondes. Ton meilleur temps est gardé pour chaque réglage.',
     answers:
       'La liste suit la langue choisie en haut à droite. Les noms de l’autre langue et les variantes connues sont acceptés. Accents, espaces et traits d’union sont facultatifs.',
     skipping:

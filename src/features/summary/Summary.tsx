@@ -5,12 +5,14 @@ import { useSession } from '../../app/session'
 import { Brand } from '../../components/Brand'
 import { HeaderActions } from '../../components/HeaderActions'
 import { isFinished, needsReview, type Result } from '../../game/quiz'
+import { isTimed } from '../../game/speedrun'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import { AccountDialog } from '../account/AccountDialog'
 import { Atlas } from '../atlas/Atlas'
 import { ShortcutsDialog } from '../shortcuts/ShortcutsDialog'
 import { usePageHotkeys } from '../shortcuts/usePageHotkeys'
 import { ResultRow } from './ResultRow'
+import { RunTime } from './RunTime'
 import { SummaryActions } from './SummaryActions'
 
 export function Summary() {
@@ -50,6 +52,7 @@ export function Summary() {
             before={
               <span>
                 {t.regions[settings.region]} · {t.levels[settings.level]}
+                {isTimed(game) && ` · ${t.speedrun.name}`}
               </span>
             }
           />
@@ -66,6 +69,7 @@ export function Summary() {
               </strong>
               <p>{t.summary.firstTry(clean.length)}</p>
             </div>
+            <RunTime game={game} />
             <SummaryActions errors={errors.length} openAccount={() => setDialog('account')} />
           </div>
           <section aria-label={t.summary.details}>

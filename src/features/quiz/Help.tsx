@@ -19,6 +19,9 @@ export function Help({ close, openShortcuts }: { close: () => void; openShortcut
         <p>
           <strong>{t.levels.expert}</strong> {t.help.expert}
         </p>
+        <p>
+          <strong>{t.speedrun.name}</strong> {t.help.speedrun}
+        </p>
       </div>
       <p>{t.help.answers}</p>
       <p>{t.help.skipping}</p>

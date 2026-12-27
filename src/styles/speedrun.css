@@ -1,0 +1,65 @@
+.chrono {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: clamp(17px, 1.35vw, 23px);
+  font-weight: 620;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.menu [role='menuitemcheckbox'] {
+  align-items: center;
+  margin-top: 8px;
+}
+.menu-separator {
+  height: 1px;
+  margin: 8px 13px 0;
+  background: #dde3fb;
+}
+.run-time strong {
+  display: flex;
+  align-items: center;
+  gap: 0.18em;
+  font-variant-numeric: tabular-nums;
+}
+.run-time strong svg {
+  width: 0.62em;
+  height: 0.62em;
+}
+.run-time p {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.8em;
+}
+.run-record {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-weight: 620;
+}
+.score .run-time {
+  margin-right: auto;
+}
+@media (max-width: 760px) {
+  .chrono {
+    font-size: 14px;
+  }
+  .chrono svg {
+    display: none;
+  }
+  /* La barre prend sa propre ligne : le chrono ne la laisserait plus voir. */
+  .progress-area:has(.chrono) {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 2px;
+    padding-block: 8px 6px;
+  }
+  .progress-area:has(.chrono) .progress {
+    order: -1;
+    flex: 1 0 100%;
+  }
+  .progress-area:has(.chrono) .counter {
+    margin-left: auto;
+  }
+}

@@ -8,11 +8,28 @@ import {
   navigate,
   respond,
   startGame,
+  type Game,
   type Settings,
 } from '../../game/quiz'
+import { bestTime, recordTime } from '../../game/records'
+import { isTimed, runTime, startClock, stopClock } from '../../game/speedrun'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import { formatLocalDate } from '../../shared/stats'
 import { sounds } from '../sound/sounds'
+
+// Temps laissé pour voir la bonne réponse avant la question suivante.
+function pauseFor(game: Game) {
+  if (isTimed(game)) return 350
+  return game.settings.level === 'hard' ? 1800 : 1200
+}
+
+// La dernière réponse arrête le chrono et peut battre le record.
+function finishRun(game: Game): Game {
+  const now = Date.now()
+  const finished = stopClock(game, now, bestTime(game.settings))
+  if (finished !== game) recordTime(game.settings, runTime(finished, now))
+  return finished
+}
 
 // Un objet `Settings` demande de confirmer le remplacement de la série en cours.
 export type QuizDialog = Settings | 'help' | 'atlas' | 'shortcuts' | 'account' | null
@@ -31,6 +48,9 @@ export function useQuiz() {
   const canGoPrev = !done && !completed && navigate(game, -1) !== game
   const canSkip = !done && results.length + 1 < deck.length
 
+  // Le chrono part au premier geste, pas à l’affichage de la question.
+  const startRun = useCallback(() => setGame((game) => startClock(game, Date.now())), [setGame])
+
   const next = useCallback(() => {
     setNavDirection(1)
     setStudying(false)
@@ -43,7 +63,7 @@ export function useQuiz() {
       if (moved === game) return
       setNavDirection(direction)
       setWrongAttempt(0)
-      setGame(moved)
+      setGame(startClock(moved, Date.now()))
       sounds.tap()
     },
     [game, setGame],
@@ -52,10 +72,11 @@ export function useQuiz() {
   const submit = useCallback(
     (value: string | null) => {
       if (completed) return next()
-      const result = respond(game, value, directory)
-      if (result === game) return
+      const started = startClock(game, Date.now())
+      const result = respond(started, value, directory)
+      if (result === started) return
       setWrongAttempt(result.mistakes)
-      setGame(result)
+      setGame(finishRun(result))
       if (result.mistakes) sounds.wrong()
       else if (result.phase === 'revealed') sounds.reveal()
       else sounds.correct(currentStreak(result.results), result.results.length === deck.length)
@@ -77,8 +98,9 @@ export function useQuiz() {
   const openMap = useCallback(() => {
     setStudying(completed)
     setDialog('atlas')
+    startRun()
     sounds.tap()
-  }, [completed])
+  }, [completed, startRun])
 
   const openShortcuts = useCallback(() => {
     setDialog('shortcuts')
@@ -94,12 +116,13 @@ export function useQuiz() {
     return () => clearTimeout(id)
   }, [wrongAttempt, resetError])
 
+  const pause = pauseFor(game)
   // Consulter la carte suspend le passage automatique à la question suivante.
   useEffect(() => {
     if (phase !== 'correct' || dialog || studying) return
-    const id = setTimeout(next, settings.level === 'hard' ? 1800 : 1200)
+    const id = setTimeout(next, pause)
     return () => clearTimeout(id)
-  }, [phase, next, dialog, settings.level, studying])
+  }, [phase, next, dialog, pause, studying])
 
   function start(settings: Settings) {
     setDialog(null)
@@ -111,13 +134,18 @@ export function useQuiz() {
 
   function change(patch: Partial<Settings>) {
     const proposed = { ...settings, ...patch }
-    if (patch.level) {
+    // En speedrun, changer de niveau en route fausserait le record : la série repart.
+    if (patch.level && !isTimed(game)) {
       setGame({ ...game, settings: proposed })
       return
     }
     if (proposed.size === 20 && idsIn(proposed.region).length < 20) proposed.size = 'all'
     const started =
-      results.length || game.mistakes || game.review || Object.keys(game.pending).length
+      game.clock ||
+      results.length ||
+      game.mistakes ||
+      game.review ||
+      Object.keys(game.pending).length
     if (started) setDialog(proposed)
     else start(proposed)
   }
@@ -137,6 +165,7 @@ export function useQuiz() {
     submit,
     openMap,
     openShortcuts,
+    startRun,
     study,
     resetError,
     start,

@@ -9,11 +9,20 @@ export interface Option<T> {
   lang?: string
 }
 
+// Un réglage à part, qui se combine avec le choix du menu.
+interface Toggle {
+  label: string
+  hint?: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+}
+
 interface PickerProps<T extends string | number> {
   title: string
   value: T
   onChange: (choice: T) => void
   options: Option<T>[]
+  toggle?: Toggle
   children: ReactNode
   align?: 'left' | 'right' | 'center'
   className?: string
@@ -24,6 +33,7 @@ export function Picker<T extends string | number>({
   value,
   options,
   onChange,
+  toggle,
   children,
   align = 'right',
   className = '',
@@ -32,6 +42,10 @@ export function Picker<T extends string | number>({
   const target = useRef<HTMLButtonElement>(null)
   const popup = useRef<HTMLDivElement>(null)
   const selected = options.findIndex((opt) => opt.value === value)
+  function close() {
+    setOpen(false)
+    target.current?.focus()
+  }
   function focus(index: number) {
     popup.current?.querySelectorAll('button')[index]?.focus({ preventScroll: true })
   }
@@ -56,8 +70,7 @@ export function Picker<T extends string | number>({
       onKeyDown={(e) => {
         if (!open) return
         if (e.key === 'Escape') {
-          setOpen(false)
-          target.current?.focus()
+          close()
         }
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
           e.preventDefault()
@@ -72,7 +85,9 @@ export function Picker<T extends string | number>({
         className="picker-trigger"
         type="button"
         aria-expanded={open}
-        aria-label={`${title}, ${options[selected]?.label}`}
+        aria-label={[title, options[selected]?.label, toggle?.checked && toggle.label]
+          .filter(Boolean)
+          .join(', ')}
         aria-haspopup="menu"
         onClick={() => {
           setOpen(!open)
@@ -93,8 +108,7 @@ export function Picker<T extends string | number>({
               aria-checked={value === opt.value}
               tabIndex={value === opt.value ? 0 : -1}
               onClick={() => {
-                setOpen(false)
-                target.current?.focus()
+                close()
                 if (opt.value !== value) onChange(opt.value)
                 sounds.select()
               }}
@@ -106,6 +120,28 @@ export function Picker<T extends string | number>({
               {value === opt.value && <Check size={18} />}
             </button>
           ))}
+          {toggle && (
+            <>
+              <div className="menu-separator" role="separator" />
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={toggle.checked}
+                tabIndex={-1}
+                onClick={() => {
+                  close()
+                  toggle.onChange(!toggle.checked)
+                  sounds.select()
+                }}
+              >
+                <span>
+                  {toggle.label}
+                  {toggle.hint && <small>{toggle.hint}</small>}
+                </span>
+                {toggle.checked && <Check size={18} />}
+              </button>
+            </>
+          )}
         </div>
       )}
     </div>

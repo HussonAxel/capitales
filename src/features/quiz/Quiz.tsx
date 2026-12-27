@@ -86,6 +86,7 @@ export function Quiz() {
             wrongAttempt={wrongAttempt}
             streak={currentStreak(results)}
             resetError={quiz.resetError}
+            onType={quiz.startRun}
             navigate={quiz.go}
             openShortcuts={quiz.openShortcuts}
             pulses={pulses}

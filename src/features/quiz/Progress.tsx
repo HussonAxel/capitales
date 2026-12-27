@@ -2,8 +2,10 @@ import { Layers, RotateCcw } from 'lucide-react'
 import { Picker, type Option } from '../../components/Picker'
 import { idsIn } from '../../data/places'
 import type { Game, Settings } from '../../game/quiz'
+import { isTimed } from '../../game/speedrun'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import { sounds } from '../sound/sounds'
+import { Chrono } from './Chrono'
 
 export function Progress({
   game,
@@ -43,6 +45,7 @@ export function Progress({
           </span>
         </Picker>
       )}
+      {isTimed(game) && <Chrono key={deck.join()} game={game} />}
       <div
         className="progress"
         role="progressbar"

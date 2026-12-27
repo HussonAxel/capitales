@@ -57,6 +57,18 @@ export const en: Messages = {
     shortExpert: 'Extra',
   },
 
+  speedrun: {
+    name: 'Speedrun',
+    hint: 'Against the clock, at the chosen level',
+    time: 'Time',
+    waiting: 'The clock starts with your first letter',
+    decimal: '.',
+    penalty: (seconds) => `including a ${seconds} s penalty`,
+    best: (time) => `Your best: ${time}`,
+    firstTime: 'First time recorded',
+    newRecord: 'New record!',
+  },
+
   progress: {
     size: 'Round length',
     questions: (count) => `${count} questions`,
@@ -77,6 +89,8 @@ export const en: Messages = {
     easy: 'Click a name, or use the ↑ ↓ arrows and press Enter. The Tab key completes what you are typing.',
     hard: 'The letters you type stay readable. With “pa”, you may see “PaT#7” or “v4Qpa%L”. Type the full name to submit it.',
     expert: 'Type your answer from memory, without a list.',
+    speedrun:
+      'Adds to the chosen level. The clock starts with your first action and stops at the last answer. Showing an answer costs 10 seconds. Your best time is kept for each setting.',
     answers:
       'The list follows the language chosen at the top right. Names in the other language and known variants also count. Accents, spaces and hyphens are optional.',
     skipping:

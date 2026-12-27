@@ -11,6 +11,8 @@ function read(): unknown {
     game.index = game.results.length - Number(game.phase !== 'typing')
     game.pending = {}
   }
+  // Et n’avaient pas de mode speedrun.
+  if (game?.settings) game.settings.speedrun ??= false
   return game
 }
 
