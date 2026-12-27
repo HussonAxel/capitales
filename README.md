@@ -86,7 +86,8 @@ transcontinental n’apparaît que dans une zone.
 
 Les graphies françaises s’appuient sur les [noms de pays, territoires et villes du CNIG](https://cnig.gouv.fr/IMG/pdf/liste_pays_territoires_et_villes_du_monde_fev_2025.pdf).
 Un nom principal sert de question en sens inverse. Les variantes acceptées
-comptent pour le même point. Les notes du bilan explicitent les cas particuliers,
+comptent pour le même point. [Naoero](https://www.un.org/fr/about-us/member-states/naoero)
+remplace Nauru, qui reste accepté. Les notes du bilan explicitent les cas particuliers,
 dont [l’Afrique du Sud](https://www.gov.za/about-sa/south-africas-provinces),
 [la Palestine](https://www.diplomatie.gouv.fr/fr/information-par-pays/israelpalestine/presentation-de-la-palestine)
 et [la Guinée équatoriale](https://www.diplomatie.gouv.fr/fr/information-par-pays/guinee-equatoriale/presentation-de-la-guinee-equatoriale).
