@@ -1,0 +1,137 @@
+import { geoArea, geoContains, geoDistance, geoOrthographic } from 'd3-geo'
+import { feature } from 'topojson-client'
+import type { GeometryCollection, Topology } from 'topojson-specification'
+import { capitals, type Point } from '../data/coordinates'
+import { placeById } from '../data/places'
+
+// Sur les archipels, un point localise la ville même quand l’île est plus
+// petite qu’un pixel. Le même repère sert à la sélection tactile.
+const islands = new Set(
+  'AG BB BS CV DM FJ FM GD KI KM KN LC MH MU MV NR PW SB SC ST TO TT TV VC VU WS'.split(' '),
+)
+
+export type Camera = { center: Point; zoom: number }
+export type Locator = { id: string; point: Point }
+
+export function readWorld(data: Topology<{ countries: GeometryCollection<{ label?: Point }> }>) {
+  const countries = feature(data, data.objects.countries).features.map((shape) => {
+    const id = String(shape.id)
+    const area = geoArea(shape)
+    const label = shape.properties.label
+    const name = placeById[id]?.country
+    const g = shape.geometry
+    if (g.type !== 'Polygon' && g.type !== 'MultiPolygon')
+      throw new Error('Contour de pays invalide')
+    // Un polygone peut être très loin du reste du pays. Écarter séparément
+    // les îles et territoires hors champ avant la projection détaillée.
+    const parts = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map((coordinates) => {
+      const first = coordinates[0][0] as Point
+      let radius = 0
+      for (const point of coordinates[0])
+        radius = Math.max(radius, geoDistance(first, point as Point))
+      return { first, radius, coordinates }
+    })
+    return {
+      id,
+      area,
+      shape,
+      name,
+      anchor: islands.has(id) ? capitals[id] : undefined,
+      parts,
+      label: label && geoContains(shape, label) ? label : undefined,
+    }
+  })
+  return countries.sort((a, b) => b.area - a.area)
+}
+
+export type World = ReturnType<typeof readWorld>
+export const maxZoom = 32
+export const globeRadius = 0.45
+
+export function initialCamera(world: World, focus?: Locator, expanded = false): Camera {
+  if (!focus) return { center: [12, 20], zoom: 1 }
+  const area = world.find((c) => c.id === focus.id)!.area
+  // Garder les îles isolées dans leur contexte océanique.
+  const ocean =
+    islands.has(focus.id) &&
+    (placeById[focus.id].region === 'oceania' ||
+      ['MV', 'SC', 'MU', 'CV', 'ST', 'KM'].includes(focus.id))
+  const zoom = ocean ? 3 : Math.max(1.6, Math.min(23, 0.55 / Math.sqrt(area)))
+  return { center: focus.point, zoom: expanded ? zoom : 1 }
+}
+
+export function visibleShapes(world: World, camera: Camera) {
+  const viewAngle = Math.asin(1 / camera.zoom)
+  return world.flatMap((country) => {
+    const coordinates = country.parts
+      .filter(
+        ({ first, radius }) =>
+          radius >= Math.PI / 2 || geoDistance(first, camera.center) <= radius + viewAngle + 0.001,
+      )
+      .map((part) => part.coordinates)
+    return coordinates.length
+      ? [{ ...country, geometry: { type: 'MultiPolygon' as const, coordinates } }]
+      : []
+  })
+}
+
+export function project(camera: Camera, size: number) {
+  const {
+    center: [lon, lat],
+    zoom,
+  } = camera
+  return geoOrthographic()
+    .rotate([-lon, -lat])
+    .translate([size / 2, size / 2])
+    .scale(size * globeRadius * zoom)
+    .precision(0.45)
+    .clipAngle((Math.asin(1 / zoom) * 180) / Math.PI + 0.001)
+}
+
+export function countryAt(
+  world: World,
+  camera: Camera,
+  size: number,
+  x: number,
+  y: number,
+  focus?: Locator,
+) {
+  if (Math.hypot(x - size / 2, y - size / 2) > size * globeRadius) return
+  const projection = project(camera, size)
+  if (focus && visible(focus.point, camera)) {
+    const [px, py] = projection(focus.point)!
+    if (Math.hypot(x - px, y - py) < 8) return focus.id
+  }
+  const point = projection.invert!([x, y])
+  if (!point) return
+  const country = world.find((c) => c.name && geoContains(c.shape, point))
+  if (country) return country.id
+  let nearest: string | undefined
+  let distance = 7
+  for (const { id, anchor } of world) {
+    if (!anchor || !visible(anchor, camera)) continue
+    const [px, py] = projection(anchor)!
+    const d = Math.hypot(x - px, y - py)
+    if (d < distance) {
+      nearest = id
+      distance = d
+    }
+  }
+  return nearest
+}
+
+export function visible(point: Point, camera: Camera) {
+  return geoDistance(camera.center, point) <= Math.asin(1 / camera.zoom)
+}
+
+export function rotate({ center: [lon, lat], zoom }: Camera, dx: number, dy: number): Camera {
+  const scale = 180 / (Math.PI * zoom)
+  const horizontal = scale / Math.max(0.25, Math.cos((lat * Math.PI) / 180))
+  return {
+    center: [
+      ((((lon - dx * horizontal + 180) % 360) + 360) % 360) - 180,
+      Math.max(-90, Math.min(90, lat + dy * scale)),
+    ],
+    zoom,
+  }
+}

@@ -1,15 +1,17 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate } from '@tanstack/react-router'
-import { ArrowRight, Check, Eye, RotateCcw } from 'lucide-react'
+import { ArrowRight, Check, Earth, Eye, RotateCcw } from 'lucide-react'
 import { placeById, regions } from '../data/places'
-import { isFinished, levels, needsReview, reviewErrors, startGame } from '../game/quiz'
+import { isFinished, levels, needsReview, reviewErrors, startGame, type Result } from '../game/quiz'
 import { promptFor } from '../game/answers'
 import { useSession } from '../session'
 import { sounds } from '../game/sounds'
 import { Brand, SoundButton } from './Controls'
+import { Atlas } from './Atlas'
 
 export function Summary() {
   const { game, setGame } = useSession()
+  const [selected, setSelected] = useState<Result | null>(null)
   const { settings, results, review } = game
   const errors = results.filter(needsReview)
   const total = results.length
@@ -99,6 +101,14 @@ export function Summary() {
                             {result.attempts > 1 ? 's' : ''}
                           </>
                         )}
+                        <button
+                          type="button"
+                          className="show-place"
+                          aria-label={`Localiser ${place.country}`}
+                          onClick={() => setSelected(result)}
+                        >
+                          <Earth size={17} /> Carte
+                        </button>
                       </div>
                       {place.note && <small>{place.note}</small>}
                     </div>
@@ -108,6 +118,13 @@ export function Summary() {
             )}
           </section>
         </main>
+        {selected && (
+          <Atlas
+            place={placeById[selected.id]}
+            alternative={selected.alternative}
+            close={() => setSelected(null)}
+          />
+        )}
       </div>
     </div>
   )

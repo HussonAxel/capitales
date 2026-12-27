@@ -327,7 +327,7 @@ export function AnswerField({
                 </>
               )}
             </div>
-            {phase === 'revealed' && place.note && <p>{place.note}</p>}
+            {place.note && <p>{place.note}</p>}
           </div>
         )}
       </div>

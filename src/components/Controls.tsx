@@ -362,10 +362,12 @@ export function Progress({
 }
 
 export function Modal({
+  className,
   title,
   children,
   close,
 }: {
+  className?: string
   title: string
   children: ReactNode
   close: () => void
@@ -378,6 +380,7 @@ export function Modal({
   }, [])
   return (
     <dialog
+      className={className}
       ref={element}
       onCancel={close}
       aria-labelledby="modal-title"
@@ -404,6 +407,11 @@ export function Help({ close }: { close: () => void }) {
       <p>
         Associe chaque pays à sa capitale, ou inverse le sens du jeu. Choisis une zone et la
         longueur de ta série.
+      </p>
+      <p>
+        Fais tourner le globe en glissant, agrandis-le d’un clic et zoome à la molette ou avec deux
+        doigts. Le pays est en jaune, le point indique la ville. En extra difficile, ces repères
+        apparaissent après la correction.
       </p>
       <div className="help-levels">
         <p>

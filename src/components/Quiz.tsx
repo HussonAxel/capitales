@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate } from '@tanstack/react-router'
-import { ArrowLeft, ArrowRight, Check, Eye, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Eye, Earth, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { inRegion } from '../data/places'
 import { promptFor } from '../game/answers'
@@ -18,16 +18,29 @@ import { sounds } from '../game/sounds'
 import { useSession } from '../session'
 import { Header, Help, Modal, Progress } from './Controls'
 import { Globe } from './Globe'
+import { Atlas } from './Atlas'
+import { cityFor } from '../data/coordinates'
 import { AnswerField } from './AnswerField'
+
+const specialPrompts: Record<string, string> = {
+  CH: 'Trouve la ville fédérale',
+  NR: 'Trouve le siège du gouvernement',
+  PS: 'Trouve la ville associée',
+  ZA: 'Trouve une des capitales',
+}
 
 export function Quiz() {
   const { game, setGame, persistent } = useSession()
   const { settings, deck, phase, results } = game
-  const [dialog, setDialog] = useState<Settings | 'help' | null>(null)
+  const [dialog, setDialog] = useState<Settings | 'help' | 'atlas' | null>(null)
+  const [studying, setStudying] = useState(false)
   const [wrongAttempt, setWrongAttempt] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const done = isFinished(game)
-  const next = useCallback(() => setGame(advance), [setGame])
+  const next = useCallback(() => {
+    setStudying(false)
+    setGame(advance)
+  }, [setGame])
 
   const resetError = useCallback(() => setWrongAttempt(0), [])
   useEffect(() => {
@@ -37,10 +50,10 @@ export function Quiz() {
   }, [wrongAttempt, resetError])
 
   useEffect(() => {
-    if (phase !== 'correct' || dialog) return
+    if (phase !== 'correct' || dialog || studying) return
     const id = setTimeout(next, settings.level === 'hard' ? 1800 : 1200)
     return () => clearTimeout(id)
-  }, [phase, next, dialog, settings.level])
+  }, [phase, next, dialog, settings.level, studying])
 
   const focusField = useCallback(() => {
     if (window.matchMedia('(pointer: fine)').matches)
@@ -56,9 +69,14 @@ export function Quiz() {
   const place = currentPlace(game)
   const prompt = promptFor(settings.target, place)
   const completed = phase !== 'typing'
-  const step = game.index
   const alternative = completed ? results.at(-1)?.alternative : undefined
 
+  const located = completed || settings.level !== 'expert'
+  const city = cityFor(place, alternative)
+  const openMap = () => {
+    setStudying(completed)
+    setDialog('atlas')
+  }
   const previous = navigate(game, -1)
   const canSkip = results.length + 1 < deck.length
 
@@ -82,6 +100,7 @@ export function Quiz() {
   function start(settings: Settings) {
     setDialog(null)
     setWrongAttempt(0)
+    setStudying(false)
     setGame(startGame(settings))
   }
 
@@ -109,10 +128,26 @@ export function Quiz() {
         )}
         <main className="stage">
           <section className="question" aria-label="Question en cours">
-            <Globe step={step} celebrate={phase === 'correct'} />
+            <Globe
+              focus={located ? { id: place.id, point: city.point } : undefined}
+              answered={completed}
+              celebrate={phase === 'correct'}
+              open={openMap}
+              onInteract={completed ? () => setStudying(true) : undefined}
+            />
             <div className="question-copy">
               <p className="instruction">
-                {settings.target === 'capital' ? 'Trouve la capitale' : 'Trouve le pays'}
+                {settings.target === 'capital'
+                  ? (specialPrompts[place.id] ?? 'Trouve la capitale')
+                  : 'Trouve le pays'}
+                <button
+                  className="compact-map"
+                  type="button"
+                  aria-label="Agrandir la carte"
+                  onClick={openMap}
+                >
+                  <Earth size={16} />
+                </button>
               </p>
               <motion.h1
                 className="place"
@@ -185,7 +220,15 @@ export function Quiz() {
         <Progress game={game} resize={(size) => change({ size })} restart={() => change({})} />
       </div>
       {dialog === 'help' && <Help close={() => setDialog(null)} />}
-      {dialog && dialog !== 'help' && (
+      {dialog === 'atlas' && (
+        <Atlas
+          place={located ? place : undefined}
+          alternative={alternative}
+          hidden={completed ? undefined : settings.target}
+          close={() => setDialog(null)}
+        />
+      )}
+      {dialog && typeof dialog === 'object' && (
         <Modal title="Nouvelle série ?" close={() => setDialog(null)}>
           <p>
             Cette série remplacera ta partie en cours. Tu as terminé {results.length} question

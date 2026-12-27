@@ -1,102 +1,329 @@
-import { useEffect, useRef } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent,
+} from 'react'
+import { Earth, LocateFixed, Maximize2, Minus, Plus } from 'lucide-react'
 import { useReducedMotion } from 'motion/react'
-import land from '../data/land.bin?url&inline'
+import { geoDistance, geoInterpolate } from 'd3-geo'
+import atlas from '../data/countries.topo.json?url'
+import overview from '../data/globe.topo.json?url'
+import {
+  countryAt,
+  globeRadius,
+  initialCamera,
+  maxZoom,
+  readWorld,
+  rotate,
+  type Camera,
+  type Locator,
+  type World,
+} from '../map/world'
+import { draw } from '../map/draw'
 
-const radians = Math.PI / 180
-const bytes = atob(land.split(',')[1])
-const rows = bytes.charCodeAt(0)
-const points = []
-for (let k = 1; k < bytes.length; k += 2) {
-  const latitude = Math.PI * (0.5 - (bytes.charCodeAt(k) + 0.5) / rows)
-  const radius = Math.cos(latitude)
-  const columns = Math.round(rows * 2 * radius)
-  const longitude = (2 * Math.PI * bytes.charCodeAt(k + 1)) / columns - Math.PI
-  points.push([radius * Math.sin(longitude), Math.sin(latitude), radius * Math.cos(longitude)])
-}
-const terrain: number[][] = points
-
-// Projection orthographique. L'angle dépend uniquement du numéro de question,
-// pour ne donner aucun indice sur le lieu recherché.
-function draw(ctx: CanvasRenderingContext2D, angle: number) {
-  const { width } = ctx.canvas
-  const scale = width / 400
-  const cos = Math.cos(angle)
-  const sin = Math.sin(angle)
-  const tilt = 18 * radians
-  const ct = Math.cos(tilt)
-  const st = Math.sin(tilt)
-  ctx.setTransform(scale, 0, 0, scale, width / 2, width / 2)
-  ctx.clearRect(-200, -200, 400, 400)
-  ctx.rotate(-11 * radians)
-  ctx.fillStyle = '#fff'
-  ctx.beginPath()
-  for (const [x, y, z] of terrain) {
-    const depth = z * cos + x * sin
-    const front = depth * ct + y * st
-    if (front < 0.025) continue
-    const px = (x * cos - z * sin) * 157
-    const py = (depth * st - y * ct) * 157
-    const radius = 0.32 + Math.sqrt(front) * 1.08
-    ctx.moveTo(px + radius, py)
-    ctx.arc(px, py, radius, 0, Math.PI * 2)
+const files = new Map<string, Promise<World>>()
+function loadWorld(file: string) {
+  let loading = files.get(file)
+  if (!loading) {
+    loading = fetch(file)
+      .then((response) => response.json())
+      .then(readWorld)
+      .catch((error) => {
+        files.delete(file)
+        throw error
+      })
+    files.set(file, loading)
   }
-  ctx.fill()
+  return loading
 }
 
-export function Globe({ step, celebrate }: { step: number; celebrate: boolean }) {
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const angle = useRef((13 + step * 44) * radians)
-  const reduced = useReducedMotion()
-  useEffect(() => {
-    const ctx = canvas.current?.getContext('2d')
-    if (!ctx) return
-    const from = angle.current
-    const to = (13 + step * 44) * radians
-    const start = performance.now()
-    let animation = 0
-    function paint(time: number) {
-      const t = reduced || from === to ? 1 : Math.min((time - start) / 1150, 1)
-      angle.current = from + (to - from) * (1 - (1 - t) ** 4)
-      draw(ctx!, angle.current)
-      if (t < 1) animation = requestAnimationFrame(paint)
-    }
-    paint(start)
-    return () => cancelAnimationFrame(animation)
-  }, [step, reduced])
+type Props = {
+  focus?: Locator
+  celebrate?: boolean
+  expanded?: boolean
+  answered?: boolean
+  open?: () => void
+  explore?: (id: string) => void
+  onInteract?: () => void
+}
 
+export function Globe(props: Props) {
+  const [world, setWorld] = useState<World>()
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    loadWorld(overview).then(setWorld, () => setFailed(true))
+  }, [])
+  if (!world)
+    return (
+      <div className={props.expanded ? 'atlas-map' : 'globe'} role="status">
+        {failed && 'Carte indisponible'}
+      </div>
+    )
+  return <MapView world={world} {...props} />
+}
+
+type Touch = { x: number; y: number }
+
+function MapView({
+  world,
+  focus,
+  celebrate,
+  expanded = false,
+  answered,
+  open,
+  explore,
+  onInteract,
+}: Props & { world: World }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const reduced = useReducedMotion()
+  const selection = useMemo(() => focus, [focus?.id, focus?.point])
+  const home = useMemo(
+    () => initialCamera(world, selection, expanded),
+    [world, selection, expanded, answered],
+  )
+  const camera = useRef(home)
+  const frame = useRef(0)
+  const [moved, setMoved] = useState(false)
+  const [zoom, setZoom] = useState(home.zoom)
+  const touches = useRef(new Map<number, Touch>())
+  const tap = useRef<Touch | null>(null)
+
+  const detail = useRef<World | null>(null)
+  const currentMap = useCallback(
+    () => (camera.current.zoom >= 2.6 && detail.current ? detail.current : world),
+    [world],
+  )
+  const paint = useCallback(() => {
+    if (canvas.current) draw(canvas.current, currentMap(), camera.current, selection, expanded)
+  }, [currentMap, selection, expanded])
+
+  // Le tracé général reste disponible pendant le chargement du détail.
+  const closeUp = zoom >= 2.6
+  useEffect(() => {
+    if (!closeUp || detail.current) return
+    let cancelled = false
+    loadWorld(atlas).then(
+      (next) => {
+        if (cancelled) return
+        detail.current = next
+        paint()
+      },
+      () => {
+        /* Garder le tracé général en cas d’échec. */
+      },
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [closeUp, paint])
+
+  const move = useCallback(
+    (to: Camera, animate = false) => {
+      cancelAnimationFrame(frame.current)
+      const from = camera.current
+      if (!animate || reduced || from === to) {
+        camera.current = to
+        frame.current = requestAnimationFrame(paint)
+        return
+      }
+      const route = geoInterpolate(from.center, to.center)
+      const start = performance.now()
+      const distance = geoDistance(from.center, to.center)
+      const duration = Math.min(880, 380 + distance * 195)
+      function spin(time: number) {
+        const t = Math.min(1, Math.max(0, (time - start) / duration))
+        const eased = t * t * (3 - 2 * t)
+        const travel = Math.min(1, distance * 2) * 4 * eased * (1 - eased)
+        const scale = from.zoom * (to.zoom / from.zoom) ** eased
+        camera.current = t === 1 ? to : { center: route(eased), zoom: scale ** (1 - travel) }
+        paint()
+        if (t < 1) frame.current = requestAnimationFrame(spin)
+      }
+      frame.current = requestAnimationFrame(spin)
+    },
+    [paint, reduced],
+  )
+
+  useLayoutEffect(() => {
+    setMoved(false)
+    setZoom(home.zoom)
+    move(home, true)
+    const resize = new ResizeObserver(paint)
+    resize.observe(canvas.current!)
+    return () => {
+      resize.disconnect()
+      cancelAnimationFrame(frame.current)
+      touches.current.clear()
+      tap.current = null
+    }
+  }, [move, paint, home])
+
+  const adjust = useCallback(
+    (next: Camera, animated = false) => {
+      onInteract?.()
+      setMoved(next !== home)
+      setZoom(next.zoom)
+      move(next, animated)
+    },
+    [home, move, onInteract],
+  )
+
+  const magnify = useCallback(
+    (factor: number) => {
+      const current = camera.current
+      adjust({ ...current, zoom: Math.min(maxZoom, Math.max(1, current.zoom * factor)) })
+    },
+    [adjust],
+  )
+
+  useEffect(() => {
+    const node = canvas.current!
+    function wheel(event: WheelEvent) {
+      if (!event.deltaY) return
+      event.preventDefault()
+      magnify(Math.exp(-Math.sign(event.deltaY) * Math.min(0.38, Math.abs(event.deltaY) * 0.003)))
+    }
+    node.addEventListener('wheel', wheel, { passive: false })
+    return () => node.removeEventListener('wheel', wheel)
+  }, [magnify])
+
+  function press(event: PointerEvent<HTMLCanvasElement>) {
+    if (event.button !== 0) return
+    if (event.pointerType === 'mouse') event.preventDefault()
+    const node = event.currentTarget
+    node.setPointerCapture(event.pointerId)
+    onInteract?.()
+    const pos = { x: event.clientX, y: event.clientY }
+    touches.current.set(event.pointerId, pos)
+    tap.current = touches.current.size === 1 ? pos : null
+  }
+
+  function drag(event: PointerEvent<HTMLCanvasElement>) {
+    const points = touches.current
+    const prev = points.get(event.pointerId)
+    if (!prev) return
+    const x = event.clientX,
+      y = event.clientY
+    if (tap.current && Math.hypot(x - tap.current.x, y - tap.current.y) < 4) return
+    tap.current = null
+    points.set(event.pointerId, { x, y })
+    if (points.size > 1) {
+      const other = [...points.entries()].find(([id]) => id !== event.pointerId)![1]
+      const before = Math.hypot(prev.x - other.x, prev.y - other.y)
+      if (before > 8) magnify(Math.hypot(x - other.x, y - other.y) / before)
+      return
+    }
+    const r = event.currentTarget.clientWidth * globeRadius
+    adjust(rotate(camera.current, (x - prev.x) / r, (y - prev.y) / r))
+  }
+
+  function release(event: PointerEvent<HTMLCanvasElement>) {
+    if (!touches.current.delete(event.pointerId) || !tap.current) return
+    tap.current = null
+    if (open) return open()
+    if (!explore) return
+    const box = event.currentTarget.getBoundingClientRect()
+    const id = countryAt(
+      currentMap(),
+      camera.current,
+      box.width,
+      event.clientX - box.left,
+      event.clientY - box.top,
+      selection,
+    )
+    if (id) explore(id)
+  }
+
+  const center = (
+    <button
+      type="button"
+      className="map-button center-map"
+      aria-label="Recentrer le globe"
+      title="Recentrer"
+      onClick={() => adjust(home, true)}
+    >
+      <LocateFixed size={19} />
+    </button>
+  )
   return (
-    <div className="globe" aria-hidden="true">
-      <svg viewBox="0 0 400 400" fill="none" stroke="currentColor">
-        <defs>
-          <radialGradient id="ocean" cx=".3" cy=".22" r=".8">
-            <stop stopColor="white" stopOpacity=".09" />
-            <stop offset=".76" stopColor="white" stopOpacity=".015" />
-            <stop offset="1" stopColor="white" stopOpacity=".07" />
-          </radialGradient>
-        </defs>
-        <circle cx="200" cy="200" r="158" fill="url(#ocean)" strokeOpacity=".53" />
-        <g transform="rotate(-11 200 200)" strokeOpacity=".21" strokeWidth=".85">
-          <path d="M75 104Q207 192 329 109M42 195Q199 291 358 195M73 293Q193 362 328 292M134 56Q192 92 268 57" />
-          <ellipse cx="200" cy="200" rx="72" ry="158" />
-          <ellipse cx="200" cy="200" rx="127" ry="158" />
-          <path d="M200 42V358" />
-        </g>
-        <g transform="rotate(-27 200 200)">
-          <path
-            d="M49 159A209 59 0 0 0 49 241M351 159A209 59 0 0 1 351 241"
-            strokeOpacity=".55"
-            strokeWidth="1.4"
-          />
-          <circle cx="12" cy="174" r="4.3" fill="currentColor" />
-        </g>
-      </svg>
-      <canvas ref={canvas} width="900" height="900" />
-      <svg viewBox="0 0 400 400" fill="none" stroke="currentColor">
-        <g transform="rotate(-27 200 200)">
-          <path d="M49 241A209 59 0 0 0 351 241" strokeWidth="1.5" />
-          <circle cx="325" cy="247" r="6" fill="currentColor" />
-        </g>
-      </svg>
+    <div className={expanded ? 'atlas-map' : 'globe'}>
+      <canvas
+        ref={canvas}
+        role="application"
+        aria-label="Globe interactif"
+        aria-description="Utilise les flèches pour tourner, + ou − pour zoomer et la touche Début pour recentrer."
+        tabIndex={0}
+        onPointerDown={press}
+        onPointerMove={drag}
+        onPointerUp={release}
+        onLostPointerCapture={(event) => touches.current.delete(event.pointerId)}
+        onKeyDown={(event) => {
+          const { key } = event
+          const step = 0.22
+          const current = camera.current
+          if (key === 'ArrowLeft') adjust(rotate(current, step, 0))
+          else if (key === 'ArrowRight') adjust(rotate(current, -step, 0))
+          else if (key === 'ArrowUp') adjust(rotate(current, 0, step))
+          else if (key === 'ArrowDown') adjust(rotate(current, 0, -step))
+          else if (key === '+' || key === '=') magnify(1.5)
+          else if (key === '-') magnify(1 / 1.5)
+          else if (key === 'Home') adjust(home, true)
+          else if (open && (key === 'Enter' || key === ' ')) open()
+          else return
+          event.preventDefault()
+        }}
+      />
+      {expanded ? (
+        <div className="map-tools">
+          <button
+            type="button"
+            className="map-button"
+            aria-label="Dézoomer"
+            title="Dézoomer"
+            disabled={zoom <= 1}
+            onClick={() => magnify(1 / 1.5)}
+          >
+            <Minus size={20} />
+          </button>
+          <button
+            type="button"
+            className="map-button"
+            aria-label="Zoomer"
+            title="Zoomer"
+            disabled={zoom >= maxZoom}
+            onClick={() => magnify(1.5)}
+          >
+            <Plus size={20} />
+          </button>
+          <button
+            type="button"
+            className="map-button"
+            aria-label="Vue du monde"
+            title="Vue du monde"
+            onClick={() => adjust({ ...home, zoom: 1 }, true)}
+          >
+            <Earth size={19} />
+          </button>
+          {center}
+        </div>
+      ) : (
+        <>
+          {moved && center}
+          <button
+            className="map-button expand-map"
+            type="button"
+            title="Agrandir la carte"
+            aria-label="Agrandir la carte"
+            onClick={open}
+          >
+            <Maximize2 size={17} />
+          </button>
+        </>
+      )}
       {celebrate && !reduced && (
         <svg className="sparkles" viewBox="0 0 400 400" fill="currentColor">
           {Array.from({ length: 16 }, (_, i) => (

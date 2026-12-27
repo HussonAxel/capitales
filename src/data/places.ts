@@ -385,7 +385,14 @@ const groups: Record<Continent, Entry[]> = {
   oceania: [
     ['AU', 'Australie', 'Canberra'],
     ['FJ', 'Fidji', 'Suva', [], ['Îles Fidji', 'Fiji']],
-    ['KI', 'Kiribati', 'Tarawa-Sud', ['Tarawa', 'South Tarawa']],
+    [
+      'KI',
+      'Kiribati',
+      'Tarawa-Sud',
+      ['Tarawa', 'South Tarawa', 'Bairiki'],
+      [],
+      'Tarawa-Sud occupe la partie sud de l’atoll de Tarawa. Le repère indique le secteur de Bairiki.',
+    ],
     ['MH', 'Îles Marshall', 'Majuro', [], ['Marshall']],
     ['FM', 'Micronésie', 'Palikir', [], ['États fédérés de Micronésie']],
     [
@@ -397,7 +404,14 @@ const groups: Record<Continent, Entry[]> = {
       'Nauru n’a pas de capitale officielle. Le Parlement et les services du gouvernement se trouvent à Yaren.',
     ],
     ['NZ', 'Nouvelle-Zélande', 'Wellington'],
-    ['PW', 'Palaos', 'Ngerulmud', [], ['Palau']],
+    [
+      'PW',
+      'Palaos',
+      'Ngerulmud',
+      ['Melekeok'],
+      ['Palau'],
+      'Ngerulmud est située dans l’État de Melekeok, sur l’île de Babeldaob.',
+    ],
     ['PG', 'Papouasie-Nouvelle-Guinée', 'Port Moresby', [], ['PNG']],
     ['SB', 'Îles Salomon', 'Honiara', [], ['Salomon']],
     ['WS', 'Samoa', 'Apia', [], ['Samoa occidentales']],
