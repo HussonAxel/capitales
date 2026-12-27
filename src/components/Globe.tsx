@@ -25,6 +25,7 @@ import {
 } from '../map/world'
 import { draw } from '../map/draw'
 import type { Point } from '../data/coordinates'
+import { useLanguage } from '../language'
 
 const files = new Map<string, Promise<World>>()
 function loadWorld(file: string) {
@@ -53,6 +54,7 @@ type Props = {
 }
 
 export function Globe(props: Props) {
+  const { t } = useLanguage()
   const [world, setWorld] = useState<World>()
   const [failed, setFailed] = useState(false)
   useEffect(() => {
@@ -61,7 +63,7 @@ export function Globe(props: Props) {
   if (!world)
     return (
       <div className={props.expanded ? 'atlas-map' : 'globe'} role="status">
-        {failed && 'Carte indisponible'}
+        {failed && t.globe.unavailable}
       </div>
     )
   return <MapView world={world} {...props} />
@@ -79,6 +81,7 @@ function MapView({
   explore,
   onInteract,
 }: Props & { world: World }) {
+  const { t, directory } = useLanguage()
   const canvas = useRef<HTMLCanvasElement>(null)
   const reduced = useReducedMotion()
   const selection = useMemo(() => focus, [focus?.id, focus?.point])
@@ -100,10 +103,11 @@ function MapView({
   )
   // Les noms restent en place quand on fait tourner le globe à la main.
   const spots = useRef(new Map<string, Point>())
+  const names = expanded ? directory.mapNames : undefined
   const paint = useCallback(() => {
     if (canvas.current)
-      draw(canvas.current, currentMap(), camera.current, selection, expanded, spots.current)
-  }, [currentMap, selection, expanded])
+      draw(canvas.current, currentMap(), camera.current, selection, names, spots.current)
+  }, [currentMap, selection, names])
 
   // Le tracé général reste disponible pendant le chargement du détail.
   const closeUp = zoom >= 2.6
@@ -248,8 +252,8 @@ function MapView({
     <button
       type="button"
       className="map-button center-map"
-      aria-label="Recentrer le globe"
-      title="Recentrer"
+      aria-label={t.globe.recenterLabel}
+      title={t.globe.recenter}
       onClick={() => adjust(home, true)}
     >
       <LocateFixed size={19} />
@@ -260,8 +264,8 @@ function MapView({
       <canvas
         ref={canvas}
         role="application"
-        aria-label="Globe interactif"
-        aria-description="Utilise les flèches pour tourner, + ou − pour zoomer et la touche Début pour recentrer."
+        aria-label={t.globe.label}
+        aria-description={t.globe.keys}
         tabIndex={0}
         onPointerDown={press}
         onPointerMove={drag}
@@ -288,8 +292,8 @@ function MapView({
           <button
             type="button"
             className="map-button"
-            aria-label="Dézoomer"
-            title="Dézoomer"
+            aria-label={t.globe.zoomOut}
+            title={t.globe.zoomOut}
             disabled={zoom <= 1}
             onClick={() => magnify(1 / 1.5)}
           >
@@ -298,8 +302,8 @@ function MapView({
           <button
             type="button"
             className="map-button"
-            aria-label="Zoomer"
-            title="Zoomer"
+            aria-label={t.globe.zoomIn}
+            title={t.globe.zoomIn}
             disabled={zoom >= maxZoom}
             onClick={() => magnify(1.5)}
           >
@@ -308,8 +312,8 @@ function MapView({
           <button
             type="button"
             className="map-button"
-            aria-label="Vue du monde"
-            title="Vue du monde"
+            aria-label={t.globe.world}
+            title={t.globe.world}
             onClick={() => adjust({ ...home, zoom: 1 }, true)}
           >
             <Earth size={19} />
@@ -322,8 +326,8 @@ function MapView({
           <button
             className="map-button expand-map"
             type="button"
-            title="Agrandir la carte"
-            aria-label="Agrandir la carte"
+            title={t.enlargeMap}
+            aria-label={t.enlargeMap}
             onClick={open}
           >
             <Maximize2 size={17} />

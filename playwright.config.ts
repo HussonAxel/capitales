@@ -8,8 +8,9 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'pnpm build && pnpm preview --host 127.0.0.1 --port 4173 --strictPort',
-    url: 'http://127.0.0.1:4173',
+    command:
+      'pnpm build && PORT=4173 HOST=127.0.0.1 MERIDIEN_SERVE_STATIC=1 MERIDIEN_DB_PATH=:memory: API_RATE_LIMIT_MAX=500 AUTH_RATE_LIMIT_MAX=200 node server/index.ts',
+    url: 'http://127.0.0.1:4173/api/health',
     reuseExistingServer: !process.env.CI,
   },
   fullyParallel: true,

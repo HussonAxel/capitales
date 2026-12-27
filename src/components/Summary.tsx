@@ -1,28 +1,54 @@
 import { useEffect, useState } from 'react'
-import { Navigate } from '@tanstack/react-router'
-import { ArrowRight, Check, Earth, Eye, RotateCcw } from 'lucide-react'
-import { placeById, regions } from '../data/places'
-import { isFinished, levels, needsReview, reviewErrors, startGame, type Result } from '../game/quiz'
-import { promptFor } from '../game/answers'
+import { Link, Navigate } from '@tanstack/react-router'
+import { useAppHotkeys, useHotkey } from '@tanstack/react-hotkeys'
+import { ArrowRight, BarChart3, Check, Earth, Eye, RotateCcw, User } from 'lucide-react'
+import { isFinished, needsReview, reviewErrors, startGame, type Result } from '../game/quiz'
+import { cityFor } from '../data/coordinates'
+import { normalize, promptFor } from '../game/answers'
+import { useLanguage } from '../language'
 import { useSession } from '../session'
 import { sounds } from '../game/sounds'
-import { Brand, SoundButton } from './Controls'
+import { AccountButton, Brand, LanguagePicker, ShortcutsButton, SoundButton } from './Controls'
+import { AccountDialog } from './AccountDialog'
 import { Atlas } from './Atlas'
+import { ShortcutsDialog } from './ShortcutsDialog'
 
 export function Summary() {
-  const { game, setGame } = useSession()
+  const { t, language, directory } = useLanguage()
+  const { game, setGame, user } = useSession()
   const [selected, setSelected] = useState<Result | null>(null)
+  const [showShortcuts, setShowShortcuts] = useState(false)
+  const [showAccount, setShowAccount] = useState(false)
+  const hotkeys = useAppHotkeys()
   const { settings, results, review } = game
   const errors = results.filter(needsReview)
   const total = results.length
   const score = total - errors.length
+  const finished = isFinished(game)
+
+  useHotkey(
+    hotkeys['sound.toggle'],
+    () => {
+      sounds.toggle()
+    },
+    { enabled: finished && !selected && !showShortcuts && !showAccount },
+  )
+
+  useHotkey(
+    hotkeys['shortcuts.open'],
+    () => {
+      setShowShortcuts(true)
+      sounds.tap()
+    },
+    { enabled: finished && !selected && !showShortcuts && !showAccount },
+  )
 
   useEffect(() => {
     window.scrollTo(0, 0)
     document.getElementById('bilan')?.focus({ preventScroll: true })
   }, [])
 
-  if (!isFinished(game)) return <Navigate to="/" replace />
+  if (!finished) return <Navigate to="/" replace />
   return (
     <div className="summary">
       <div className="summary-inner">
@@ -30,14 +56,17 @@ export function Summary() {
           <Brand />
           <div className="header-actions">
             <span>
-              {regions[settings.region]} · {levels[settings.level]}
+              {t.regions[settings.region]} · {t.levels[settings.level]}
             </span>
+            <LanguagePicker />
+            <AccountButton onClick={() => setShowAccount(true)} />
+            <ShortcutsButton onClick={() => setShowShortcuts(true)} />
             <SoundButton />
           </div>
         </header>
         <main>
           <h1 id="bilan" tabIndex={-1}>
-            {review ? 'Révision terminée' : 'Série terminée'}
+            {review ? t.summary.reviewDone : t.summary.roundDone}
           </h1>
           <div className="score">
             <div>
@@ -45,7 +74,7 @@ export function Summary() {
                 {score}
                 <span> / {total}</span>
               </strong>
-              <p>{score === 1 ? 'bonne réponse' : 'bonnes réponses'} du premier coup</p>
+              <p>{t.summary.firstTry(score)}</p>
             </div>
             <div className="actions">
               <button
@@ -56,7 +85,7 @@ export function Summary() {
                   sounds.tap()
                 }}
               >
-                Nouvelle série <ArrowRight size={20} />
+                {t.newRound} <ArrowRight size={20} />
               </button>
               {!!errors.length && (
                 <button
@@ -67,47 +96,68 @@ export function Summary() {
                     sounds.tap()
                   }}
                 >
-                  <RotateCcw size={19} /> Revoir{' '}
-                  {errors.length === 1 ? 'mon erreur' : 'mes erreurs'} ({errors.length})
+                  <RotateCcw size={19} /> {t.summary.review(errors.length)}
+                </button>
+              )}
+              {user ? (
+                <Link to="/stats" className="secondary link-button" onClick={() => sounds.tap()}>
+                  <BarChart3 size={19} /> {t.summary.myStats}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => {
+                    setShowAccount(true)
+                    sounds.tap()
+                  }}
+                >
+                  <User size={19} /> {t.summary.save}
                 </button>
               )}
             </div>
           </div>
-          <section aria-label="Détail des réponses">
-            <h2>{errors.length ? 'À revoir' : 'Tout juste !'}</h2>
+          <section aria-label={t.summary.details}>
+            <h2>{errors.length ? t.summary.toReview : t.summary.perfect}</h2>
             {[...errors, ...results.filter((result) => !needsReview(result))].map(
               (result, index) => {
-                const place = placeById[result.id]
+                const place = directory.byId[result.id]
+                const answer = place[settings.target]
+                // Un autre siège du pouvoir (Le Cap) se traduit. Une variante donnée dans
+                // l’autre langue peut y être le nom affiché : inutile de la répéter.
+                const seat = cityFor(place, language, result.alternative).city
+                const given = seat === place.capital ? result.alternative : seat
+                const variant = given && normalize(given) !== normalize(answer) && given
                 return (
                   <div key={place.id}>
-                    {index === errors.length && index !== 0 && <h2>Du premier coup</h2>}
+                    {index === errors.length && index !== 0 && <h2>{t.summary.firstTryTitle}</h2>}
                     <div className="result">
                       <div className="result-pair">
                         <span>{promptFor(settings.target, place)}</span>
                         <ArrowRight size={18} />
-                        <strong>{place[settings.target]}</strong>
-                        {result.alternative && (
-                          <span className="variant">({result.alternative})</span>
-                        )}
+                        <strong>{answer}</strong>
+                        {variant && <span className="variant">({variant})</span>}
                       </div>
                       <div className="status">
                         {result.revealed ? (
                           <>
-                            <Eye size={18} /> Révélée
+                            <Eye size={18} /> {t.summary.revealed}
                           </>
                         ) : (
                           <>
-                            <Check size={18} /> {result.attempts} essai
-                            {result.attempts > 1 ? 's' : ''}
+                            <Check size={18} /> {t.summary.attempts(result.attempts)}
                           </>
                         )}
                         <button
                           type="button"
                           className="show-place"
-                          aria-label={`Localiser ${place.country}`}
-                          onClick={() => setSelected(result)}
+                          aria-label={t.locate(place.country)}
+                          onClick={() => {
+                            sounds.tap()
+                            setSelected(result)
+                          }}
                         >
-                          <Earth size={17} /> Carte
+                          <Earth size={17} /> {t.map}
                         </button>
                       </div>
                       {place.note && <small>{place.note}</small>}
@@ -120,11 +170,13 @@ export function Summary() {
         </main>
         {selected && (
           <Atlas
-            place={placeById[selected.id]}
+            place={directory.byId[selected.id]}
             alternative={selected.alternative}
             close={() => setSelected(null)}
           />
         )}
+        {showShortcuts && <ShortcutsDialog close={() => setShowShortcuts(false)} />}
+        {showAccount && <AccountDialog close={() => setShowAccount(false)} />}
       </div>
     </div>
   )

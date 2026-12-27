@@ -3,20 +3,30 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "vite",
+    "dev:api": "node server/index.ts",
+    "start": "MERIDIEN_SERVE_STATIC=1 node server/index.ts",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "vitest run src",
+    "test": "vitest run src server",
+    "test:security": "vitest run server",
     "test:e2e": "playwright test",
-    "format": "prettier --write src tests scripts *.ts *.json *.md index.html",
+    "format": "prettier --write src server tests scripts *.ts *.json *.md index.html",
     "atlas": "node scripts/atlas.mjs"
   },
   "dependencies": {
-    "@anaarsonist/ruido": "0.2.3",
+    "@effect/platform-node": "^4.2.2",
     "@fontsource-variable/dm-sans": "^6.0.0",
+    "@tanstack/react-hotkeys": "^1.1.0",
     "@tanstack/react-router": "^1.172.1",
+    "better-auth": "^1.7.32",
     "d3-geo": "^3.1.2",
+    "effect": "^4.2.2",
     "lucide-react": "^1.96.0",
     "motion": "^15.0.3",
     "react": "^19.3.1",
