@@ -56,6 +56,44 @@ test('clic, glissement et parcours de l’index au clavier sans valider', async 
   await expect(position(page)).toHaveText('1 / 195')
 })
 
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  const animated = reducedMotion === 'no-preference'
+  test(`la pastille et la liste ${animated ? 'glissent' : 'passent sans animation'} vers la lettre choisie`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion })
+    await load(page)
+    const pill = page.locator('.letter-indicator')
+    const start = (await pill.boundingBox())!.y
+    // Relève les positions à chaque image, dès avant le clic.
+    const frames = await page.evaluateHandle(() => {
+      const frames: { scroll: number; pill: number }[] = []
+      const list = document.querySelector('.choices')!
+      const pill = document.querySelector('.letter-indicator')!
+      requestAnimationFrame(function record() {
+        frames.push({ scroll: list.scrollTop, pill: pill.getBoundingClientRect().y })
+        requestAnimationFrame(record)
+      })
+      return frames
+    })
+    await letter(page, 'M').click()
+    await expect(active(page)).toHaveText('Madrid')
+    await expect(pill).toHaveText('M')
+    const target = (await letter(page, 'M').boundingBox())!.y
+    await expect.poll(async () => Math.abs((await pill.boundingBox())!.y - target)).toBeLessThan(1)
+    await expect(page.locator('.letter-preview')).toHaveCount(0)
+
+    const seen = await frames.jsonValue()
+    const end = seen.at(-1)!.scroll
+    const between = (value: number, from: number, to: number) => value > from + 1 && value < to - 1
+    const scrolling = seen.filter(({ scroll }) => between(scroll, 0, end))
+    const gliding = seen.filter((frame) => between(frame.pill, start, target))
+    expect(scrolling.length > 2).toBe(animated)
+    expect(gliding.length > 2).toBe(animated)
+    await expect(active(page)).toBeInViewport()
+  })
+}
+
 test('la dernière réponse disponible reste accessible puis la nouvelle série libère tout', async ({
   page,
 }) => {

@@ -1,7 +1,16 @@
-import { useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type RefObject,
+} from 'react'
+import { AnimatePresence, motion, type Transition } from 'motion/react'
 import type { LetterAnchor } from '../../game/answers'
 import { useTimer } from '../../hooks/useTimer'
 import { useLanguage } from '../../i18n/LanguageProvider'
+import { Rolling } from './Rolling'
 
 interface Props {
   letters: LetterAnchor[]
@@ -10,14 +19,34 @@ interface Props {
   width: number
   jump: (index: number) => void
   inputRef: RefObject<HTMLInputElement | null>
+  glide: Transition
+  reducedMotion: boolean
 }
 
-export function AlphabetIndex({ letters, activeIndex, columns, width, jump, inputRef }: Props) {
+export function AlphabetIndex({
+  letters,
+  activeIndex,
+  columns,
+  width,
+  jump,
+  inputRef,
+  glide,
+  reducedMotion,
+}: Props) {
   const { t } = useLanguage()
   const [preview, setPreview] = useState<number | null>(null)
   const timer = useTimer()
   const rows = Math.ceil(letters.length / columns)
   const current = letters.findLastIndex(({ index }) => index <= activeIndex)
+  const previous = useRef(current)
+  const direction = current < previous.current ? -1 : 1
+  useEffect(() => {
+    previous.current = current
+  }, [current])
+
+  // La bulle reste entière en face des premières et des dernières lettres.
+  const previewTop = (index: number) =>
+    `clamp(20px, ${(((index % rows) + 0.5) * 100) / rows}%, 100% - 20px)`
 
   function select(index: number) {
     const anchor = letters[index]
@@ -76,6 +105,29 @@ export function AlphabetIndex({ letters, activeIndex, columns, width, jump, inpu
         if (event.currentTarget.hasPointerCapture(event.pointerId)) point(event)
       }}
     >
+      {current >= 0 && (
+        // Une case de la grille, donc 100 % de déplacement par lettre. La
+        // pastille porte sa lettre pour rester lisible pendant le trajet.
+        <motion.div
+          className="letter-indicator"
+          aria-hidden="true"
+          style={{ width: `${100 / columns}%`, height: `${100 / rows}%` }}
+          initial={false}
+          animate={{
+            x: `${Math.floor(current / rows) * 100}%`,
+            y: `${(current % rows) * 100}%`,
+          }}
+          transition={glide}
+        >
+          <span>
+            <Rolling
+              value={letters[current].letter}
+              direction={direction}
+              reducedMotion={reducedMotion}
+            />
+          </span>
+        </motion.div>
+      )}
       {letters.map(({ letter, availableIndex }, index) => (
         <button
           key={letter}
@@ -95,15 +147,25 @@ export function AlphabetIndex({ letters, activeIndex, columns, width, jump, inpu
           <span>{letter}</span>
         </button>
       ))}
-      {preview !== null && letters[preview] && (
-        <span
-          className="letter-preview"
-          style={{ top: `clamp(20px, ${(((preview % rows) + 0.5) * 100) / rows}%, 100% - 20px)` }}
-          aria-hidden="true"
-        >
-          {letters[preview].letter}
-        </span>
-      )}
+      <AnimatePresence>
+        {preview !== null && letters[preview] && (
+          <motion.span
+            className="letter-preview"
+            aria-hidden="true"
+            style={{ y: '-50%', originX: 1 }}
+            initial={{ opacity: 0, scale: 0.82, top: previewTop(preview) }}
+            animate={{ opacity: 1, scale: 1, top: previewTop(preview) }}
+            exit={{ opacity: 0, scale: 0.82 }}
+            transition={glide}
+          >
+            <Rolling
+              value={letters[preview].letter}
+              direction={direction}
+              reducedMotion={reducedMotion}
+            />
+          </motion.span>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

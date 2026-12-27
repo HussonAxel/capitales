@@ -33,10 +33,16 @@ export function useBrowsing({ suggestions, line, reducedMotion, placeId, onBrows
     )
   }, [])
 
-  function snapTo(index: number) {
+  const stretchIndicator = useCallback(() => {
+    if (reducedMotion) return
+    setStretched(true)
+    stretch.schedule(() => setStretched(false), 120)
+  }, [reducedMotion, stretch])
+
+  function bringToTop(index: number, scroll: (top: number) => void) {
     const row = list.current?.querySelector<HTMLElement>(`#choice-${index}`)
-    liquidScroll.snap(row && index > 1 ? row.offsetTop - line : 0)
-    // Au glissement, le navigateur peut signaler le saut avant que React
+    scroll(row && index > 1 ? row.offsetTop - line : 0)
+    // Sans animation, le navigateur peut signaler le saut avant que React
     // n’ait affiché la nouvelle sélection. Ce défilement vient de l’index.
     snappedTop.current = list.current?.scrollTop ?? null
   }
@@ -44,7 +50,7 @@ export function useBrowsing({ suggestions, line, reducedMotion, placeId, onBrows
   // Après un changement de taille, garder la ligne active à l’écran, même
   // en fin de série quand la première réponse disponible est très loin.
   const reposition = useEffectEvent(() => {
-    snapTo(activeIndex)
+    bringToTop(activeIndex, liquidScroll.snap)
     updateFade()
   })
   useLayoutEffect(() => {
@@ -58,7 +64,8 @@ export function useBrowsing({ suggestions, line, reducedMotion, placeId, onBrows
   function jump(index: number) {
     onBrowse()
     setCursor(index)
-    snapTo(index)
+    stretchIndicator()
+    bringToTop(index, liquidScroll.scrollTo)
     updateFade()
   }
 
@@ -68,7 +75,7 @@ export function useBrowsing({ suggestions, line, reducedMotion, placeId, onBrows
     const jumped = box?.scrollTop === snappedTop.current
     snappedTop.current = null
     // Au doigt ou à la molette, garder la sélection dans la zone lisible.
-    // Pendant le défilement au clavier, le ressort connaît déjà la cible.
+    // Au clavier ou par l’index, le ressort connaît déjà la cible.
     if (!box || jumped || activeIndex < 0 || liquidScroll.isRunning()) return
     const top = box.scrollTop - (box.querySelector<HTMLElement>('.choice')?.offsetTop ?? 0)
     const first = Math.ceil(top / line)
@@ -94,14 +101,11 @@ export function useBrowsing({ suggestions, line, reducedMotion, placeId, onBrows
       setCursor(next)
       sounds.select(delta)
 
-      if (!reducedMotion) {
-        setStretched(true)
-        stretch.schedule(() => setStretched(false), 120)
-      }
+      stretchIndicator()
       const row = list.current?.querySelector<HTMLElement>(`#choice-${next}`) ?? undefined
       liquidScroll.scrollRowIntoView(row, line)
     },
-    [activeIndex, available, line, liquidScroll, onBrowse, reducedMotion, setCursor, stretch],
+    [activeIndex, available, line, liquidScroll, onBrowse, setCursor, stretchIndicator],
   )
 
   const fade =

@@ -20,13 +20,33 @@
   outline-offset: -2px;
   border-radius: 6px;
 }
-.alphabet-index button span {
+.alphabet-index button span,
+.letter-indicator > span {
   display: grid;
   place-items: center;
   width: 1.8em;
   height: 100%;
   max-height: 1.7em;
   border-radius: 0.4em;
+  transition:
+    color 0.16s ease-out,
+    background-color 0.16s ease-out;
+}
+.letter-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  will-change: transform;
+}
+.letter-indicator > span {
+  overflow: hidden;
+  color: var(--bg);
+  background: white;
+  font-weight: 760;
 }
 .alphabet-index button[aria-disabled='true'] {
   color: #ffffff50;
@@ -38,16 +58,17 @@
     background: #ffffff26;
   }
 }
-.alphabet-index button[aria-current='true'] span,
-.alphabet-index button[aria-current='true']:hover span {
-  background: white;
-  color: var(--bg);
-  font-weight: 760;
+/* Au clavier, le contour du focus passe devant la pastille, qui a déjà sa lettre. */
+.alphabet-index button:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+.alphabet-index button[aria-current='true']:focus-visible span {
+  color: transparent;
 }
 .letter-preview {
   position: absolute;
   right: calc(100% + 8px);
-  translate: 0 -50%;
   display: grid;
   place-items: center;
   width: 40px;

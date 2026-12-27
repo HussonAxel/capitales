@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
-import { AnimatePresence, motion } from 'motion/react'
 import type { Target } from '../../game/answers'
 import { useLanguage } from '../../i18n/LanguageProvider'
+import { Rolling } from './Rolling'
 
 export function WrongAttempt({ attempt }: { attempt: number }) {
   const { t } = useLanguage()
@@ -57,22 +57,7 @@ export function MatchCount({ count, target, reducedMotion }: CountProps) {
   return (
     <span className="answer-meta" aria-live="polite">
       <span className="meta-count">
-        {reducedMotion ? (
-          count
-        ) : (
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span
-              key={count}
-              className="meta-digit"
-              initial={{ opacity: 0, y: direction * 8, filter: 'blur(2px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: -direction * 8, filter: 'blur(2px)' }}
-              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {count}
-            </motion.span>
-          </AnimatePresence>
-        )}
+        <Rolling value={count} direction={direction} reducedMotion={reducedMotion} />
       </span>{' '}
       {t.answer.count(target, count)}
     </span>

@@ -11,8 +11,9 @@ interface SpringState {
 
 /**
  * Défilement fluide par ressort amorti (critically damped spring) pour la
- * navigation clavier dans la liste des suggestions. Interruptible au doigt,
- * à la molette ou par frappes répétées, et instantané en mode mouvement réduit.
+ * navigation dans la liste des suggestions, au clavier ou par l’index.
+ * Interruptible au doigt, à la molette ou par frappes répétées, et instantané
+ * en mode mouvement réduit.
  */
 export function useLiquidScroll(
   containerRef: RefObject<HTMLDivElement | null>,
@@ -163,7 +164,7 @@ export function useLiquidScroll(
   }, [active, containerRef, stop])
 
   return useMemo(
-    () => ({ scrollRowIntoView, snap, stop, isRunning: () => spring.current.running }),
-    [scrollRowIntoView, snap, stop],
+    () => ({ scrollRowIntoView, scrollTo, snap, stop, isRunning: () => spring.current.running }),
+    [scrollRowIntoView, scrollTo, snap, stop],
   )
 }

@@ -9,6 +9,9 @@ import type { Alignment } from './useAlignment'
 import type { Answer } from './useAnswer'
 import type { Browsing } from './useBrowsing'
 
+// Le même ressort pour la ligne choisie et sa lettre dans l’index.
+const glide = { type: 'spring', stiffness: 520, damping: 34, mass: 0.62 } as const
+
 interface Props {
   answer: Answer
   browsing: Browsing
@@ -62,11 +65,7 @@ export function Choices({
               height: line,
               scaleY: stretched && !reducedMotion ? 1.07 : 1,
             }}
-            transition={
-              reducedMotion || far
-                ? { duration: 0 }
-                : { type: 'spring', stiffness: 520, damping: 34, mass: 0.62 }
-            }
+            transition={reducedMotion || far ? { duration: 0 } : glide}
           >
             <CornerDownLeft className="active-icon" size={23} />
           </motion.div>
@@ -97,6 +96,8 @@ export function Choices({
           width={layout.indexWidth}
           jump={browsing.jump}
           inputRef={inputRef}
+          glide={reducedMotion ? { duration: 0 } : glide}
+          reducedMotion={reducedMotion}
         />
       )}
     </div>
