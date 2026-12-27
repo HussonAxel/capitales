@@ -89,12 +89,29 @@ function requestJson<A>(
 }
 
 const OkSchema = Schema.Struct({ ok: Schema.Boolean })
+const HealthSchema = Schema.Struct({
+  ok: Schema.Boolean,
+  emailEnabled: Schema.optionalKey(Schema.Boolean),
+  requireEmailVerification: Schema.optionalKey(Schema.Boolean),
+})
+
+export interface ServerHealth {
+  readonly ok: boolean
+  readonly emailEnabled: boolean
+  readonly requireEmailVerification: boolean
+}
 
 export const api = {
-  checkHealth(): Effect.Effect<boolean> {
-    return requestJson('/api/health', OkSchema).pipe(
-      Effect.map((res) => res.ok),
-      Effect.catch(() => Effect.succeed(false)),
+  checkHealth(): Effect.Effect<ServerHealth> {
+    return requestJson('/api/health', HealthSchema).pipe(
+      Effect.map((res) => ({
+        ok: res.ok,
+        emailEnabled: res.emailEnabled ?? false,
+        requireEmailVerification: res.requireEmailVerification ?? false,
+      })),
+      Effect.catch(() =>
+        Effect.succeed({ ok: false, emailEnabled: false, requireEmailVerification: false }),
+      ),
     )
   },
 

@@ -115,14 +115,17 @@ docker run -d --name capitule --restart unless-stopped \
   -p 127.0.0.1:3001:3001 -v capitule-data:/data --env-file .env capitule
 ```
 
-| Variable             | Rôle                                                                                                                                                       |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BETTER_AUTH_URL`    | Adresse publique exacte, en `https://`. Obligatoire.                                                                                                       |
-| `BETTER_AUTH_SECRET` | Résultat de `openssl rand -base64 32`. Obligatoire. Le changer déconnecte tout le monde.                                                                   |
-| `TRUSTED_PROXIES`    | Adresses ou réseaux du proxy, séparés par des virgules (`172.17.0.1`, `10.0.0.0/8`). Sans elle, tous les visiteurs partagent la même limite de connexions. |
-| `TRUSTED_ORIGINS`    | Autres adresses publiques acceptées, séparées par des virgules.                                                                                            |
-| `HOST`, `PORT`       | `127.0.0.1` et `3001` par défaut. L’image Docker écoute sur `0.0.0.0`.                                                                                     |
-| `MERIDIEN_DB_PATH`   | Fichier SQLite, `/data/meridien.sqlite` dans l’image. À sauvegarder.                                                                                       |
+| Variable                     | Rôle                                                                                                                                                       |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BETTER_AUTH_URL`            | Adresse publique exacte, en `https://`. Obligatoire.                                                                                                       |
+| `BETTER_AUTH_SECRET`         | Résultat de `openssl rand -base64 32`. Obligatoire. Le changer déconnecte tout le monde.                                                                   |
+| `TRUSTED_PROXIES`            | Adresses ou réseaux du proxy, séparés par des virgules (`172.17.0.1`, `10.0.0.0/8`). Sans elle, tous les visiteurs partagent la même limite de connexions. |
+| `TRUSTED_ORIGINS`            | Autres adresses publiques acceptées, séparées par des virgules.                                                                                            |
+| `HOST`, `PORT`               | `127.0.0.1` et `3001` par défaut. L’image Docker écoute sur `0.0.0.0`.                                                                                     |
+| `MERIDIEN_DB_PATH`           | Fichier SQLite, `/data/meridien.sqlite` dans l’image. À sauvegarder.                                                                                       |
+| `RESEND_API_KEY`             | Clé API Resend (facultative). Active la vérification d’e-mail à l’inscription et la réinitialisation de mot de passe.                                      |
+| `EMAIL_FROM`                 | Adresse d’expédition (ex. `Capitule <noreply@send.axelhsn.fr>`). Utilisée lorsque `RESEND_API_KEY` est définie.                                            |
+| `REQUIRE_EMAIL_VERIFICATION` | `1` ou `0` (facultatif). Activée automatiquement dès qu’un service d’envoi d’e-mail est configuré.                                                         |
 
 Garder ces valeurs dans un fichier `.env` (ignoré par git et par Docker) ou dans
 les secrets de l’hébergeur. Activer la compression sur le proxy : les cartes et

@@ -369,6 +369,36 @@ export const fr = {
       `Enregistrer les ${count} réponse${count > 1 ? 's' : ''} de la série en cours`,
     submitSignUp: 'Créer mon compte',
     submitSignIn: 'Me connecter',
+    forgotPassword: 'Mot de passe oublié ?',
+    forgotTitle: 'Réinitialiser ton mot de passe',
+    forgotLead:
+      'Indique l’adresse e-mail de ton compte. Si elle correspond à un compte existant, tu recevras un lien valable 1 heure.',
+    forgotSubmit: 'Envoyer le lien',
+    forgotSent:
+      'Si un compte correspond à cette adresse, un lien de réinitialisation vient d’être envoyé. Pense à vérifier tes courriers indésirables.',
+    backToSignIn: 'Retour à la connexion',
+    verifyTitle: 'Confirme ton adresse e-mail',
+    verifyLead: (email: string) =>
+      `Un lien de confirmation vient d’être envoyé à ${email}. Ouvre-le pour activer ton compte et te connecter automatiquement.`,
+    verifyHint: 'Ce lien est valable 1 heure. Pense à vérifier tes courriers indésirables.',
+    resendVerification: 'Renvoyer l’e-mail de vérification',
+    resendSent:
+      'Si ce compte attend encore une confirmation, un nouvel e-mail vient d’être envoyé.',
+    verifiedBanner: 'Adresse e-mail confirmée ! Tu es maintenant connecté.',
+    verifyErrorBanner: 'Ce lien de vérification a expiré ou n’est plus valide.',
+    verifyOpenAccount: 'Renvoyer un lien',
+    resetTitle: 'Nouveau mot de passe',
+    resetLead: 'Choisis un nouveau mot de passe pour ton compte Capitule.',
+    newPassword: 'Nouveau mot de passe',
+    confirmPassword: 'Confirmer le mot de passe',
+    resetSubmit: 'Enregistrer le mot de passe',
+    resetSuccessTitle: 'Mot de passe mis à jour',
+    resetSuccessText:
+      'Ton nouveau mot de passe est enregistré et tes anciennes sessions ont été fermées.',
+    resetInvalidTitle: 'Lien invalide ou expiré',
+    resetInvalidText:
+      'Ce lien de réinitialisation a expiré ou a déjà été utilisé. Demande-en un nouveau pour choisir un mot de passe.',
+    requestNewLink: 'Demander un nouveau lien',
     security:
       'Mot de passe haché (scrypt), session par cookie HttpOnly, export et suppression à tout moment.',
     errors: {
@@ -376,7 +406,13 @@ export const fr = {
       exists: 'Un compte existe déjà avec cette adresse e-mail.',
       passwordShort: 'Le mot de passe doit contenir au moins 10 caractères.',
       passwordLong: 'Le mot de passe ne doit pas dépasser 128 caractères.',
+      passwordMismatch: 'Les deux mots de passe ne correspondent pas.',
       emailInvalid: 'Adresse e-mail invalide.',
+      emailNotVerified:
+        'Confirme d’abord ton adresse e-mail grâce au lien reçu par courriel avant de te connecter.',
+      tokenInvalid: 'Ce lien est invalide ou a déjà été utilisé.',
+      tokenExpired: 'Ce lien a expiré. Demande-en un nouveau.',
+      emailDisabled: 'L’envoi d’e-mails n’est pas activé sur ce serveur.',
       tooMany: 'Trop de tentatives. Patiente un instant avant de réessayer.',
       unreachable: 'Impossible de joindre le serveur de comptes.',
       unknown: 'Action impossible pour le moment. Vérifie tes informations et réessaie.',

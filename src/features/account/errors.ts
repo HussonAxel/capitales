@@ -16,6 +16,14 @@ export function mapAuthError(code: string | undefined, message: string | undefin
       return 'passwordLong'
     case 'INVALID_EMAIL':
       return 'emailInvalid'
+    case 'EMAIL_NOT_VERIFIED':
+      return 'emailNotVerified'
+    case 'INVALID_TOKEN':
+      return 'tokenInvalid'
+    case 'TOKEN_EXPIRED':
+      return 'tokenExpired'
+    case 'VERIFICATION_EMAIL_NOT_ENABLED':
+      return 'emailDisabled'
     case 'TOO_MANY_REQUESTS':
       return 'tooMany'
     default:

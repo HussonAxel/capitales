@@ -5,9 +5,17 @@ import { serveStaticFile } from '../http/staticFiles.ts'
 
 export const SiteRoutes = HttpRouter.use((router) =>
   Effect.gen(function* () {
-    const { serveStaticDir } = yield* AppConfig
+    const { serveStaticDir, emailEnabled, requireEmailVerification } = yield* AppConfig
 
-    yield* router.add('GET', '/api/health', HttpServerResponse.jsonUnsafe({ ok: true }))
+    yield* router.add(
+      'GET',
+      '/api/health',
+      HttpServerResponse.jsonUnsafe({
+        ok: true,
+        emailEnabled,
+        requireEmailVerification,
+      }),
+    )
     yield* router.add(
       '*',
       '/api/*',

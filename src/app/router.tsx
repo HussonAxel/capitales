@@ -1,4 +1,5 @@
 import { createRootRoute, createRoute, createRouter, Navigate } from '@tanstack/react-router'
+import { ResetPassword } from '../features/account/ResetPassword'
 import { Quiz } from '../features/quiz/Quiz'
 import { Stats } from '../features/stats/Stats'
 import { Summary } from '../features/summary/Summary'
@@ -22,9 +23,14 @@ const statsRoute = createRoute({
   path: '/stats',
   component: accountsEnabled ? Stats : home,
 })
+const resetPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/reset-password',
+  component: accountsEnabled ? ResetPassword : home,
+})
 
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([quizRoute, summaryRoute, statsRoute]),
+  routeTree: rootRoute.addChildren([quizRoute, summaryRoute, statsRoute, resetPasswordRoute]),
 })
 
 declare module '@tanstack/react-router' {

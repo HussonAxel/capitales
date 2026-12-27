@@ -235,3 +235,118 @@
 .danger-button:hover {
   background: #921431;
 }
+.account-link-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -4px;
+}
+.account-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  font-size: 13.5px;
+  font-weight: 560;
+  color: var(--blue);
+}
+.account-text-link:hover {
+  text-decoration: underline;
+}
+.account-back-link {
+  justify-content: center;
+  margin-top: 4px;
+}
+.account-verify-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 14px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid #d5ddfc;
+  background: #f5f7ff;
+  color: var(--ink);
+}
+.account-verify-box h3 {
+  margin: 2px 0 0;
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+.account-verify-box p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #364780;
+}
+.account-verify-box .account-verify-hint {
+  font-size: 13px;
+  color: #5b6ca3;
+}
+.reset-card {
+  max-width: 520px;
+}
+.reset-card h1 {
+  margin: 14px 0 10px;
+  font-size: clamp(24px, 3vw, 34px);
+}
+.reset-card .account-error {
+  margin: 2px 0;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #ffedf1;
+  color: #a6193a;
+  font-size: 13.5px;
+  font-weight: 550;
+}
+.reset-icon-ok {
+  color: #057754;
+}
+.reset-icon-warn {
+  color: #b61d40;
+}
+.verification-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px auto 0;
+  padding: 10px 14px;
+  width: min(100%, 640px);
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.verification-banner.ok {
+  background: #e7faf3;
+  color: #056b4c;
+  border: 1px solid #b6edd8;
+}
+.verification-banner.error {
+  background: #ffedf1;
+  color: #a6193a;
+  border: 1px solid #f7c3cf;
+}
+.verification-banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.verification-banner-link {
+  font-size: 13.5px;
+  font-weight: 640;
+  color: inherit;
+  text-decoration: underline;
+}
+.verification-banner-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  color: inherit;
+}
+.verification-banner-close:hover {
+  background: #00000012;
+}

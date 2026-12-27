@@ -10,6 +10,8 @@ export interface Account {
   user: AccountUser | null
   authReady: boolean
   backendAvailable: boolean
+  emailEnabled: boolean
+  requireEmailVerification: boolean
   stats: StatsSummary | null
   streak: DailyStreak | null
   refreshStats: () => Promise<StatsSummary | null>
@@ -22,6 +24,8 @@ const noAccount: Account = {
   user: null,
   authReady: true,
   backendAvailable: false,
+  emailEnabled: false,
+  requireEmailVerification: false,
   stats: null,
   streak: null,
   refreshStats: async () => null,
@@ -34,6 +38,8 @@ function useServerAccount(): Account {
   const [user, setUser] = useState<AccountUser | null>(null)
   const [authReady, setAuthReady] = useState(false)
   const [backendAvailable, setBackendAvailable] = useState(false)
+  const [emailEnabled, setEmailEnabled] = useState(false)
+  const [requireEmailVerification, setRequireEmailVerification] = useState(false)
   const [stats, setStats] = useState<StatsSummary | null>(null)
   const [streak, setStreak] = useState<DailyStreak | null>(null)
 
@@ -55,10 +61,12 @@ function useServerAccount(): Account {
   }, [])
 
   const refreshAccount = useCallback(async () => {
-    const healthy = await Effect.runPromise(api.checkHealth())
-    setBackendAvailable(healthy)
+    const health = await Effect.runPromise(api.checkHealth())
+    setBackendAvailable(health.ok)
+    setEmailEnabled(health.emailEnabled)
+    setRequireEmailVerification(health.requireEmailVerification)
     try {
-      const session = healthy ? await authClient.getSession() : null
+      const session = health.ok ? await authClient.getSession() : null
       const current = session?.data?.user
       if (current?.id) {
         setUser({ id: current.id, name: current.name, email: current.email })
@@ -108,6 +116,8 @@ function useServerAccount(): Account {
     user,
     authReady,
     backendAvailable,
+    emailEnabled,
+    requireEmailVerification,
     stats,
     streak,
     refreshStats,

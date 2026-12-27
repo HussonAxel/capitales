@@ -13,6 +13,10 @@ export interface AppConfigData {
   readonly trustedProxies: ReadonlyArray<IpNetwork.IpNetwork>
   readonly dbPath: string
   readonly authSecret: Redacted.Redacted<string>
+  readonly resendApiKey: Redacted.Redacted<string> | null
+  readonly emailFrom: string
+  readonly emailEnabled: boolean
+  readonly requireEmailVerification: boolean
   readonly serveStaticDir: string | null
   readonly apiRateLimitMax: number
   readonly authRateLimitMax: number
@@ -29,6 +33,10 @@ export interface AppConfigOverrides {
   readonly trustedProxies?: ReadonlyArray<string>
   readonly dbPath?: string
   readonly authSecret?: string
+  readonly resendApiKey?: string | null
+  readonly emailFrom?: string
+  readonly hasCustomEmailSender?: boolean
+  readonly requireEmailVerification?: boolean
   readonly serveStaticDir?: string | null
   readonly apiRateLimitMax?: number
   readonly authRateLimitMax?: number
@@ -69,6 +77,13 @@ function parseTrustedProxies(values: ReadonlyArray<string>): ReadonlyArray<IpNet
         throw new Error(`TRUSTED_PROXIES contient une adresse ou un réseau invalide : ${value}`)
       }
     })
+}
+
+function parseBoolean(name: string, value: string | undefined): boolean | undefined {
+  if (value === undefined || value === '') return undefined
+  if (value === '1' || value.toLowerCase() === 'true') return true
+  if (value === '0' || value.toLowerCase() === 'false') return false
+  throw new Error(`${name} doit valoir 1/0 ou true/false.`)
 }
 
 function parseLimit(name: string, value: string | undefined, fallback: number): number {
@@ -131,6 +146,29 @@ export function resolveAppConfig(
       const rawSecret =
         envSecret && envSecret.length >= 32 ? envSecret : loadOrCreateDevSecret(dbPath)
 
+      const rawResendKey =
+        overrides.resendApiKey !== undefined ? overrides.resendApiKey : env.RESEND_API_KEY
+      const trimmedResendKey = rawResendKey?.trim() || null
+      const emailFrom = (
+        overrides.emailFrom ??
+        env.EMAIL_FROM ??
+        'Capitule <noreply@send.axelhsn.fr>'
+      ).trim()
+      const emailEnabled = Boolean(trimmedResendKey || overrides.hasCustomEmailSender)
+      if (emailEnabled && !emailFrom.includes('@')) {
+        throw new Error('EMAIL_FROM doit contenir une adresse d’expédition valide.')
+      }
+
+      const requireEmailVerification =
+        overrides.requireEmailVerification ??
+        parseBoolean('REQUIRE_EMAIL_VERIFICATION', env.REQUIRE_EMAIL_VERIFICATION) ??
+        emailEnabled
+      if (requireEmailVerification && !emailEnabled) {
+        throw new Error(
+          'REQUIRE_EMAIL_VERIFICATION exige un service d’envoi d’e-mail configuré (RESEND_API_KEY).',
+        )
+      }
+
       const origins = new Set<string>()
       const baseOrigin = normalizeOrigin(baseUrl)
       if (baseOrigin) origins.add(baseOrigin)
@@ -179,6 +217,10 @@ export function resolveAppConfig(
         ),
         dbPath,
         authSecret: Redacted.make(rawSecret),
+        resendApiKey: trimmedResendKey ? Redacted.make(trimmedResendKey) : null,
+        emailFrom,
+        emailEnabled,
+        requireEmailVerification,
         serveStaticDir,
         apiRateLimitMax:
           overrides.apiRateLimitMax ??

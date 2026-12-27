@@ -4,6 +4,12 @@ import { getMigrations } from 'better-auth/db/migration'
 import { Context, Effect, Layer, Redacted } from 'effect'
 import { DatabaseError, UnauthorizedError } from '../src/shared/schemas.ts'
 import { AppConfig } from './config.ts'
+import { EmailService } from './email.ts'
+import {
+  buildPasswordResetEmail,
+  buildVerificationEmail,
+  detectEmailLanguage,
+} from './emailTemplates.ts'
 import { DatabaseService } from './storage/db.ts'
 
 export interface AuthenticatedUser {
@@ -26,6 +32,7 @@ export const AuthServiceLive = Layer.effect(
   Effect.gen(function* () {
     const config = yield* AppConfig
     const db = yield* DatabaseService
+    const email = yield* EmailService
 
     const useSecureCookies = config.baseUrl.startsWith('https://')
 
@@ -39,8 +46,57 @@ export const AuthServiceLive = Layer.effect(
         enabled: true,
         minPasswordLength: 10,
         maxPasswordLength: 128,
-        autoSignIn: true,
+        autoSignIn: !config.requireEmailVerification,
+        requireEmailVerification: config.requireEmailVerification,
+        resetPasswordTokenExpiresIn: 60 * 60,
+        revokeSessionsOnPasswordReset: true,
+        ...(email.enabled
+          ? {
+              sendResetPassword: async ({ user, url }, request) => {
+                const language = detectEmailLanguage(request)
+                const rendered = buildPasswordResetEmail({
+                  name: user.name,
+                  url,
+                  language,
+                })
+                await Effect.runPromise(
+                  email.send({
+                    to: user.email,
+                    subject: rendered.subject,
+                    html: rendered.html,
+                    text: rendered.text,
+                  }),
+                )
+              },
+            }
+          : {}),
       },
+      ...(email.enabled
+        ? {
+            emailVerification: {
+              sendOnSignUp: config.requireEmailVerification,
+              sendOnSignIn: false,
+              autoSignInAfterVerification: true,
+              expiresIn: 60 * 60,
+              sendVerificationEmail: async ({ user, url }, request) => {
+                const language = detectEmailLanguage(request)
+                const rendered = buildVerificationEmail({
+                  name: user.name,
+                  url,
+                  language,
+                })
+                await Effect.runPromise(
+                  email.send({
+                    to: user.email,
+                    subject: rendered.subject,
+                    html: rendered.html,
+                    text: rendered.text,
+                  }),
+                )
+              },
+            },
+          }
+        : {}),
       session: {
         expiresIn: 60 * 60 * 24 * 7,
         updateAge: 60 * 60 * 24,
@@ -72,6 +128,9 @@ export const AuthServiceLive = Layer.effect(
         customRules: {
           '/sign-in/email': { window: 60, max: Math.min(config.authRateLimitMax, 10) },
           '/sign-up/email': { window: 60, max: Math.min(config.authRateLimitMax, 8) },
+          '/request-password-reset': { window: 60, max: Math.min(config.authRateLimitMax, 5) },
+          '/reset-password': { window: 60, max: Math.min(config.authRateLimitMax, 8) },
+          '/send-verification-email': { window: 60, max: Math.min(config.authRateLimitMax, 5) },
         },
       },
       advanced: {

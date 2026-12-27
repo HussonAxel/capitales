@@ -31,6 +31,16 @@ describe('configuration et fichiers', () => {
     await expect(
       resolve({ baseUrl: 'https://meridien.exemple.fr', trustedProxies: ['partout'] }),
     ).rejects.toThrow('TRUSTED_PROXIES')
+    await expect(
+      resolve({ baseUrl: 'https://meridien.exemple.fr', requireEmailVerification: true }),
+    ).rejects.toThrow('REQUIRE_EMAIL_VERIFICATION')
+    await expect(
+      resolve({
+        baseUrl: 'https://meridien.exemple.fr',
+        resendApiKey: 're_test_key',
+        emailFrom: 'invalide',
+      }),
+    ).rejects.toThrow('EMAIL_FROM')
   })
 
   it('applique des permissions restrictives (0600) sur la base SQLite et le secret dev', async () => {
