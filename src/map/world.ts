@@ -10,19 +10,6 @@ const islands = new Set(
   'AG BB BS CV DM FJ FM GD KI KM KN LC MH MU MV NR PW SB SC ST TO TT TV VC VU WS'.split(' '),
 )
 
-// Territoires sans fiche dans le jeu. Les nommer évite de laisser croire à un
-// oubli, dans un ton plus discret que les pays à deviner.
-const territories: Record<string, string> = {
-  AQ: 'Antarctique',
-  EH: 'Sahara occidental',
-  FK: 'Îles Malouines',
-  GL: 'Groenland',
-  NC: 'Nouvelle-Calédonie',
-  PR: 'Porto Rico',
-  TW: 'Taïwan',
-  XK: 'Kosovo',
-}
-
 export type Camera = { center: Point; zoom: number }
 export type Locator = { id: string; point: Point }
 
@@ -31,7 +18,6 @@ export function readWorld(data: Topology<{ countries: GeometryCollection<{ label
     const id = String(shape.id)
     const area = geoArea(shape)
     const label = shape.properties.label
-    const name = placeById[id]?.country
     const g = shape.geometry
     if (g.type !== 'Polygon' && g.type !== 'MultiPolygon')
       throw new Error('Contour de pays invalide')
@@ -48,8 +34,8 @@ export function readWorld(data: Topology<{ countries: GeometryCollection<{ label
       id,
       area,
       shape,
-      name,
-      title: name ?? territories[id],
+      // Les territoires sans fiche dans le jeu sont dessinés, mais pas à deviner.
+      playable: Object.hasOwn(placeById, id),
       anchor: islands.has(id) ? capitals[id] : undefined,
       parts,
       label: label && geoContains(shape, label) ? label : undefined,
@@ -92,7 +78,7 @@ function fit(world: World, { id, point }: Locator) {
   // Les terres trop lointaines pour entrer dans la vue ne sont pas mesurées.
   const widest = 1.2
   const neighbours = world
-    .filter((c) => c.name && c !== country)
+    .filter((c) => c.playable && c !== country)
     .map((c) => {
       if (c.anchor) return 1.4 * geoDistance(c.anchor, point)
       const close = c.parts.filter((p) => geoDistance(p.first, point) - p.radius < widest / 1.6)
@@ -147,7 +133,7 @@ export function countryAt(
   }
   const point = projection.invert!([x, y])
   if (!point) return
-  const country = world.find((c) => c.name && geoContains(c.shape, point))
+  const country = world.find((c) => c.playable && geoContains(c.shape, point))
   if (country) return country.id
   let nearest: string | undefined
   let distance = 7

@@ -1,15 +1,8 @@
 // Un enregistrement par pays. Les graphies alternatives comptent pour le même point.
-export const regions = {
-  world: 'Monde',
-  africa: 'Afrique',
-  north: 'Amérique du Nord',
-  south: 'Amérique du Sud',
-  asia: 'Asie',
-  europe: 'Europe',
-  oceania: 'Océanie',
-} as const
+// Les noms anglais sont dans en/places.ts. L’interface passe par directory.ts.
+export const regions = ['world', 'africa', 'north', 'south', 'asia', 'europe', 'oceania'] as const
 
-export type Region = keyof typeof regions
+export type Region = (typeof regions)[number]
 type Continent = Exclude<Region, 'world'>
 
 export interface Place {
@@ -441,6 +434,8 @@ export const places: Place[] = (Object.keys(groups) as Continent[]).flatMap((reg
 
 export const placeById = Object.fromEntries(places.map((place) => [place.id, place]))
 
-export function inRegion(region: Region) {
-  return region === 'world' ? places : places.filter((place) => place.region === region)
+export function idsIn(region: Region) {
+  return places
+    .filter((place) => region === 'world' || place.region === region)
+    .map((place) => place.id)
 }

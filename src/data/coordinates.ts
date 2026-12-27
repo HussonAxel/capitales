@@ -1,3 +1,5 @@
+import type { Language } from '../i18n/language'
+
 // GeoNames, cities1000, 27 décembre 2026 (CC BY 4.0).
 // Longitude puis latitude en degrés WGS84. Les commentaires indiquent la
 // ville et son identifiant sur https://www.geonames.org/ pour le contrôle.
@@ -203,22 +205,39 @@ export const capitals: Record<string, Point> = {
 
 // Certaines réponses admises désignent une autre ville et non une autre
 // orthographe. La carte et sa légende suivent alors la réponse validée.
-const seats: Record<string, { city: string; point: Point; aliases?: string[] }[]> = {
-  BO: [{ city: 'La Paz', point: [-68.15, -16.5] }], // 3911925
-  LK: [{ city: 'Colombo', point: [79.84868, 6.93548] }], // 1248991
+interface Seat {
+  fr: string
+  en: string
+  point: Point
+  aliases?: string[]
+}
+const seats: Record<string, Seat[]> = {
+  BO: [{ fr: 'La Paz', en: 'La Paz', point: [-68.15, -16.5] }], // 3911925
+  LK: [{ fr: 'Colombo', en: 'Colombo', point: [79.84868, 6.93548] }], // 1248991
   PS: [
-    { city: 'Jérusalem-Est', point: [35.23388, 31.78336], aliases: ['Al-Qods', 'East Jerusalem'] },
-  ], // 7303419
-  SZ: [{ city: 'Lobamba', point: [31.2, -26.46667] }], // 935048
+    {
+      fr: 'Jérusalem-Est',
+      en: 'East Jerusalem',
+      point: [35.23388, 31.78336], // 7303419
+      aliases: ['Al-Qods', 'Al-Quds'],
+    },
+  ],
+  SZ: [{ fr: 'Lobamba', en: 'Lobamba', point: [31.2, -26.46667] }], // 935048
   ZA: [
-    { city: 'Le Cap', point: [18.42322, -33.92584], aliases: ['Cape Town'] }, // 3369157
-    { city: 'Bloemfontein', point: [26.214, -29.12107] }, // 1018725
+    { fr: 'Le Cap', en: 'Cape Town', point: [18.42322, -33.92584] }, // 3369157
+    { fr: 'Bloemfontein', en: 'Bloemfontein', point: [26.214, -29.12107] }, // 1018725
   ],
 }
 
-export function cityFor(place: { id: string; capital: string }, alternative?: string) {
+export function cityFor(
+  place: { id: string; capital: string },
+  language: Language,
+  alternative?: string,
+) {
   const seat =
     alternative &&
-    seats[place.id]?.find((s) => s.city === alternative || s.aliases?.includes(alternative))
-  return seat || { city: place.capital, point: capitals[place.id] }
+    seats[place.id]?.find(({ fr, en, aliases = [] }) => [fr, en, ...aliases].includes(alternative))
+  return seat
+    ? { city: seat[language], point: seat.point }
+    : { city: place.capital, point: capitals[place.id] }
 }

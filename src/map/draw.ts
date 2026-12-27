@@ -19,9 +19,11 @@ export function draw(
   world: World,
   camera: Camera,
   focus?: Locator,
-  expanded = false,
+  // Les noms à écrire, sur la carte agrandie seulement.
+  names?: Record<string, string>,
   spots = new Map<string, Point>(),
 ) {
+  const expanded = !!names
   const ctx = canvas.getContext('2d')
   const size = canvas.clientWidth
   if (!ctx || !size) return
@@ -86,7 +88,7 @@ export function draw(
     ctx.stroke()
     ctx.fill()
   }
-  if (expanded && focus) drawLabels(ctx, shapes, camera, focus, size, land, spots)
+  if (names && focus) drawLabels(ctx, shapes, camera, focus, size, land, spots, names)
 
   const shade = ctx.createRadialGradient(mid, mid, r * 0.57, mid, mid, r)
   shade.addColorStop(0, '#0d299100')

@@ -61,7 +61,8 @@ export function survey(ctx: CanvasRenderingContext2D, size: number) {
 // Place les noms des voisins, des plus grands aux plus petits. Un nom peut
 // déborder sur la mer, pas sur un autre pays. Quand le centre d’un pays est
 // hors cadre, son nom se pose sur la partie visible. `spots` garde les places
-// choisies, pour que les noms suivent le globe sans sauter.
+// choisies, pour que les noms suivent le globe sans sauter. Un territoire sans
+// fiche s’écrit dans un ton plus discret que les pays à deviner.
 export function drawLabels(
   ctx: CanvasRenderingContext2D,
   shapes: ReturnType<typeof visibleShapes>,
@@ -70,6 +71,7 @@ export function drawLabels(
   size: number,
   { cells, width }: ReturnType<typeof survey>,
   spots: Map<string, Point>,
+  names: Record<string, string>,
 ) {
   const projection = project(camera, size)
   const mid = size / 2
@@ -88,9 +90,10 @@ export function drawLabels(
     Math.hypot(Math.abs(x - mid) + half, Math.abs(y - mid) + fontSize) <= radius * reach &&
     !boxes.some((b) => Math.abs(x - b.x) < b.half + half + 10 && Math.abs(y - b.y) < fontSize + 9)
 
-  shapes.forEach(({ id, name, title, label, area }, i) => {
-    if (!title || id === focus.id) return
-    const half = ctx.measureText(title).width / 2
+  shapes.forEach(({ id, playable, label, area }, i) => {
+    const name = names[id]
+    if (!name || id === focus.id) return
+    const half = ctx.measureText(name).width / 2
     if (Math.sqrt(area) * radius * camera.zoom < half * 1.35) return
     const country = i + 1
     const previous = spots.get(id)
@@ -146,16 +149,17 @@ export function drawLabels(
     spots.set(id, projection.invert!(spot) as Point)
     const [x, y] = spot
     boxes.push({ x, y, half })
-    ctx.fillStyle = name ? '#102879' : '#4562b4'
-    ctx.strokeText(title, x, y)
-    ctx.fillText(title, x, y)
+    ctx.fillStyle = playable ? '#102879' : '#4562b4'
+    ctx.strokeText(name, x, y)
+    ctx.fillText(name, x, y)
   })
 
   if (camera.zoom < 1.6) return
   ctx.fillStyle = '#fff'
   ctx.strokeStyle = '#19388a'
-  for (const { id, name, anchor, area } of shapes) {
-    if (!name || id === focus.id || !anchor || !visible(anchor, camera)) continue
+  for (const { id, playable, anchor, area } of shapes) {
+    if (!playable || id === focus.id || !anchor || !visible(anchor, camera)) continue
+    const name = names[id]
     const half = ctx.measureText(name).width / 2
     if (Math.sqrt(area) * radius * camera.zoom >= half * 1.35) continue
     const [x, y] = projection(anchor)!

@@ -3,6 +3,7 @@ import { geoContains, geoDistance } from 'd3-geo'
 import { describe, expect, it } from 'vitest'
 import { borderNotes } from '../data/borders'
 import { capitals, cityFor, type Point } from '../data/coordinates'
+import { directories } from '../data/directory'
 import { placeById, places } from '../data/places'
 import {
   countryAt,
@@ -27,10 +28,16 @@ const maps = [
 describe('atlas', () => {
   it.each(maps)('vérifie les contours et les repères des 195 pays sur %s', (_, world) => {
     expect(new Set(world.map((c) => c.id)).size).toBe(world.length)
+    expect(world.filter((c) => c.playable)).toHaveLength(195)
+    const [named, translated] = Object.values(directories).map(({ mapNames }) =>
+      Object.keys(mapNames).sort(),
+    )
+    expect(translated).toEqual(named)
+    expect(named.filter((id) => !world.some((c) => c.id === id))).toEqual([])
     expect(Object.keys(capitals).sort()).toEqual(places.map((p) => p.id).sort())
     for (const { id, country } of places) {
       const shape = world.find((c) => c.id === id)!
-      expect(shape.name).toBe(country)
+      expect(shape.playable, country).toBe(true)
       expect(shape.area).toBeGreaterThan(0)
       expect(shape.area).toBeLessThan(1)
       const point = capitals[id]
@@ -87,12 +94,12 @@ describe('atlas', () => {
   })
 
   it('conserve les îles des archipels sur le tracé général', () => {
-    for (const { id, name, area, parts } of detail) {
-      if (!name) continue
+    for (const { id, playable, area, parts } of detail) {
+      if (!playable) continue
       const shape = overview.find((c) => c.id === id)!
-      expect(shape.parts.length, name).toBe(parts.length)
-      expect(shape.area / area, name).toBeGreaterThan(0.8)
-      expect(shape.area / area, name).toBeLessThan(1.05)
+      expect(shape.parts.length, id).toBe(parts.length)
+      expect(shape.area / area, id).toBeGreaterThan(0.8)
+      expect(shape.area / area, id).toBeLessThan(1.05)
     }
   })
 
@@ -109,7 +116,7 @@ describe('atlas', () => {
           ).toBe(true)
       const neighbours = visibleShapes(overview, camera).filter(
         (c) =>
-          c.name &&
+          c.playable &&
           c.id !== id &&
           (c.anchor
             ? visible(c.anchor, camera)
@@ -125,19 +132,28 @@ describe('atlas', () => {
   })
 
   it('place les villes admises au bon endroit, y compris les capitales multiples', () => {
-    expect(cityFor(placeById.PT, 'Lisboa')).toMatchObject({
+    const { ZA, PS } = directories.en.byId
+    expect(cityFor(placeById.PT, 'fr', 'Lisboa')).toMatchObject({
       city: 'Lisbonne',
       point: [-9.1498, 38.72509],
     })
-    expect(cityFor(placeById.ZA, 'Cape Town')).toMatchObject({
-      city: 'Le Cap',
-      point: [18.42322, -33.92584],
+    // La ville garde sa place et prend le nom de la langue affichée.
+    for (const answer of ['Cape Town', 'Le Cap']) {
+      const point = [18.42322, -33.92584]
+      expect(cityFor(placeById.ZA, 'fr', answer)).toEqual({ city: 'Le Cap', point })
+      expect(cityFor(ZA, 'en', answer)).toEqual({ city: 'Cape Town', point })
+    }
+    expect(cityFor(placeById.BO, 'fr', 'La Paz').point).not.toEqual(capitals.BO)
+    for (const answer of ['Jérusalem-Est', 'Al-Qods', 'East Jerusalem', 'Al-Quds']) {
+      expect(cityFor(placeById.PS, 'fr', answer).city).toBe('Jérusalem-Est')
+      expect(cityFor(PS, 'en', answer).city).toBe('East Jerusalem')
+    }
+    expect(cityFor(placeById.LK, 'fr', 'Colombo').point).not.toEqual(capitals.LK)
+    expect(cityFor(placeById.SZ, 'fr', 'Lobamba').point).not.toEqual(capitals.SZ)
+    expect(cityFor(placeById.GQ, 'fr')).toEqual({
+      city: 'Ciudad de la Paz',
+      point: [10.82361, 1.5925],
     })
-    expect(cityFor(placeById.BO, 'La Paz').point).not.toEqual(capitals.BO)
-    expect(cityFor(placeById.PS, 'Al-Qods').city).toBe('Jérusalem-Est')
-    expect(cityFor(placeById.LK, 'Colombo').point).not.toEqual(capitals.LK)
-    expect(cityFor(placeById.SZ, 'Lobamba').point).not.toEqual(capitals.SZ)
-    expect(cityFor(placeById.GQ)).toEqual({ city: 'Ciudad de la Paz', point: [10.82361, 1.5925] })
     expect(capitals.BI).toEqual([29.92463, -3.42708])
     expect(capitals.SG).toEqual([103.85007, 1.28967])
   })
