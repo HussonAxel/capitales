@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@anaarsonist/ruido':
+        specifier: 0.2.3
+        version: 0.2.3(react@19.3.1)
       '@fontsource-variable/dm-sans':
         specifier: ^6.0.0
         version: 6.0.0
@@ -65,6 +68,17 @@ importers:
         version: 2.0.2
 
 packages:
+
+  '@anaarsonist/ruido@0.2.3':
+    resolution: {integrity: sha512-UOJY6E8SyqQfvb6ZUadmXKvDbr/887Yb2fhQnZXUrouhbHCfJ1bzNrA8Hhtr9FLNmVS0ogL7zYjYAc11RLeg/w==}
+    peerDependencies:
+      react: '>=18'
+      vue: '>=3'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      vue:
+        optional: true
 
   '@fontsource-variable/dm-sans@6.0.0':
     resolution: {integrity: sha512-4sap7Cq1XKLu7z6Gf2C8+S6uuaUt8m9OJ2uC64agNtA6TVzDkqziPjj2I4A703RBj2Rj/7H7n45ToDKcV5EbFA==}
@@ -773,6 +787,10 @@ packages:
     resolution: {integrity: sha512-IXfV0qwlKXpckz1FhwXVwKRjiIhOnWttOskm5CtxMsjgE/MXAYRHWJqgXOpM8IkcPBoXnyTU5lFHcYa5ChG0LQ==}
 
 snapshots:
+
+  '@anaarsonist/ruido@0.2.3(react@19.3.1)':
+    optionalDependencies:
+      react: 19.3.1
 
   '@fontsource-variable/dm-sans@6.0.0': {}
 

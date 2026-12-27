@@ -4,7 +4,16 @@ import { ArrowRight, Check, Eye, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { inRegion } from '../data/places'
 import { promptFor } from '../game/answers'
-import { advance, currentPlace, isFinished, respond, startGame, type Settings } from '../game/quiz'
+import {
+  advance,
+  currentPlace,
+  currentStreak,
+  isFinished,
+  respond,
+  startGame,
+  type Settings,
+} from '../game/quiz'
+import { sounds } from '../game/sounds'
 import { useSession } from '../session'
 import { Header, Help, Modal, Progress } from './Controls'
 import { Globe } from './Globe'
@@ -14,17 +23,17 @@ export function Quiz() {
   const { game, setGame, persistent } = useSession()
   const { settings, deck, phase, results } = game
   const [dialog, setDialog] = useState<Settings | 'help' | null>(null)
-  const [wrong, setWrong] = useState(false)
+  const [wrongAttempt, setWrongAttempt] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const done = isFinished(game)
   const next = useCallback(() => setGame(advance), [setGame])
 
-  const resetError = useCallback(() => setWrong(false), [])
+  const resetError = useCallback(() => setWrongAttempt(0), [])
   useEffect(() => {
-    if (!wrong) return
+    if (!wrongAttempt) return
     const id = setTimeout(resetError, 1500)
     return () => clearTimeout(id)
-  }, [wrong, game.mistakes, resetError])
+  }, [wrongAttempt, resetError])
 
   useEffect(() => {
     if (phase !== 'correct' || dialog) return
@@ -52,13 +61,17 @@ export function Quiz() {
   function onSubmit(value: string | null) {
     if (completed) return next()
     const result = respond(game, value)
-    setWrong(result.mistakes > game.mistakes)
+    if (result === game) return
+    setWrongAttempt(result.mistakes)
     setGame(result)
+    if (result.mistakes) sounds.wrong()
+    else if (result.phase === 'revealed') sounds.reveal()
+    else sounds.correct(currentStreak(result.results), result.results.length === deck.length)
   }
 
   function start(settings: Settings) {
     setDialog(null)
-    setWrong(false)
+    setWrongAttempt(0)
     setGame(startGame(settings))
   }
 
@@ -74,7 +87,8 @@ export function Quiz() {
   }
 
   return (
-    <div className="game" data-phase={wrong ? 'wrong' : phase}>
+    <div className="game" data-phase={wrongAttempt ? 'wrong' : phase}>
+      {wrongAttempt > 0 && <div key={wrongAttempt} className="miss-pulse" aria-hidden="true" />}
       <div className="shell">
         <Header settings={settings} change={change} help={() => setDialog('help')} />
         {!persistent && (
@@ -84,7 +98,7 @@ export function Quiz() {
         )}
         <main className="stage">
           <section className="question" aria-label="Question en cours">
-            <Globe step={step} />
+            <Globe step={step} celebrate={phase === 'correct'} />
             <div className="question-copy">
               <p className="instruction">
                 {settings.target === 'capital' ? 'Trouve la capitale' : 'Trouve le pays'}
@@ -120,12 +134,13 @@ export function Quiz() {
             settings={settings}
             phase={phase}
             submit={onSubmit}
-            wrong={wrong}
+            wrongAttempt={wrongAttempt}
+            streak={currentStreak(results)}
             resetError={resetError}
           />
           <div className="sr-only" aria-live="assertive">
-            {wrong
-              ? 'Réponse incorrecte, réessaie.'
+            {wrongAttempt
+              ? `Essai ${wrongAttempt} incorrect. Réessaie.`
               : completed
                 ? `${phase === 'correct' ? 'Bonne réponse' : 'Réponse révélée'}. ${prompt}, ${alternative ?? place[settings.target]}`
                 : ''}

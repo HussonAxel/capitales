@@ -68,6 +68,10 @@ export function needsReview(result: Result) {
   return result.revealed || result.attempts > 1
 }
 
+export function currentStreak(results: Result[]) {
+  return results.length - 1 - results.findLastIndex(needsReview)
+}
+
 export function reviewErrors(game: Game) {
   const ids = game.results.filter(needsReview).map((result) => result.id)
   return ids.length ? startGame(game.settings, ids) : game

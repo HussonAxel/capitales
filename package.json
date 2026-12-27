@@ -13,6 +13,7 @@
     "land": "node scripts/land.mjs"
   },
   "dependencies": {
+    "@anaarsonist/ruido": "0.2.3",
     "@fontsource-variable/dm-sans": "^6.0.0",
     "@tanstack/react-router": "^1.172.1",
     "lucide-react": "^1.96.0",

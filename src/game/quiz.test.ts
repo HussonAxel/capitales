@@ -4,6 +4,7 @@ import { indexAnswers, acceptedName, matchText, normalize, promptFor, search } f
 import {
   advance,
   currentPlace,
+  currentStreak,
   defaults,
   isFinished,
   needsReview,
@@ -110,6 +111,24 @@ describe('parties', () => {
     expect(validGame(review)).toBe(true)
     expect(new Set(review.deck)).toEqual(new Set(game.deck.slice(0, 2)))
     expect(review.results).toHaveLength(0)
+  })
+
+  it('compte seulement les réussites consécutives du premier coup', () => {
+    let game = startGame(defaults)
+    function solve() {
+      game = advance(respond(game, currentPlace(game).capital))
+    }
+    expect(currentStreak(game.results)).toBe(0)
+    solve()
+    solve()
+    expect(currentStreak(game.results)).toBe(2)
+    game = respond(game, 'non')
+    solve()
+    expect(currentStreak(game.results)).toBe(0)
+    solve()
+    expect(currentStreak(game.results)).toBe(1)
+    game = advance(respond(game, null))
+    expect(currentStreak(game.results)).toBe(0)
   })
 
   it('restaure la série et ignore les sauvegardes inutilisables', () => {

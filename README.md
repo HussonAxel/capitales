@@ -39,6 +39,22 @@ libre saisi.
   les bonnes réponses au premier essai et permet de rejouer toutes les
   associations manquées ou révélées.
 
+## Sons et animations
+
+Le haut-parleur en haut à droite coupe ou réactive les sons. Le navigateur
+mémorise ce choix indépendamment de la partie. Les effets sonores sont
+synthétisés localement par [Ruido](https://ruido.ana.sh/playground)
+([licence MIT](public/ruido-LICENSE.txt)). On peut les ajuster dans
+[le module des sons](src/game/sounds.ts).
+
+Chaque erreur fait réagir le champ et affiche le numéro de l’essai, même si
+le fond est encore rouge. À partir de deux bonnes réponses consécutives du
+premier coup, une flamme accompagne le compteur. Une erreur ou une réponse
+révélée interrompt la série. Ce compteur ne change pas le score du bilan.
+
+Le réglage système de réduction des animations préserve les indications
+textuelles et supprime la secousse, la pulsation et les étincelles.
+
 ## Vérifier et construire
 
 ```sh

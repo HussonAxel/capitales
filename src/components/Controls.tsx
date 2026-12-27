@@ -6,10 +6,13 @@ import {
   Earth,
   Layers,
   RotateCcw,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { inRegion, regions, type Region } from '../data/places'
+import { sounds } from '../game/sounds'
 import { levels, type Game, type Settings } from '../game/quiz'
 
 export function Brand() {
@@ -32,6 +35,24 @@ export function Brand() {
       </svg>
       Méridien
     </div>
+  )
+}
+
+export function SoundButton() {
+  const [enabled, setEnabled] = useState(sounds.enabled)
+
+  return (
+    <button
+      type="button"
+      className="icon-button sound-toggle"
+      aria-label="Sons du jeu"
+      title={enabled ? 'Couper le son' : 'Activer le son'}
+      aria-pressed={enabled}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={() => setEnabled(sounds.toggle())}
+    >
+      {enabled ? <Volume2 size={24} /> : <VolumeX size={24} />}
+    </button>
   )
 }
 
@@ -104,7 +125,10 @@ function Picker<T extends string | number>({
         aria-expanded={open}
         aria-label={`${title}, ${options[selected]?.label}`}
         aria-haspopup="menu"
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          setOpen(!open)
+          sounds.tap()
+        }}
       >
         {children}
         <ChevronDown className="chevron" size={16} />
@@ -123,6 +147,7 @@ function Picker<T extends string | number>({
                 setOpen(false)
                 target.current?.focus()
                 if (opt.value !== value) onChange(opt.value)
+                sounds.select()
               }}
             >
               <span>
@@ -230,14 +255,20 @@ export function Header({
           )}
         </Picker>
       </nav>
-      <button
-        className="icon-button help"
-        type="button"
-        aria-label="Comment jouer ?"
-        onClick={help}
-      >
-        <CircleQuestionMark size={26} strokeWidth={1.7} />
-      </button>
+      <div className="header-actions">
+        <SoundButton />
+        <button
+          className="icon-button help"
+          type="button"
+          aria-label="Comment jouer ?"
+          onClick={() => {
+            help()
+            sounds.tap()
+          }}
+        >
+          <CircleQuestionMark size={26} strokeWidth={1.7} />
+        </button>
+      </div>
     </header>
   )
 }
@@ -294,7 +325,15 @@ export function Progress({
       <span className="counter" aria-live="polite">
         {results.length} <span>/ {total}</span>
       </span>
-      <button className="restart" type="button" aria-label="Nouvelle série" onClick={restart}>
+      <button
+        className="restart"
+        type="button"
+        aria-label="Nouvelle série"
+        onClick={() => {
+          restart()
+          sounds.tap()
+        }}
+      >
         <RotateCcw size={19} /> <span>Nouvelle série</span>
       </button>
     </footer>

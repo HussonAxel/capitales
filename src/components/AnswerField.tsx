@@ -6,8 +6,9 @@ import {
   type CSSProperties,
   type RefObject,
 } from 'react'
-import { ArrowDown, ArrowUp, Check, CornerDownLeft, Eye, X } from 'lucide-react'
-import { motion } from 'motion/react'
+import { ArrowDown, ArrowUp, Check, CornerDownLeft, Eye, Flame, X } from 'lucide-react'
+import { motion, useReducedMotion } from 'motion/react'
+import { sounds } from '../game/sounds'
 import { inRegion, type Place } from '../data/places'
 import { indexAnswers, matchText, normalize, search } from '../game/answers'
 import type { Game, Settings } from '../game/quiz'
@@ -20,7 +21,8 @@ interface Props {
   settings: Settings
   inputRef: RefObject<HTMLInputElement | null>
   phase: Game['phase']
-  wrong: boolean
+  wrongAttempt: number
+  streak: number
   submit: (answer: string) => void
   resetError: () => void
 }
@@ -30,7 +32,8 @@ export function AnswerField({
   alternative,
   settings,
   phase,
-  wrong,
+  wrongAttempt,
+  streak,
   inputRef,
   submit,
   resetError,
@@ -39,6 +42,7 @@ export function AnswerField({
   const completed = phase !== 'typing'
   const easy = level === 'easy'
   const masked = level === 'hard'
+  const reducedMotion = useReducedMotion()
   const [query, setQuery] = useState('')
   const [cursor, setCursor] = useState(0)
   const [overflow, setOverflow] = useState(false)
@@ -72,8 +76,15 @@ export function AnswerField({
   }, [place, target, region, level, phase, resetError])
 
   useLayoutEffect(() => {
-    if (wrong) inputRef.current?.select()
-  }, [wrong, inputRef])
+    if (!wrongAttempt) return
+    inputRef.current?.select()
+    if (reducedMotion) return
+    const shake = board.current?.animate(
+      { transform: [0, -7, 6, -4, 3, 0].map((x) => `translateX(${x}px)`) },
+      { duration: 310, easing: 'ease-out' },
+    )
+    return () => shake?.cancel()
+  }, [wrongAttempt, inputRef, reducedMotion])
 
   function scrolled() {
     const box = list.current
@@ -98,6 +109,7 @@ export function AnswerField({
   function go(delta: number) {
     const index = (cursor + delta + count) % count
     setCursor(index)
+    sounds.select()
     const row = list.current?.children[index] as HTMLElement | undefined
     if (row && list.current) {
       const box = list.current
@@ -187,13 +199,14 @@ export function AnswerField({
               ) {
                 event.preventDefault()
                 edit(matchText(current))
+                sounds.select()
               }
             }}
           />
           {completed && masked && <DecryptedText key={text} text={text} fontSize={inputSize} />}
-          {wrong ? (
-            <span className="answer-meta incorrect" role="status">
-              <X size={20} /> Réessaie
+          {wrongAttempt ? (
+            <span key={wrongAttempt} className="answer-meta incorrect" aria-hidden="true">
+              <X size={18} /> Essai {wrongAttempt} <span>· Réessaie</span>
             </span>
           ) : hasRows ? (
             <span className="answer-meta" aria-live="polite">
@@ -287,7 +300,13 @@ export function AnswerField({
             <div>
               {phase === 'correct' ? (
                 <>
-                  <Check /> Bonne réponse !
+                  <Check className="success-check" /> Bonne réponse !
+                  {streak > 1 && (
+                    <span className="streak">
+                      <Flame size={18} />
+                      {streak} de suite
+                    </span>
+                  )}
                 </>
               ) : (
                 <>

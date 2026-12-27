@@ -5,7 +5,8 @@ import { placeById, regions } from '../data/places'
 import { isFinished, levels, needsReview, reviewErrors, startGame } from '../game/quiz'
 import { promptFor } from '../game/answers'
 import { useSession } from '../session'
-import { Brand } from './Controls'
+import { sounds } from '../game/sounds'
+import { Brand, SoundButton } from './Controls'
 
 export function Summary() {
   const { game, setGame } = useSession()
@@ -25,9 +26,12 @@ export function Summary() {
       <div className="summary-inner">
         <header className="top">
           <Brand />
-          <span>
-            {regions[settings.region]} · {levels[settings.level]}
-          </span>
+          <div className="header-actions">
+            <span>
+              {regions[settings.region]} · {levels[settings.level]}
+            </span>
+            <SoundButton />
+          </div>
         </header>
         <main>
           <h1 id="bilan" tabIndex={-1}>
@@ -45,7 +49,10 @@ export function Summary() {
               <button
                 type="button"
                 className={errors.length ? 'secondary' : 'primary'}
-                onClick={() => setGame(startGame(settings))}
+                onClick={() => {
+                  setGame(startGame(settings))
+                  sounds.tap()
+                }}
               >
                 Nouvelle série <ArrowRight size={20} />
               </button>
@@ -53,7 +60,10 @@ export function Summary() {
                 <button
                   className="primary"
                   type="button"
-                  onClick={() => setGame(reviewErrors(game))}
+                  onClick={() => {
+                    setGame(reviewErrors(game))
+                    sounds.tap()
+                  }}
                 >
                   <RotateCcw size={19} /> Revoir{' '}
                   {errors.length === 1 ? 'mon erreur' : 'mes erreurs'} ({errors.length})
