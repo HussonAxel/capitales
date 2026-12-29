@@ -52,13 +52,13 @@
     padding: 0 0 16px;
   }
   .question {
-    padding: 0;
-    height: clamp(140px, 30dvh, 310px);
+    padding: 16px 0 0;
+    height: calc(clamp(140px, 30dvh, 310px) + 26px);
     flex-shrink: 0;
     position: relative;
   }
   .globe {
-    margin: 0;
+    margin: 0 0 8px;
     height: 53%;
     max-height: 53%;
   }
@@ -81,8 +81,8 @@
   }
   .reveal {
     font-size: 13px;
-    height: 33px;
-    min-height: 33px;
+    height: 36px;
+    min-height: 36px;
     margin-top: 12px;
     gap: 0.45em;
     padding: 0 12px;

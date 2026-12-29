@@ -36,7 +36,7 @@ export function useAnswer({
   const typing = useTypingEffects(reducedMotion)
   const caret = useCaret(inputRef)
   const { setCursor, canComplete, completion, current, blocked } = suggestions
-  const { setIndex, setSelecting } = caret
+  const { setIndex, setSelecting, finePointer } = caret
 
   useLayoutEffect(() => {
     if (completed) drafts.delete(place.id)
@@ -88,9 +88,10 @@ export function useAnswer({
   const choose = useCallback(
     (value: string) => {
       submit(value)
-      inputRef.current?.focus({ preventScroll: true })
+      // Sur mobile, donner le focus au champ ouvre le clavier, même s’il l’a déjà.
+      if (finePointer) inputRef.current?.focus({ preventScroll: true })
     },
-    [inputRef, submit],
+    [finePointer, inputRef, submit],
   )
 
   const confirm = useCallback(() => {

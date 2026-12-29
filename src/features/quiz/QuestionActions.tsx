@@ -40,16 +40,10 @@ function Action({ id, className, pulses, title, label, disabled, onClick, childr
 export function QuestionActions({ quiz, pulses }: { quiz: QuizState; pulses: HotkeyPulses }) {
   const { t } = useLanguage()
   const { game, completed, canGoPrev, canSkip, next, go, submit } = quiz
+  const last = game.results.length === game.deck.length
 
-  if (completed) {
-    return (
-      <Action id="question.next" className="reveal continue" pulses={pulses} onClick={next}>
-        {game.results.length === game.deck.length ? t.question.results : t.question.next}{' '}
-        <ArrowRight size={18} />
-      </Action>
-    )
-  }
-
+  // « Suivant » prend la place de « Passer », jamais celle de « Voir la réponse » :
+  // appuyer plusieurs fois au même endroit révélerait les questions à la chaîne.
   return (
     <div className="question-actions">
       <Action
@@ -69,20 +63,21 @@ export function QuestionActions({ quiz, pulses }: { quiz: QuizState; pulses: Hot
         className="reveal"
         pulses={pulses}
         title={t.revealAnswer}
+        disabled={completed}
         onClick={() => submit(null)}
       >
         <Eye size={18} /> {t.revealAnswer}
       </Action>
       <Action
         id="question.next"
-        className="question-nav"
+        className={`question-nav ${completed ? 'continue' : ''}`}
         pulses={pulses}
-        label={t.question.skipLabel}
-        title={t.question.skipHint}
-        disabled={!canSkip}
-        onClick={() => go(1)}
+        label={completed ? undefined : t.question.skipLabel}
+        title={completed ? undefined : t.question.skipHint}
+        disabled={!completed && !canSkip}
+        onClick={completed ? next : () => go(1)}
       >
-        <span>{t.question.skip}</span>
+        <span>{!completed ? t.question.skip : last ? t.question.results : t.question.next}</span>
         <ArrowRight size={18} />
       </Action>
     </div>

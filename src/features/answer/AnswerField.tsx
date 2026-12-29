@@ -86,8 +86,12 @@ export function AnswerField({
   const { setSelecting } = caret
   useLayoutEffect(() => {
     if (!wrongAttempt) return
-    inputRef.current?.select()
-    setSelecting(true)
+    const input = inputRef.current
+    // `select()` donnerait le focus au champ, donc ouvrirait le clavier du téléphone.
+    if (input && document.activeElement === input) {
+      input.setSelectionRange(0, input.value.length)
+      setSelecting(true)
+    }
     if (reducedMotion) return
     const shake = board.current?.animate(
       { transform: [0, -7, 6, -4, 3, 0].map((x) => `translateX(${x}px)`) },
@@ -170,14 +174,19 @@ export function AnswerField({
           ) : suggestions.visible ? (
             <MatchCount count={count} target={target} reducedMotion={reducedMotion} />
           ) : null}
-          <button
-            type="submit"
-            className="submit-icon"
-            disabled={suggestions.blocked}
-            aria-label={completed ? t.answer.continue : t.answer.submitLabel}
-          >
-            <CornerDownLeft size={23} />
-          </button>
+          {/* Absent après la réponse : un double appui ne doit pas passer la question. */}
+          {!completed && (
+            <button
+              type="submit"
+              className="submit-icon"
+              disabled={suggestions.blocked}
+              aria-label={t.answer.submitLabel}
+              // Le champ garde le focus, et le clavier du téléphone reste comme il est.
+              onMouseDown={(event) => event.preventDefault()}
+            >
+              <CornerDownLeft size={23} />
+            </button>
+          )}
         </div>
 
         {masked && !normalize(query) && !completed && (

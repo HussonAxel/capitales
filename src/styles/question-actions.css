@@ -1,8 +1,17 @@
+/* Trois places fixes : le bouton du milieu ne bouge pas quand les autres changent. */
 .question-actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
   align-items: center;
-  gap: clamp(4px, 2cqw, 16px);
+  width: 100%;
+  gap: clamp(10px, 2cqw, 16px);
   margin-top: clamp(23px, 4.3vh, 48px);
+}
+.question-actions > :first-child {
+  justify-self: end;
+}
+.question-actions > :last-child {
+  justify-self: start;
 }
 .question-actions .reveal {
   margin: 0;
@@ -10,26 +19,35 @@
 .question-nav {
   min-height: 42px;
   min-width: 40px;
-  padding-inline: 8px;
+  padding-inline: 14px;
   gap: 5px;
   font-size: clamp(14px, 1.1vw, 18px);
   font-weight: 530;
   letter-spacing: -0.025em;
+  white-space: nowrap;
   border-radius: 24px;
 }
 .question-nav:hover:enabled {
   background: #ffffff1f;
+}
+.question-nav.continue {
+  color: var(--bg);
+  background: white;
+}
+.question-nav.continue:hover {
+  background: #eff3ff;
 }
 .question-nav.hotkey-lit,
 .reveal.hotkey-lit {
   background: #ffffff2b;
   transform: scale(0.955);
 }
-.continue.hotkey-lit {
+.question-nav.continue.hotkey-lit {
   background: #dfe7ff;
   transform: scale(0.955);
 }
-.question-nav:disabled {
+.question-nav:disabled,
+.question-actions .reveal:disabled {
   opacity: 0.35;
   cursor: default;
 }
@@ -56,19 +74,21 @@
 @container (max-width: 425px) {
   .question-nav {
     font-size: 13px;
-    padding-inline: 4px;
-    min-height: 34px;
+    padding-inline: 10px;
   }
   .question-actions {
-    gap: 4px;
+    gap: 8px;
   }
 }
 @container (max-width: 355px) {
   .question-nav:first-child span {
     display: none;
   }
+  .question-nav {
+    padding-inline: 8px;
+  }
   .question-actions .reveal {
-    padding-inline: 12px;
+    padding-inline: 10px;
   }
 }
 @media (max-width: 760px) {
@@ -76,7 +96,7 @@
     margin-top: 12px;
   }
   .question-nav {
-    min-height: 33px;
+    min-height: 36px;
   }
   .counter .waiting {
     font-size: 10px;
@@ -92,8 +112,8 @@
   .question-actions {
     margin-top: 5px;
   }
-  .continue {
-    margin-top: 5px;
+  .question-nav {
+    min-height: 30px;
   }
 }
 @media (min-width: 761px) and (max-height: 610px) {

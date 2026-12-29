@@ -107,10 +107,3 @@
   min-height: 42px;
   padding: 0 20px;
 }
-.continue {
-  background: white;
-  color: var(--bg);
-}
-.continue:hover {
-  background: #eff3ff;
-}
