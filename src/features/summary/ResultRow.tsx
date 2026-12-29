@@ -32,7 +32,7 @@ export function ResultRow({ result, target, locate }: Props) {
       <div className="status">
         {result.revealed ? (
           <>
-            <Eye size={18} /> {t.summary.revealed}
+            <Eye size={18} /> {result.recalled ? t.summary.recalled : t.summary.revealed}
           </>
         ) : (
           <>

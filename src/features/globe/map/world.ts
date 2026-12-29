@@ -15,6 +15,9 @@ const islands = new Set(
 
 export type Camera = { center: Point; zoom: number }
 export type Locator = { id: string; point: Point }
+// Une ville signalée par l’aide : numérotée comme dans les indices, ou une croix
+// pour une réponse fausse.
+export type Mark = { point: Point; number?: number }
 
 // `within` : pays dont la nation fait partie, comme l’Écosse au Royaume-Uni.
 type Shapes = GeometryCollection<{ label?: Point; within?: string }>
@@ -59,6 +62,13 @@ export const globeRadius = 0.45
 export function initialCamera(world: World, focus?: Locator, expanded = false): Camera {
   if (!focus) return { center: [12, 20], zoom: 1 }
   return { center: focus.point, zoom: expanded ? fit(world, focus) : 1 }
+}
+
+// Garde les villes données dans le cadre, sans perdre de vue la région.
+export function frame(center: Point, points: Point[]): Camera {
+  const reach = Math.max(...points.map((point) => geoDistance(center, point)))
+  const angle = Math.min(1.35 * reach, Math.PI / 2)
+  return { center, zoom: Math.min(12, 1 / Math.sin(angle)) }
 }
 
 // Montrer le pays entier autour du repère, avec au moins deux voisins pour

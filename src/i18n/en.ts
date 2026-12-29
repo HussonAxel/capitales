@@ -60,7 +60,7 @@ export const en: Messages = {
     shortNorth: 'N. America',
     shortSouth: 'S. America',
     level: 'Difficulty',
-    easyHint: 'Full list and assisted typing',
+    easyHint: 'Full list and hints',
     hardHint: 'Untyped letters are scrambled',
     expertHint: 'No suggestions',
     shortExpert: 'Extra',
@@ -95,7 +95,7 @@ export const en: Messages = {
     goal: 'Match each country with its capital, or play the other way around. Choose a region and the length of your round. Nations and territories such as Scotland or Greenland join the countries. The region menu lets you play without them.',
     globe:
       'Drag to spin the globe, click to enlarge it, and zoom with the wheel or two fingers. The country is yellow and the dot marks the city. In extra hard mode, these markers appear once the answer is shown.',
-    easy: 'Click a name, use the A–Z index, or press the ↑ ↓ arrows and Enter. Tab completes what you are typing. Crossed-out answers have already been used and can’t be selected again.',
+    easy: 'Click a name, use the A–Z index, or press the ↑ ↓ arrows and Enter. Tab completes what you are typing. Crossed-out answers have already been used and can’t be selected again. “Get a hint” shows the nearest capitals, then the first letter, and counts as an attempt. A mistake rules out your answer and unlocks the next hint. After the third one, the solution is shown and the question comes back later, without hints.',
     hard: 'The letters you type stay readable. With “pa”, you may see “PaT#7” or “v4Qpa%L”. Type the full name to submit it.',
     expert: 'Type your answer from memory, without a list.',
     speedrun:
@@ -150,6 +150,7 @@ export const en: Messages = {
           : 'capitals',
     position: (current, total) => `${current} of ${total}`,
     alreadyPlaced: () => 'Already placed',
+    ruledOut: () => 'Already ruled out',
     indexLabel: 'Alphabetical index',
     jumpToLetter: (letter) => `Jump to letter ${letter}`,
     attempt: (attempt) => `Attempt ${attempt}`,
@@ -169,6 +170,19 @@ export const en: Messages = {
     choose: 'Choose',
     complete: 'Complete',
     shortcuts: 'Shortcuts',
+  },
+
+  hints: {
+    label: 'Hints',
+    ask: 'Get a hint',
+    misses: 'Answers ruled out',
+    goesWith: 'goes with',
+    nearby: (target) =>
+      target === 'country' ? 'Countries with the nearest capitals' : 'Nearest capitals',
+    startsWith: 'Starts with',
+    letters: (count) => `${count} letters`,
+    returning: 'This question will come back later in the round.',
+    recall: 'Recall',
   },
 
   globe: {
@@ -235,6 +249,7 @@ export const en: Messages = {
     perfect: 'All correct!',
     firstTryTitle: 'On the first try',
     revealed: 'Revealed',
+    recalled: 'Revealed, then recalled',
     attempts: (count) => `${count} attempt${count === 1 ? '' : 's'}`,
   },
 
@@ -393,8 +408,8 @@ export const en: Messages = {
         description: 'Skip the question, or continue once it is answered',
       },
       'question.reveal': {
-        name: 'Show answer',
-        description: 'Reveal the solution to the current question',
+        name: 'Hint or answer',
+        description: 'Give a hint in easy mode, then reveal the solution',
       },
       'answer.prev': {
         name: 'Previous suggestion',

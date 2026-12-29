@@ -1,9 +1,9 @@
-import { useLayoutEffect, useRef, type CSSProperties, type RefObject } from 'react'
+import { useEffectEvent, useLayoutEffect, useRef, type CSSProperties, type RefObject } from 'react'
 import { CornerDownLeft } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import type { Place } from '../../data/places'
-import { normalize } from '../../game/answers'
-import type { Game } from '../../game/quiz'
+import { initialLetter, normalize } from '../../game/answers'
+import { currentHelp, isGuided, isLastStep, type Game } from '../../game/quiz'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import type { HotkeyPulses } from '../shortcuts/useHotkeyPulses'
 import { useShortcut } from '../shortcuts/useShortcut'
@@ -13,6 +13,7 @@ import { Choices } from './Choices'
 import { Commands } from './Commands'
 import { DecryptedText } from './DecryptedText'
 import { Feedback } from './Feedback'
+import { Hints } from './Hints'
 import { useAlignment } from './useAlignment'
 import { useAnswer } from './useAnswer'
 import { useBrowsing } from './useBrowsing'
@@ -83,9 +84,28 @@ export function AnswerField({
     onBrowse: onType,
   })
 
+  const blockedLabel = suggestions.blockedByPlaced
+    ? t.answer.alreadyPlaced(target)
+    : t.answer.ruledOut(target)
+
+  // Le deuxième indice place aussi la liste sur la bonne lettre.
+  const { letters } = suggestions
+  const letter =
+    !completed && isGuided(game) && currentHelp(game).hints > 1 && initialLetter(place[target])
+  const jumpToLetter = useEffectEvent(() => {
+    const anchor = letters.find((anchor) => anchor.letter === letter)
+    if (anchor && anchor.availableIndex >= 0) browsing.jump(anchor.availableIndex)
+  })
+  // Avant l’affichage : la liste se replace dès que les indices la réduisent.
+  useLayoutEffect(() => {
+    if (letter) jumpToLetter()
+  }, [letter, letters, place.id])
+
   const { setSelecting } = caret
+  const wipe = useEffectEvent(answer.wipe)
   useLayoutEffect(() => {
     if (!wrongAttempt) return
+    if (isGuided(game)) wipe()
     const input = inputRef.current
     // `select()` donnerait le focus au champ, donc ouvrirait le clavier du téléphone.
     if (input && document.activeElement === input) {
@@ -99,6 +119,9 @@ export function AnswerField({
     )
     return () => shake?.cancel()
   }, [wrongAttempt, inputRef, reducedMotion, setSelecting])
+
+  const returning =
+    phase === 'revealed' && game.recalls.some(({ id }) => id === place.id) && !isLastStep(game)
 
   const { pulse } = pulses
   const inField = (enabled: boolean) => ({
@@ -121,6 +144,7 @@ export function AnswerField({
         answer.confirm()
       }}
     >
+      {isGuided(game) && <Hints game={game} below={board} reducedMotion={reducedMotion} />}
       <div
         className="lookup"
         ref={board}
@@ -169,7 +193,7 @@ export function AnswerField({
               current={suggestions.activeIndex + 1}
               count={count}
               target={target}
-              blocked={suggestions.blocked}
+              blocked={suggestions.blocked ? blockedLabel : undefined}
             />
           ) : suggestions.visible ? (
             <MatchCount count={count} target={target} reducedMotion={reducedMotion} />
@@ -198,12 +222,20 @@ export function AnswerField({
             browsing={browsing}
             layout={layout}
             masked={masked}
+            blockedLabel={blockedLabel}
             target={target}
             inputRef={inputRef}
             reducedMotion={reducedMotion}
           />
         )}
-        {completed && <Feedback correct={phase === 'correct'} streak={streak} note={place.note} />}
+        {completed && (
+          <Feedback
+            correct={phase === 'correct'}
+            streak={game.recalling ? 0 : streak}
+            note={place.note}
+            returning={returning}
+          />
+        )}
       </div>
       <Commands
         answer={answer}

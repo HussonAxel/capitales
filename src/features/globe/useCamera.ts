@@ -14,7 +14,14 @@ import atlas from '../../data/countries.topo.json?url'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import { loadWorld } from './loadWorld'
 import { draw } from './map/draw'
-import { initialCamera, maxZoom, type Camera, type Locator, type World } from './map/world'
+import {
+  initialCamera,
+  maxZoom,
+  type Camera,
+  type Locator,
+  type Mark,
+  type World,
+} from './map/world'
 
 // À partir de ce zoom, le tracé détaillé remplace le tracé général.
 const closeUpZoom = 2.6
@@ -23,6 +30,8 @@ interface Params {
   canvas: RefObject<HTMLCanvasElement | null>
   world: World
   selection?: Locator
+  marks?: Mark[]
+  view?: Camera
   expanded: boolean
   answered?: boolean
   onInteract?: () => void
@@ -46,12 +55,21 @@ function flight(from: Camera, to: Camera) {
 }
 
 // Le dessin du globe et les déplacements de sa caméra.
-export function useCamera({ canvas, world, selection, expanded, answered, onInteract }: Params) {
+export function useCamera({
+  canvas,
+  world,
+  selection,
+  marks,
+  view,
+  expanded,
+  answered,
+  onInteract,
+}: Params) {
   const { directory } = useLanguage()
   const reduced = useReducedMotion()
   const home = useMemo(
-    () => initialCamera(world, selection, expanded),
-    [world, selection, expanded, answered],
+    () => view ?? initialCamera(world, selection, expanded),
+    [world, selection, view, expanded, answered],
   )
   const camera = useRef(home)
   const frame = useRef(0)
@@ -69,11 +87,13 @@ export function useCamera({ canvas, world, selection, expanded, answered, onInte
   const names = expanded ? directory.mapNames : undefined
   const paint = useCallback(() => {
     if (canvas.current)
-      draw(canvas.current, currentMap(), camera.current, selection, names, spots.current)
-  }, [canvas, currentMap, selection, names])
+      draw(canvas.current, currentMap(), camera.current, selection, names, spots.current, marks)
+  }, [canvas, currentMap, selection, names, marks])
 
   // Le tracé général reste affiché pendant le chargement du détail, ou s’il échoue.
-  const closeUp = zoom >= closeUpZoom
+  // Le petit globe zoome seul pour les indices : il attend un geste du joueur pour
+  // charger le détail, dont la lecture fige la page un instant.
+  const closeUp = zoom >= closeUpZoom && (expanded || moved)
   useEffect(() => {
     if (!closeUp || detail.current) return
     let cancelled = false

@@ -21,7 +21,11 @@ test('raccourcis précédent, suivant, révéler, personnalisation et persistanc
   await expect(page.locator('h1')).toHaveText('France')
   await expect(field).toHaveValue('Pa')
 
-  // Révéler puis continuer au clavier.
+  // Deux indices, révéler puis continuer au clavier.
+  await page.keyboard.press('Control+i')
+  await expect(page.locator('.hint-nearby')).toBeVisible()
+  await page.keyboard.press('Control+i')
+  await expect(page.locator('.hint-letter')).toBeVisible()
   await page.keyboard.press('Control+i')
   await expect(page.locator('.game')).toHaveAttribute('data-phase', 'revealed')
   await page.keyboard.press('Control+ArrowRight')

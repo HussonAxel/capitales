@@ -38,15 +38,29 @@ export function useAnswer({
   const { setCursor, canComplete, completion, current, blocked } = suggestions
   const { setIndex, setSelecting, finePointer } = caret
 
+  const show = useCallback(
+    (draft: string) => {
+      setQuery(draft)
+      setIndex(draft.length)
+      typing.reset(draft.length)
+    },
+    [setIndex, typing.reset],
+  )
+
   useLayoutEffect(() => {
     if (completed) drafts.delete(place.id)
-    const draft = drafts.get(place.id) ?? ''
-    setQuery(draft)
-    setIndex(draft.length)
-    typing.reset(draft.length)
+    show(drafts.get(place.id) ?? '')
     setCursor(null)
     resetError()
-  }, [place, drafts, completed, resetError, setCursor, setIndex, typing.reset])
+  }, [place, drafts, completed, resetError, setCursor, show])
+
+  // Après une erreur en mode guidé : la réponse est écartée, la liste revient entière.
+  const wipe = useCallback(() => {
+    if (!query) return
+    drafts.delete(place.id)
+    show('')
+    setCursor(null)
+  }, [drafts, place.id, query, setCursor, show])
 
   const edit = useCallback(
     (value: string, options?: EditOptions) => {
@@ -103,7 +117,7 @@ export function useAnswer({
     choose(value)
   }, [blocked, choose, completed, current, inputRef, query])
 
-  return { query, suggestions, typing, caret, edit, complete, clear, choose, confirm }
+  return { query, suggestions, typing, caret, edit, complete, clear, wipe, choose, confirm }
 }
 
 export type Answer = ReturnType<typeof useAnswer>

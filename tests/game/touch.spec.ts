@@ -61,10 +61,12 @@ test.describe('tactile', () => {
     await expect(field).not.toBeFocused()
 
     // Clavier ouvert : il le reste, et la saisie est prête à être remplacée.
+    await page.getByRole('button', { name: 'Passer la question' }).tap()
+    await expect(page.locator('h1')).toHaveText('Italie')
     await field.tap()
-    await field.fill('Rome')
+    await field.fill('Lima')
     await submit.tap()
-    await expect.poll(async () => (await saved(page)).mistakes).toBe(3)
+    await expect.poll(async () => (await saved(page)).mistakes).toBe(1)
     await expect(field).toBeFocused()
     await page.keyboard.type('Paris')
     await expect(field).toHaveValue('Paris')
@@ -72,8 +74,9 @@ test.describe('tactile', () => {
 
   test('appuyer plusieurs fois au même endroit ne passe pas la question', async ({ page }) => {
     await load(page)
-    const box = (await page.getByRole('button', { name: 'Voir la réponse' }).boundingBox())!
-    for (let i = 0; i < 4; i++)
+    const box = (await page.getByRole('button', { name: 'Un indice' }).boundingBox())!
+    // Deux indices, la réponse, puis plus rien.
+    for (let i = 0; i < 6; i++)
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
     await expect(page.locator('.game')).toHaveAttribute('data-phase', 'revealed')
     await expect(page.locator('h1')).toHaveText('France')

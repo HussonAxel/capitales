@@ -3,7 +3,9 @@ import { useSession } from '../../app/session'
 import {
   advance,
   currentStreak,
+  hint,
   isFinished,
+  isLastStep,
   navigate,
   respond,
   startGame,
@@ -46,7 +48,7 @@ export function useQuiz() {
   const done = isFinished(game)
   const completed = phase !== 'typing'
   const canGoPrev = !done && !completed && navigate(game, -1) !== game
-  const canSkip = !done && results.length + 1 < deck.length
+  const canSkip = !done && !game.recalling && results.length + 1 < deck.length
 
   // Le chrono part au premier geste, pas à l’affichage de la question.
   const startRun = useCallback(() => setGame((game) => startClock(game, Date.now())), [setGame])
@@ -79,10 +81,11 @@ export function useQuiz() {
       setGame(finishRun(result))
       if (result.mistakes) sounds.wrong()
       else if (result.phase === 'revealed') sounds.reveal()
-      else sounds.correct(currentStreak(result.results), result.results.length === deck.length)
+      else sounds.correct(currentStreak(result.results), isLastStep(result))
 
+      // Une question reposée est déjà dans les statistiques, avec son erreur.
       const latest = result.results.at(-1)
-      if (result.phase === 'typing' || !latest) return
+      if (result.phase === 'typing' || result.recalling || !latest) return
       syncAnswer({
         placeId: latest.id,
         target: settings.target,
@@ -92,8 +95,17 @@ export function useQuiz() {
         localDate: formatLocalDate(),
       })
     },
-    [completed, deck.length, directory, game, next, setGame, settings, syncAnswer],
+    [completed, directory, game, next, setGame, settings, syncAnswer],
   )
+
+  // Un indice tant qu’il en reste, puis la réponse.
+  const assist = useCallback(() => {
+    const helped = hint(game)
+    if (helped === game) return submit(null)
+    setWrongAttempt(0)
+    setGame(helped)
+    sounds.select()
+  }, [game, setGame, submit])
 
   const openMap = useCallback(() => {
     setStudying(completed)
@@ -144,7 +156,8 @@ export function useQuiz() {
       results.length ||
       game.mistakes ||
       game.review ||
-      Object.keys(game.pending).length
+      Object.keys(game.pending).length ||
+      Object.keys(game.help).length
     if (started) setDialog(proposed)
     else start(proposed)
   }
@@ -162,6 +175,7 @@ export function useQuiz() {
     next,
     go,
     submit,
+    assist,
     openMap,
     openShortcuts,
     startRun,

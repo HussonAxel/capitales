@@ -50,7 +50,8 @@ export function useBrowsing({ suggestions, line, reducedMotion, placeId, onBrows
   // Après un changement de taille, garder la ligne active à l’écran, même
   // en fin de série quand la première réponse disponible est très loin.
   const reposition = useEffectEvent(() => {
-    bringToTop(activeIndex, liquidScroll.snap)
+    // Un défilement en cours, vers la lettre d’un indice, continue jusqu’au bout.
+    bringToTop(activeIndex, liquidScroll.isRunning() ? liquidScroll.scrollTo : liquidScroll.snap)
     updateFade()
   })
   useLayoutEffect(() => {

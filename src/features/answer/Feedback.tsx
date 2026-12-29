@@ -5,9 +5,11 @@ interface Props {
   correct: boolean
   streak: number
   note?: string
+  // La question sera reposée plus loin dans la série.
+  returning: boolean
 }
 
-export function Feedback({ correct, streak, note }: Props) {
+export function Feedback({ correct, streak, note, returning }: Props) {
   const { t } = useLanguage()
   return (
     <div className="feedback">
@@ -29,6 +31,7 @@ export function Feedback({ correct, streak, note }: Props) {
         )}
       </div>
       {note && <p>{note}</p>}
+      {returning && <p>{t.hints.returning}</p>}
     </div>
   )
 }

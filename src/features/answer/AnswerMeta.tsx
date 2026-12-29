@@ -28,14 +28,13 @@ export function MatchPosition({
   current: number
   count: number
   target: Target
-  blocked: boolean
+  // Pourquoi la saisie ne peut pas être validée.
+  blocked?: string
 }) {
   const { t } = useLanguage()
   return (
     <span className="answer-meta match-position" role="status">
-      {blocked && count > 0 && (
-        <span className="placed-label">{t.answer.alreadyPlaced(target)}</span>
-      )}
+      {blocked && count > 0 && <span className="placed-label">{blocked}</span>}
       <span className="sr-only">
         {t.answer.position(current, count)} {t.answer.count(target, count)}
       </span>

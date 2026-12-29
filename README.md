@@ -146,6 +146,14 @@ le script passent d’environ 2,9 Mo à 1,1 Mo.
   visibles, barrées et cochées. Les flèches et la complétion avec Tab les sautent.
   Un clic ou Entrée valide le choix. Saisir une réponse déjà placée, même dans
   l’autre langue ou avec une variante admise, ne coûte aucun essai.
+  Une erreur montre à quoi correspond la réponse donnée, l’écarte de la liste et
+  débloque un indice. « Un indice » (`Ctrl+I` / `⌘I`) en donne un sur demande et
+  compte comme un essai. Le premier situe les trois capitales les plus proches,
+  le second donne l’initiale et le nombre de lettres. À la troisième erreur, ou
+  au troisième appui, la réponse s’affiche et la question revient après trois
+  autres, sans indice. Elle reste « à revoir » dans le bilan. Tout est
+  [calculé](src/game/hints.ts) à partir des noms et des coordonnées, sans texte
+  rédigé. Le speedrun garde ses règles, sans indice.
 - **Difficile** aligne les occurrences saisies dans la bande blanche.
   Les caractères restants défilent à chaque frappe et au survol. Seule leur
   quantité est envoyée au composant de masquage. Entrée valide le nom complet.
@@ -161,7 +169,8 @@ le script passent d’environ 2,9 Mo à 1,1 Mo.
   facultatifs. Échap efface le champ.
 - « Passer » (`Ctrl+→` / `⌘→`) laisse la question en attente sans pénalité.
   « Retour » (`Ctrl+←` / `⌘←`) reprend la précédente encore à faire.
-  « Voir la réponse » (`Ctrl+I` / `⌘I`) révèle la solution.
+  « Voir la réponse » (`Ctrl+I` / `⌘I`) révèle la solution, après les indices
+  en mode facile.
   Les questions en attente reviennent en fin de série. Les essais sont
   sauvegardés par question. Les brouillons restent en mémoire jusqu’au
   rechargement ou au changement de niveau ou de série.

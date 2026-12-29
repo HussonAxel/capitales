@@ -5,8 +5,10 @@ import { borderNotes } from '../../../data/borders'
 import { capitals, cityFor, type Point } from '../../../data/coordinates'
 import { directories } from '../../../data/directory'
 import { placeById, places } from '../../../data/places'
+import { nearbyIds } from '../../../game/hints'
 import {
   countryAt,
+  frame,
   initialCamera,
   project,
   readWorld,
@@ -26,6 +28,17 @@ const maps = [
 ] as const
 
 describe('atlas', () => {
+  it('garde dans le cadre les trois capitales proches de chaque question', () => {
+    for (const { id } of places) {
+      const points = nearbyIds(id, { unOnly: false }, []).map((near) => capitals[near])
+      const camera = frame(capitals[id], points)
+      expect(camera.zoom).toBeGreaterThanOrEqual(1)
+      for (const point of points) expect(visible(point, camera), id).toBe(true)
+    }
+    // Une réponse à l’autre bout du monde se voit globe entier.
+    expect(frame(capitals.AU, [capitals.BA]).zoom).toBe(1)
+  })
+
   it.each(maps)('vérifie les contours et les repères de toutes les fiches sur %s', (_, world) => {
     expect(new Set(world.map((c) => c.id)).size).toBe(world.length)
     expect(world.filter((c) => c.playable)).toHaveLength(231)

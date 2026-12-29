@@ -50,8 +50,8 @@ const hotkeys: Record<AppHotkeyId, { name: string; description: string }> = {
     description: 'Passer la question ou continuer après correction',
   },
   'question.reveal': {
-    name: 'Voir la réponse',
-    description: 'Révéler la solution de la question en cours',
+    name: 'Un indice ou la réponse',
+    description: 'Donner un indice en mode facile, puis révéler la solution',
   },
   'answer.prev': {
     name: 'Suggestion précédente',
@@ -140,7 +140,7 @@ export const fr = {
     shortNorth: 'Am. Nord',
     shortSouth: 'Am. Sud',
     level: 'Difficulté',
-    easyHint: 'Liste complète et saisie assistée',
+    easyHint: 'Liste complète et indices',
     hardHint: 'Lettres non saisies brouillées',
     expertHint: 'Aucune suggestion',
     shortExpert: 'Extra',
@@ -176,7 +176,7 @@ export const fr = {
     goal: 'Associe chaque pays à sa capitale, ou inverse le sens du jeu. Choisis une zone et la longueur de ta série. Des nations et territoires comme l’Écosse ou le Groenland complètent les pays. Le menu des zones permet de jouer sans eux.',
     globe:
       'Fais tourner le globe en glissant, agrandis-le d’un clic et zoome à la molette ou avec deux doigts. Le pays est en jaune, le point indique la ville. En extra difficile, ces repères apparaissent après la correction.',
-    easy: 'Clique sur un nom, utilise l’index A–Z ou les flèches ↑ ↓ puis Entrée. La touche Tab complète ta saisie. Les réponses déjà placées sont marquées et ne peuvent plus être réutilisées.',
+    easy: 'Clique sur un nom, utilise l’index A–Z ou les flèches ↑ ↓ puis Entrée. La touche Tab complète ta saisie. Les réponses déjà placées sont marquées et ne peuvent plus être réutilisées. « Un indice » montre les capitales proches, puis la première lettre, et compte comme un essai. Une erreur écarte la réponse donnée et débloque l’indice suivant. À la troisième, la solution s’affiche et la question revient plus loin, sans indice.',
     hard: 'Les lettres saisies restent lisibles. Avec « pa », tu peux voir « PaT#7 » ou « v4Qpa%L ». Écris le nom entier pour valider.',
     expert: 'Écris ta réponse de mémoire, sans liste.',
     speedrun:
@@ -215,6 +215,7 @@ export const fr = {
     position: (current: number, total: number) => `${current} sur ${total}`,
     alreadyPlaced: (target: Target): string =>
       target === 'country' ? 'Déjà placé' : 'Déjà placée',
+    ruledOut: (target: Target): string => (target === 'country' ? 'Déjà écarté' : 'Déjà écartée'),
     indexLabel: 'Index alphabétique',
     jumpToLetter: (letter: string) => `Aller à la lettre ${letter}`,
     attempt: (attempt: number) => `Essai ${attempt}`,
@@ -234,6 +235,20 @@ export const fr = {
     choose: 'Choisir',
     complete: 'Compléter',
     shortcuts: 'Raccourcis',
+  },
+
+  // L’aide du mode facile.
+  hints: {
+    label: 'Indices',
+    ask: 'Un indice',
+    misses: 'Réponses écartées',
+    goesWith: 'correspond à',
+    nearby: (target: Target): string =>
+      target === 'country' ? 'Pays aux capitales les plus proches' : 'Capitales les plus proches',
+    startsWith: 'Commence par',
+    letters: (count: number) => `${count} lettres`,
+    returning: 'Cette question reviendra dans la série.',
+    recall: 'Rappel',
   },
 
   globe: {
@@ -301,6 +316,7 @@ export const fr = {
     perfect: 'Tout juste !',
     firstTryTitle: 'Du premier coup',
     revealed: 'Révélée',
+    recalled: 'Révélée, retrouvée ensuite',
     attempts: (count: number) => `${count} essai${count > 1 ? 's' : ''}`,
   },
 

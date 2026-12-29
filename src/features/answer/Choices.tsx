@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { CornerDownLeft } from 'lucide-react'
 import { motion } from 'motion/react'
-import type { Target } from '../../game/answers'
+import { promptFor, type Target } from '../../game/answers'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import { AlphabetIndex } from './AlphabetIndex'
 import { ChoiceRow } from './ChoiceRow'
@@ -17,6 +17,7 @@ interface Props {
   browsing: Browsing
   layout: Alignment
   masked: boolean
+  blockedLabel: string
   target: Target
   inputRef: RefObject<HTMLInputElement | null>
   reducedMotion: boolean
@@ -27,15 +28,23 @@ export function Choices({
   browsing,
   layout,
   masked,
+  blockedLabel,
   target,
   inputRef,
   reducedMotion,
 }: Props) {
-  const { t } = useLanguage()
-  const { matches, activeIndex, letters, placed, blocked, setCursor } = answer.suggestions
+  const { t, directory } = useLanguage()
+  const { matches, activeIndex, letters, placed, ruledOut, blocked, setCursor } = answer.suggestions
   const { line, sizes } = layout
   const { list, fade, stretched, onScroll } = browsing
   const placedLabel = t.answer.alreadyPlaced(target)
+  // Une réponse écartée rappelle à quoi elle correspond.
+  const struckLabel = (id: string) =>
+    placed.has(id)
+      ? placedLabel
+      : ruledOut.has(id)
+        ? promptFor(target, directory.byId[id])
+        : undefined
   // Ne pas faire traverser des dizaines de lignes à l’indicateur quand on saute
   // d’une lettre à l’autre ou que la recherche réduit la liste.
   const previous = useRef(activeIndex)
@@ -78,17 +87,18 @@ export function Choices({
             size={sizes[i]}
             masked={masked}
             query={answer.query}
-            placedLabel={placed.has(item.id) ? placedLabel : undefined}
+            struckLabel={struckLabel(item.id)}
+            placed={placed.has(item.id)}
             distance={activeIndex < 0 ? undefined : Math.min(2, Math.abs(i - activeIndex))}
             point={setCursor}
             choose={answer.choose}
           />
         ))}
         {!matches.length && (
-          <p className="empty">{blocked ? placedLabel : t.answer.noSuggestion}</p>
+          <p className="empty">{blocked ? blockedLabel : t.answer.noSuggestion}</p>
         )}
       </div>
-      {letters.length > 0 && (
+      {letters.length > 0 && layout.columns > 0 && (
         <AlphabetIndex
           letters={letters}
           activeIndex={activeIndex}

@@ -6,6 +6,7 @@ import type { Place } from '../../data/places'
 import type { Settings } from '../../game/quiz'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import { Globe } from '../globe/Globe'
+import type { HintMap } from './useHintMap'
 
 interface Props {
   place: Place
@@ -16,6 +17,8 @@ interface Props {
   completed: boolean
   celebrate: boolean
   direction: 1 | -1
+  recalling: boolean
+  hintMap: HintMap
   openMap: () => void
   study: () => void
   children: ReactNode
@@ -30,6 +33,8 @@ export function Question({
   completed,
   celebrate,
   direction,
+  recalling,
+  hintMap,
   openMap,
   study,
   children,
@@ -42,6 +47,7 @@ export function Question({
     <section className="question" aria-label={t.question.label}>
       <Globe
         focus={located ? { id: place.id, point } : undefined}
+        {...hintMap}
         answered={completed}
         celebrate={celebrate}
         open={openMap}
@@ -49,6 +55,7 @@ export function Question({
       />
       <div className="question-copy">
         <p className="instruction">
+          {recalling && <span className="recall-tag">{t.hints.recall}</span>}
           {target === 'capital'
             ? (t.question.specialPrompts[place.id] ?? t.question.findCapital)
             : t.question.findCountry}

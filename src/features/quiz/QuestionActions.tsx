@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { AppHotkeyId } from '@tanstack/react-hotkeys'
-import { ArrowLeft, ArrowRight, Eye } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Eye, Lightbulb } from 'lucide-react'
+import { canHint, isLastStep } from '../../game/quiz'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import { useHotkeyHint } from '../shortcuts/useHotkeyHint'
 import type { HotkeyPulses } from '../shortcuts/useHotkeyPulses'
@@ -39,8 +40,10 @@ function Action({ id, className, pulses, title, label, disabled, onClick, childr
 
 export function QuestionActions({ quiz, pulses }: { quiz: QuizState; pulses: HotkeyPulses }) {
   const { t } = useLanguage()
-  const { game, completed, canGoPrev, canSkip, next, go, submit } = quiz
-  const last = game.results.length === game.deck.length
+  const { game, completed, canGoPrev, canSkip, next, go, assist } = quiz
+  const last = completed && isLastStep(game)
+  const hinting = canHint(game)
+  const help = hinting ? t.hints.ask : t.revealAnswer
 
   // « Suivant » prend la place de « Passer », jamais celle de « Voir la réponse » :
   // appuyer plusieurs fois au même endroit révélerait les questions à la chaîne.
@@ -62,11 +65,11 @@ export function QuestionActions({ quiz, pulses }: { quiz: QuizState; pulses: Hot
         id="question.reveal"
         className="reveal"
         pulses={pulses}
-        title={t.revealAnswer}
+        title={help}
         disabled={completed}
-        onClick={() => submit(null)}
+        onClick={assist}
       >
-        <Eye size={18} /> {t.revealAnswer}
+        {hinting ? <Lightbulb size={18} /> : <Eye size={18} />} {help}
       </Action>
       <Action
         id="question.next"

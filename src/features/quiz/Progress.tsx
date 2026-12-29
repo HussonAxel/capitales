@@ -1,7 +1,7 @@
 import { Layers, Link2, RotateCcw } from 'lucide-react'
 import { Picker, type Option } from '../../components/Picker'
 import { idsIn } from '../../data/places'
-import type { Game, Settings } from '../../game/quiz'
+import { currentId, isFinished, type Game, type Settings } from '../../game/quiz'
 import { isTimed } from '../../game/speedrun'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import { sounds } from '../sound/sounds'
@@ -22,7 +22,9 @@ export function Progress({
   const { deck, settings, results, review } = game
   const total = deck.length
   const answered = new Set(results.map((r) => r.id))
-  const waiting = Object.keys(game.pending).length
+  const current = isFinished(game) || game.phase !== 'typing' ? undefined : currentId(game)
+  // Les questions passées, et celles qui reviendront après avoir été révélées.
+  const waiting = new Set([...Object.keys(game.pending), ...game.recalls.map(({ id }) => id)])
   const count = idsIn(settings).length
   const sizes: Option<Settings['size']>[] = [
     { value: 10, label: t.progress.questions(10) },
@@ -53,21 +55,21 @@ export function Progress({
         role="progressbar"
         aria-label={t.progress.label}
         aria-valuenow={results.length}
-        aria-valuetext={t.progress.value(results.length, total, waiting)}
+        aria-valuetext={t.progress.value(results.length, total, waiting.size)}
         aria-valuemin={0}
         aria-valuemax={total}
       >
         {total <= 25 ? (
-          deck.map((id, i) => (
+          deck.map((id) => (
             <span
               key={id}
               className={
-                answered.has(id)
-                  ? 'filled'
-                  : i === game.index
-                    ? 'current'
-                    : Object.hasOwn(game.pending, id)
-                      ? 'pending'
+                id === current
+                  ? 'current'
+                  : waiting.has(id)
+                    ? 'pending'
+                    : answered.has(id)
+                      ? 'filled'
                       : ''
               }
             />
@@ -80,9 +82,9 @@ export function Progress({
       </div>
       <span className="counter" aria-live="polite">
         {results.length} <span>/ {total}</span>
-        {waiting > 0 && (
-          <span className="waiting" title={t.progress.waiting(waiting)}>
-            {t.progress.waiting(waiting)}
+        {waiting.size > 0 && (
+          <span className="waiting" title={t.progress.waiting(waiting.size)}>
+            {t.progress.waiting(waiting.size)}
           </span>
         )}
       </span>

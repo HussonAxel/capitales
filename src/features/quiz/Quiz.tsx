@@ -16,6 +16,7 @@ import { Progress } from './Progress'
 import { Question } from './Question'
 import { QuestionActions } from './QuestionActions'
 import { QuizDialogs } from './QuizDialogs'
+import { useHintMap } from './useHintMap'
 import { useQuiz } from './useQuiz'
 import { useQuizHotkeys } from './useQuizHotkeys'
 
@@ -47,6 +48,7 @@ export function Quiz() {
 
   const { game, dialog, setDialog, done, completed, wrongAttempt, change } = quiz
   const { settings, deck, phase, results, review } = game
+  const hintMap = useHintMap(game, wrongAttempt > 0)
 
   // Synchronise la barre d’adresse avec la configuration courante pour le partage par URL.
   useEffect(() => {
@@ -115,13 +117,13 @@ export function Quiz() {
 
   useEffect(() => {
     if (!dialog && !done) focusField()
-  }, [dialog, phase, deck, game.index, settings, language, done, focusField])
+  }, [dialog, phase, deck, game.index, game.help, settings, language, done, focusField])
 
   if (done) return <Navigate to="/bilan" replace />
 
   const place = currentPlace(game, directory)
   const prompt = promptFor(settings.target, place)
-  const alternative = completed ? results.at(-1)?.alternative : undefined
+  const alternative = completed ? results.find(({ id }) => id === place.id)?.alternative : undefined
   const located = completed || settings.level !== 'expert'
 
   return (
@@ -150,6 +152,8 @@ export function Quiz() {
             completed={completed}
             celebrate={phase === 'correct'}
             direction={quiz.navDirection}
+            recalling={!!game.recalling}
+            hintMap={hintMap}
             openMap={quiz.openMap}
             study={quiz.study}
           >

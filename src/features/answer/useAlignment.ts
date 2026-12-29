@@ -35,8 +35,15 @@ export function useAlignment(
     const { width, height } = dimensions
     const base = Math.round(Math.max(28, Math.min(62, width / 11.85, height / 10.1)))
     const header = Math.round(base * 1.95)
-    // Deux colonnes sur les écrans courts pour garder les lettres lisibles.
-    const columns = height - header - 8 < letters.length * 12 ? 2 : 1
+    // Deux colonnes sur les écrans courts pour garder les lettres lisibles, et
+    // pas d’index quand le clavier et les indices ne lui laissent plus de place.
+    const letterRoom = height - header - 8
+    const columns =
+      letterRoom < Math.ceil(letters.length / 2) * 8.5
+        ? 0
+        : letterRoom < letters.length * 12
+          ? 2
+          : 1
     const indexWidth = letters.length ? columns * 26 : 0
     measuring.font = `630 ${base}px "DM Sans Variable", sans-serif`
     measuring.letterSpacing = `${base * -0.055}px`

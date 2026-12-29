@@ -18,6 +18,11 @@ function read(): unknown {
     game.settings.speedrun ??= false
     game.settings.unOnly ??= game.settings.size === 'all'
   }
+  // Ni indices, ni questions reposées.
+  if (game && typeof game === 'object') {
+    game.help ??= {}
+    game.recalls ??= []
+  }
   return game
 }
 

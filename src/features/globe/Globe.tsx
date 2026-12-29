@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react'
 import overview from '../../data/globe.topo.json?url'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import { loadWorld } from './loadWorld'
-import type { Locator, World } from './map/world'
+import type { Camera, Locator, Mark, World } from './map/world'
 import { MapView } from './MapView'
 
 export interface GlobeProps {
   focus?: Locator
+  // Les villes de l’aide, et la vue qui les montre.
+  marks?: Mark[]
+  view?: Camera
   celebrate?: boolean
   expanded?: boolean
   answered?: boolean

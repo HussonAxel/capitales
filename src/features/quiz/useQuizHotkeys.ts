@@ -12,7 +12,7 @@ export function useQuizHotkeys(quiz: QuizState, { pulse }: HotkeyPulses) {
     enabled: playing && (completed || canSkip),
     pulse,
   })
-  useShortcut('question.reveal', () => quiz.submit(null), {
+  useShortcut('question.reveal', quiz.assist, {
     enabled: playing && !completed,
     pulse,
   })

@@ -11,6 +11,8 @@ import { useMapGestures } from './useMapGestures'
 export function MapView({
   world,
   focus,
+  marks,
+  view,
   celebrate,
   expanded = false,
   answered,
@@ -22,7 +24,16 @@ export function MapView({
   const reduced = useReducedMotion()
   const canvas = useRef<HTMLCanvasElement>(null)
   const selection = useMemo(() => focus, [focus?.id, focus?.point])
-  const controls = useCamera({ canvas, world, selection, expanded, answered, onInteract })
+  const controls = useCamera({
+    canvas,
+    world,
+    selection,
+    marks,
+    view,
+    expanded,
+    answered,
+    onInteract,
+  })
   const gestures = useMapGestures({ canvas, controls, selection, open, explore, onInteract })
 
   return (

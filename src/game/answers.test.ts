@@ -67,7 +67,10 @@ describe('réponses déjà placées', () => {
   it('ignore les variantes et traductions des réponses trouvées ou révélées', () => {
     const start = { ...startGame(defaults), deck: ['ZA', 'GB', 'FR'] }
     const solved = advance(respond(start, 'Le Cap', fr))
-    const game = advance(respond(solved, null, fr))
+    // Une réponse révélée est placée une fois que la question est revenue.
+    const revealed = advance(respond(solved, null, fr))
+    expect(respond(revealed, 'Londres', en).mistakes).toBe(1)
+    const game = { ...revealed, recalls: [] }
     for (const answer of ['LE-CAP', 'Pretoria', 'Cape Town', 'Londres', 'London']) {
       expect(respond(game, answer, en)).toBe(game)
     }

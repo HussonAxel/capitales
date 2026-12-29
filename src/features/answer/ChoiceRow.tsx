@@ -1,5 +1,5 @@
 import { memo, type MouseEvent, type PointerEvent } from 'react'
-import { Check } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { matchText, type Match } from '../../game/answers'
 import { useLanguage } from '../../i18n/LanguageProvider'
@@ -11,7 +11,9 @@ interface Props {
   index: number
   size: Alignment['sizes'][number]
   masked: boolean
-  placedLabel?: string
+  // Pourquoi la ligne est barrée, quand elle l’est.
+  struckLabel?: string
+  placed: boolean
   query: string
   // Écart avec la ligne choisie. Absent quand la liste ne se parcourt pas.
   distance?: number
@@ -24,7 +26,8 @@ export const ChoiceRow = memo(function ChoiceRow({
   index,
   size,
   masked,
-  placedLabel,
+  struckLabel,
+  placed,
   query,
   distance,
   point,
@@ -33,6 +36,7 @@ export const ChoiceRow = memo(function ChoiceRow({
   const { t } = useLanguage()
   const { before, hit, after } = item
   const active = distance === 0
+  const Mark = placed ? Check : X
   // Seules les premières lignes sont animées : la liste peut en compter 195.
   const animated = index < 16
   const interactions = masked
@@ -43,18 +47,18 @@ export const ChoiceRow = memo(function ChoiceRow({
     : {
         role: 'option',
         'aria-selected': active,
-        'aria-disabled': !!placedLabel,
+        'aria-disabled': !!struckLabel,
         'aria-label': matchText(item),
-        'aria-description': placedLabel,
-        title: placedLabel,
-        onPointerMove: placedLabel
+        'aria-description': struckLabel,
+        title: struckLabel,
+        onPointerMove: struckLabel
           ? undefined
           : (event: PointerEvent) => {
               if (event.pointerType === 'mouse' && (event.movementX || event.movementY))
                 point(index)
             },
         onMouseDown: (event: MouseEvent) => event.preventDefault(),
-        onClick: placedLabel ? undefined : () => choose(matchText(item)),
+        onClick: struckLabel ? undefined : () => choose(matchText(item)),
       }
 
   return (
@@ -86,7 +90,7 @@ export const ChoiceRow = memo(function ChoiceRow({
           <span className="after" style={{ fontSize: size.after + 'em' }}>
             {after}
           </span>
-          {placedLabel && <Check className="placed-mark" size={19} aria-hidden="true" />}
+          {struckLabel && <Mark className="placed-mark" size={19} aria-hidden="true" />}
         </>
       )}
     </motion.div>

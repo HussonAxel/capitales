@@ -9,6 +9,7 @@ import {
   type World,
   type Camera,
   type Locator,
+  type Mark,
 } from './world'
 
 const grid = geoGraticule().step([20, 20])()
@@ -22,6 +23,7 @@ export function draw(
   // Les noms à écrire, sur la carte agrandie seulement.
   names?: Record<string, string>,
   spots = new Map<string, Point>(),
+  marks: Mark[] = [],
 ) {
   const expanded = !!names
   const ctx = canvas.getContext('2d')
@@ -96,6 +98,8 @@ export function draw(
   shade.addColorStop(1, '#06288965')
   ctx.fillStyle = shade
   ctx.fillRect(0, 0, size, size)
+  // Le repère de la question, puis ceux de l’aide, sans chevauchement.
+  const taken: { x: number; y: number; radius: number }[] = []
   if (focus && visible(focus.point, camera)) {
     const [x, y] = projection(focus.point)!
     const tiny = selected && Math.sqrt(selected.area) * r * camera.zoom < 36
@@ -112,6 +116,43 @@ export function draw(
     ctx.lineWidth = a * 0.49
     ctx.strokeStyle = '#fff'
     ctx.stroke()
+    taken.push({ x, y, radius: a * 1.5 })
+  }
+  const radius = Math.max(6.5, Math.min(10, r * 0.07))
+  for (const { point, number } of marks) {
+    if (!visible(point, camera)) continue
+    let [x, y] = projection(point)!
+    for (const other of taken) {
+      const gap = other.radius + radius + 1
+      const distance = Math.hypot(x - other.x, y - other.y)
+      if (distance >= gap) continue
+      const [dx, dy] = distance ? [(x - other.x) / distance, (y - other.y) / distance] : [1, 0]
+      x = other.x + dx * gap
+      y = other.y + dy * gap
+    }
+    taken.push({ x, y, radius })
+    circle(x, y, radius)
+    ctx.fillStyle = number ? '#ffda65' : '#a1203c'
+    ctx.fill()
+    ctx.lineWidth = 1.2
+    ctx.strokeStyle = number ? '#102777' : '#fff'
+    ctx.stroke()
+    if (number) {
+      ctx.fillStyle = '#102777'
+      ctx.font = `760 ${radius * 1.45}px "DM Sans Variable",sans-serif`
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText(String(number), x, y + radius * 0.08)
+    } else {
+      const arm = radius * 0.38
+      ctx.beginPath()
+      ctx.moveTo(x - arm, y - arm)
+      ctx.lineTo(x + arm, y + arm)
+      ctx.moveTo(x + arm, y - arm)
+      ctx.lineTo(x - arm, y + arm)
+      ctx.lineWidth = 1.8
+      ctx.stroke()
+    }
   }
   ctx.restore()
   circle(mid, mid, r)
