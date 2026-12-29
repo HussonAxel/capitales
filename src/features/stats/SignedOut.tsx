@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft, BarChart3, User } from 'lucide-react'
 import { useLanguage } from '../../i18n/LanguageProvider'
+import { Benefits } from '../account/Benefits'
 import { sounds } from '../sound/sounds'
 
 export function SignedOut({ openAccount }: { openAccount: () => void }) {
@@ -10,6 +11,7 @@ export function SignedOut({ openAccount }: { openAccount: () => void }) {
       <BarChart3 size={34} />
       <h2>{t.stats.signedOutTitle}</h2>
       <p>{t.stats.signedOutText}</p>
+      <Benefits />
       <div className="actions">
         <button
           type="button"

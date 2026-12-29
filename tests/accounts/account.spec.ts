@@ -49,7 +49,7 @@ test('compte facultatif, streaks quotidiens, stats, séance d’erreurs récurre
   await page.getByRole('button', { name: 'Compte (Camille)' }).click()
   const accountModal = page.getByRole('dialog', { name: 'Mon compte' })
   await expect(accountModal).toBeVisible()
-  await accountModal.getByRole('button', { name: 'Supprimer définitivement mon compte' }).click()
+  await accountModal.getByRole('button', { name: 'Supprimer mon compte' }).click()
   await accountModal.getByPlaceholder('Mot de passe actuel').fill(password)
   await accountModal.getByRole('button', { name: 'Confirmer la suppression' }).click()
   await expect(accountModal).toHaveCount(0)

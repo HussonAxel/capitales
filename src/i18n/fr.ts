@@ -173,18 +173,87 @@ export const fr = {
 
   help: {
     title: 'Comment jouer ?',
-    goal: 'Associe chaque pays à sa capitale, ou inverse le sens du jeu. Choisis une zone et la longueur de ta série. Des nations et territoires comme l’Écosse ou le Groenland complètent les pays. Le menu des zones permet de jouer sans eux.',
-    globe:
-      'Fais tourner le globe en glissant, agrandis-le d’un clic et zoome à la molette ou avec deux doigts. Le pays est en jaune, le point indique la ville. En extra difficile, ces repères apparaissent après la correction.',
-    easy: 'Clique sur un nom, utilise l’index A–Z ou les flèches ↑ ↓ puis Entrée. La touche Tab complète ta saisie. Les réponses déjà placées sont marquées et ne peuvent plus être réutilisées. « Un indice » montre les capitales proches, puis la première lettre, et compte comme un essai. Une erreur écarte la réponse donnée et débloque l’indice suivant. À la troisième, la solution s’affiche et la question revient plus loin, sans indice.',
-    hard: 'Les lettres saisies restent lisibles. Avec « pa », tu peux voir « PaT#7 » ou « v4Qpa%L ». Écris le nom entier pour valider.',
-    expert: 'Écris ta réponse de mémoire, sans liste.',
-    speedrun:
-      'S’ajoute au niveau choisi. Le chrono part à ta première action et s’arrête à la dernière réponse. Révéler une réponse coûte 10 secondes. Ton meilleur temps est gardé pour chaque réglage.',
-    answers:
-      'La liste suit la langue choisie en haut à droite. Les noms de l’autre langue et les variantes connues sont acceptés. Accents, espaces et traits d’union sont facultatifs.',
-    skipping:
-      '« Passer » garde la question pour la fin, sans pénalité. « Retour » reprend la précédente encore en attente. Tous les raccourcis clavier sont visibles et personnalisables.',
+    goal: 'Retrouve la capitale de chaque pays, ou le pays de chaque capitale.',
+    steps: [
+      {
+        title: 'Choisis ta partie',
+        text: 'Règle le sens, la zone et la difficulté en haut de l’écran.',
+      },
+      {
+        title: 'Donne ta réponse',
+        text: 'Écris-la, ou choisis-la dans la liste si ton niveau en propose une.',
+      },
+      {
+        title: 'Passe si tu bloques',
+        text: 'La question revient à la fin, sans pénalité.',
+      },
+    ],
+    levels: 'Les niveaux',
+    more: 'Bon à savoir',
+    // Une idée par point, les mots importants en premier.
+    topics: {
+      easy: {
+        summary: 'Toute la liste, avec des indices',
+        points: [
+          'Les réponses déjà utilisées sont barrées.',
+          '« Un indice » montre les capitales voisines, puis la première lettre.',
+          'Chaque indice compte comme un essai.',
+          'Une erreur écarte ta réponse et débloque l’indice suivant.',
+          'À la troisième erreur, la solution s’affiche. La question revient plus tard, sans indice.',
+        ],
+        keys: 'Au clavier : ↑ ↓ pour choisir, Entrée pour valider, Tab pour compléter.',
+      },
+      hard: {
+        summary: 'Une liste aux lettres brouillées',
+        points: [
+          'Seules les lettres que tu tapes sont lisibles.',
+          'Avec « pa », tu peux voir « PaT#7 » ou « v4Qpa%L ».',
+          'Écris le nom entier pour valider.',
+        ],
+      },
+      expert: {
+        summary: 'De mémoire, sans liste',
+        points: [
+          'Écris la réponse entière, sans suggestion.',
+          'Le globe ne montre le pays et la ville qu’après la correction.',
+        ],
+      },
+      speedrun: {
+        summary: 'Contre la montre, au niveau choisi',
+        points: [
+          'Le chrono part à ta première action et s’arrête à la dernière réponse.',
+          'Voir une réponse coûte 10 secondes.',
+          'Ton meilleur temps est gardé pour chaque réglage.',
+        ],
+      },
+      globe: {
+        title: 'Le globe',
+        summary: 'Le tourner, l’agrandir, zoomer',
+        points: [
+          'Fais-le glisser pour le tourner.',
+          'Clique dessus pour l’agrandir.',
+          'Zoome avec la molette ou deux doigts.',
+          'Le pays est en jaune. Le point indique la ville.',
+        ],
+      },
+      names: {
+        title: 'Les réponses acceptées',
+        summary: 'Accents, langues et variantes',
+        points: [
+          'Accents, espaces et traits d’union sont facultatifs.',
+          'Les noms français et anglais comptent, comme les variantes connues.',
+          'La liste suit la langue choisie en haut à droite.',
+        ],
+      },
+      territories: {
+        title: 'Les nations et territoires',
+        summary: 'Écosse, Groenland, Polynésie…',
+        points: [
+          'Ils se jouent avec les pays.',
+          'Pour les enlever, ouvre le menu des zones et coche « États de l’ONU seulement ».',
+        ],
+      },
+    },
   },
 
   question: {
@@ -324,9 +393,8 @@ export const fr = {
     title: 'Statistiques',
     savedFor: (name: string) => `Progression sauvegardée de ${name}`,
     loading: 'Chargement…',
-    signedOutTitle: 'Suis tes streaks quotidiens et tes erreurs récurrentes',
-    signedOutText:
-      'Le compte est entièrement facultatif. Connecte-toi ou crée un compte pour conserver ta série jour après jour, analyser tes points faibles et lancer des séances ciblées.',
+    signedOutTitle: 'Suis ta série quotidienne et tes erreurs',
+    signedOutText: 'Un compte est facultatif. Il garde ta progression d’un jour à l’autre.',
     signIn: 'Se connecter ou créer un compte',
     continueWithout: 'Continuer sans compte',
     keyFigures: 'Indicateurs clés',
@@ -354,7 +422,7 @@ export const fr = {
     practiceEyebrow: 'Entraînement ciblé',
     practiceTitle: 'Séance sur tes erreurs récurrentes',
     practiceText:
-      'Priorise automatiquement les pays et capitales que tu rates ou révèles le plus souvent, jusqu’à ce que tu les enchaînes sans erreur.',
+      'Les questions que tu rates le plus passent en premier, jusqu’à ce que tu les réussisses.',
     practiceDirection: 'Sens de la séance',
     practiceSize: 'Nombre de questions',
     practiceAll: 'Toutes (max 50)',
@@ -362,7 +430,7 @@ export const fr = {
     practiceEmpty: 'Aucune erreur récurrente dans ce sens pour le moment.',
     mistakesLabel: 'Liste des erreurs récurrentes',
     noMistakes:
-      'Aucune erreur enregistrée dans ce sens pour l’instant. Joue quelques questions pour alimenter tes statistiques.',
+      'Aucune erreur dans ce sens pour l’instant. Joue quelques questions pour en savoir plus.',
     mistakes: (count: number) => `${count} erreur${count > 1 ? 's' : ''}`,
     revealed: (count: number) => `${count} révélée${count > 1 ? 's' : ''}`,
     mastery: (percent: number) => `${percent}% au 1er coup`,
@@ -385,14 +453,19 @@ export const fr = {
     export: 'Exporter (JSON)',
     exported: 'Export JSON téléchargé.',
     signOut: 'Se déconnecter',
-    delete: 'Supprimer définitivement mon compte',
+    delete: 'Supprimer mon compte',
     deleteWarning:
-      'Cette action efface définitivement ton compte, tes streaks et ton historique d’erreurs. Saisis ton mot de passe pour confirmer.',
+      'Ton compte, ta série quotidienne et tes statistiques seront effacés pour toujours.',
+    deletePassword: 'Saisis ton mot de passe pour confirmer',
     currentPassword: 'Mot de passe actuel',
     confirmDelete: 'Confirmer la suppression',
-    lead: 'Tu peux jouer librement sans compte. Crée-en un seulement si tu veux sauvegarder tes streaks quotidiens, consulter tes statistiques et lancer des séances sur tes erreurs récurrentes.',
-    offline:
-      'Le serveur de comptes n’est pas actif dans cet environnement. Tu peux continuer à jouer normalement dans ce navigateur.',
+    lead: 'Tu peux jouer sans compte. Il sert seulement à garder ta progression.',
+    benefits: {
+      streak: 'Ta série quotidienne est gardée',
+      stats: 'Tu vois tes statistiques',
+      practice: 'Tu révises tes erreurs',
+    },
+    offline: 'Les comptes sont indisponibles pour le moment. Tu peux quand même jouer.',
     tabs: 'Choix de connexion',
     signIn: 'Se connecter',
     signUp: 'Créer un compte',
@@ -409,19 +482,17 @@ export const fr = {
     submitSignIn: 'Me connecter',
     forgotPassword: 'Mot de passe oublié ?',
     forgotTitle: 'Réinitialiser ton mot de passe',
-    forgotLead:
-      'Indique l’adresse e-mail de ton compte. Si elle correspond à un compte existant, tu recevras un lien valable 1 heure.',
+    forgotLead: 'Indique l’adresse de ton compte. Tu recevras un lien valable 1 heure.',
     forgotSubmit: 'Envoyer le lien',
     forgotSent:
-      'Si un compte correspond à cette adresse, un lien de réinitialisation vient d’être envoyé. Pense à vérifier tes courriers indésirables.',
+      'Si un compte existe à cette adresse, un lien vient de partir. Regarde aussi dans les indésirables.',
     backToSignIn: 'Retour à la connexion',
     verifyTitle: 'Confirme ton adresse e-mail',
-    verifyLead: (email: string) =>
-      `Un lien de confirmation vient d’être envoyé à ${email}. Ouvre-le pour activer ton compte et te connecter automatiquement.`,
-    verifyHint: 'Ce lien est valable 1 heure. Pense à vérifier tes courriers indésirables.',
+    verifyLead: 'Un e-mail vient de partir vers',
+    verifyAction: 'Ouvre le lien reçu : il active ton compte et te connecte.',
+    verifyHint: 'Le lien est valable 1 heure. Rien reçu ? Regarde dans les indésirables.',
     resendVerification: 'Renvoyer l’e-mail de vérification',
-    resendSent:
-      'Si ce compte attend encore une confirmation, un nouvel e-mail vient d’être envoyé.',
+    resendSent: 'Si ce compte attend une confirmation, un nouvel e-mail vient de partir.',
     verifiedBanner: 'Adresse e-mail confirmée ! Tu es maintenant connecté.',
     verifyErrorBanner: 'Ce lien de vérification a expiré ou n’est plus valide.',
     verifyOpenAccount: 'Renvoyer un lien',
@@ -431,14 +502,12 @@ export const fr = {
     confirmPassword: 'Confirmer le mot de passe',
     resetSubmit: 'Enregistrer le mot de passe',
     resetSuccessTitle: 'Mot de passe mis à jour',
-    resetSuccessText:
-      'Ton nouveau mot de passe est enregistré et tes anciennes sessions ont été fermées.',
+    resetSuccessText: 'Ton mot de passe est enregistré. Tes anciennes sessions sont fermées.',
     resetInvalidTitle: 'Lien invalide ou expiré',
-    resetInvalidText:
-      'Ce lien de réinitialisation a expiré ou a déjà été utilisé. Demande-en un nouveau pour choisir un mot de passe.',
+    resetInvalidText: 'Ce lien a expiré ou a déjà servi. Demandes-en un nouveau.',
     requestNewLink: 'Demander un nouveau lien',
     security:
-      'Mot de passe haché (scrypt), session par cookie HttpOnly, export et suppression à tout moment.',
+      'Ton mot de passe n’est jamais stocké en clair. Tu peux exporter ou supprimer tes données à tout moment.',
     errors: {
       credentials: 'Adresse e-mail ou mot de passe incorrect.',
       exists: 'Un compte existe déjà avec cette adresse e-mail.',
@@ -464,8 +533,7 @@ export const fr = {
   },
 
   shortcuts: {
-    intro:
-      'Clique sur un raccourci pour enregistrer ta propre combinaison. Tes préférences sont sauvegardées localement dans ce navigateur.',
+    intro: 'Clique sur un raccourci pour le changer. Tes choix restent dans ce navigateur.',
     groups: hotkeyGroups,
     hotkeys,
     changed: 'Modifié',

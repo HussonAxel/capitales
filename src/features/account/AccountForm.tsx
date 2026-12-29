@@ -5,6 +5,7 @@ import { useLanguage } from '../../i18n/LanguageProvider'
 import { formatLocalDate } from '../../shared/stats'
 import { sounds } from '../sound/sounds'
 import { authClient } from './authClient'
+import { Benefits } from './Benefits'
 import { ErrorMessage } from './ErrorMessage'
 import { mapAuthError, type AccountError } from './errors'
 import { Field } from './Field'
@@ -180,7 +181,10 @@ export function AccountForm({
         <div className="account-verify-box">
           <Mail size={26} aria-hidden="true" />
           <h3>{t.account.verifyTitle}</h3>
-          <p>{t.account.verifyLead(email.trim())}</p>
+          <p>
+            {t.account.verifyLead} <strong>{email.trim()}</strong>.
+          </p>
+          <p>{t.account.verifyAction}</p>
           <p className="account-verify-hint">{t.account.verifyHint}</p>
         </div>
 
@@ -215,6 +219,7 @@ export function AccountForm({
   if (mode === 'forgot') {
     return (
       <div className="account-auth">
+        <h3 className="account-title">{t.account.forgotTitle}</h3>
         <p className="account-lead">{t.account.forgotLead}</p>
         {!backendAvailable && (
           <p className="account-offline" role="status">
@@ -266,6 +271,7 @@ export function AccountForm({
         {tab('login', LogIn, t.account.signIn)}
         {tab('signup', UserPlus, t.account.signUp)}
       </div>
+      {signup && <Benefits />}
 
       <form className="account-form" onSubmit={submitAuth}>
         {signup && (
@@ -352,7 +358,7 @@ export function AccountForm({
       </form>
 
       <p className="account-security-note">
-        <ShieldCheck size={16} aria-hidden="true" />
+        <ShieldCheck size={18} aria-hidden="true" />
         <span>{t.account.security}</span>
       </p>
     </div>

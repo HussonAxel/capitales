@@ -57,14 +57,17 @@ export function DeleteAccount({ close, setError }: Props) {
   return (
     <form className="delete-confirm" onSubmit={submit}>
       <p>{t.account.deleteWarning}</p>
-      <input
-        type="password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        placeholder={t.account.currentPassword}
-        autoComplete="current-password"
-        required
-      />
+      <label>
+        <span>{t.account.deletePassword}</span>
+        <input
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder={t.account.currentPassword}
+          autoComplete="current-password"
+          required
+        />
+      </label>
       <div className="actions">
         <button type="button" className="secondary" onClick={() => toggle(false)}>
           {t.cancel}

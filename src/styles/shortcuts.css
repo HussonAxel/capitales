@@ -7,10 +7,8 @@
   max-height: 88dvh;
 }
 .modal-body .shortcuts-intro {
-  margin: 10px 0 14px;
-  font-size: 14.5px;
-  line-height: 1.4;
-  color: #46578f;
+  margin: 12px 0 22px;
+  color: #42538c;
 }
 .shortcuts-list {
   overflow-y: auto;
@@ -20,23 +18,21 @@
   padding-inline: 12px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 28px;
 }
 .shortcuts-group h3 {
   margin: 0 0 6px;
   padding-inline: 10px;
-  font-size: 11.5px;
-  font-weight: 670;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #6776aa;
+  font-size: 18px;
+  font-weight: 640;
+  letter-spacing: -0.03em;
 }
 .shortcut-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 8px 10px;
+  padding: 12px 10px;
   border-radius: 13px;
   border-top: 1px solid #ebeffe;
   transition: background-color 0.18s ease-out;
@@ -59,13 +55,13 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.025em;
   color: var(--ink);
 }
 .shortcut-badge {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 620;
   letter-spacing: 0.01em;
   color: var(--blue);
@@ -75,15 +71,15 @@
 }
 .modal-body .shortcut-desc {
   margin: 2px 0 0;
-  font-size: 13px;
-  line-height: 1.32;
+  font-size: 14.5px;
+  line-height: 1.45;
   color: #55669a;
 }
 .modal-body .shortcut-hint,
 .modal-body .shortcut-error {
   margin: 5px 0 0;
-  font-size: 12.5px;
-  line-height: 1.32;
+  font-size: 14px;
+  line-height: 1.45;
   font-weight: 530;
 }
 .modal-body .shortcut-hint {
@@ -154,13 +150,13 @@
   background: #f5f7ff;
   border: 1px solid #e1e8ff;
   border-radius: 16px;
-  padding: 12px 14px;
+  padding: 18px;
 }
 .globe-shortcuts-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 18px;
-  font-size: 13.5px;
+  gap: 12px 20px;
+  font-size: 14.5px;
   font-weight: 520;
   color: #3b4c84;
 }

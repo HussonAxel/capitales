@@ -42,6 +42,28 @@ test('correction, bilan, rechargement et seconde série ciblée', async ({ page 
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '10')
 })
 
+test('l’aide ouvre le niveau en cours et déplie le reste à la demande', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await load(page, { level: 'hard' })
+  await page.getByRole('button', { name: 'Comment jouer ?' }).click()
+  const help = page.getByRole('dialog')
+  const speedrun = help.getByRole('button', { name: /^Speedrun/ })
+  const penalty = help.getByText('Voir une réponse coûte 10 secondes.')
+  await expect(help.getByRole('button', { name: /^Difficile/ })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
+  await expect(help.getByText('Écris le nom entier pour valider.')).toBeVisible()
+  await expect(penalty).toBeHidden()
+  await speedrun.click()
+  await expect(penalty).toBeVisible()
+  // Ouvrir une section ne referme pas celle qu’on lisait.
+  await expect(help.getByText('Écris le nom entier pour valider.')).toBeVisible()
+  await speedrun.click()
+  await expect(penalty).toBeHidden()
+  expect(await help.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBeTruthy()
+})
+
 test('sélecteurs du jeu et raccourcis', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Comment jouer ?' }).click()

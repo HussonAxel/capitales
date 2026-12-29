@@ -92,18 +92,86 @@ export const en: Messages = {
 
   help: {
     title: 'How to play',
-    goal: 'Match each country with its capital, or play the other way around. Choose a region and the length of your round. Nations and territories such as Scotland or Greenland join the countries. The region menu lets you play without them.',
-    globe:
-      'Drag to spin the globe, click to enlarge it, and zoom with the wheel or two fingers. The country is yellow and the dot marks the city. In extra hard mode, these markers appear once the answer is shown.',
-    easy: 'Click a name, use the A–Z index, or press the ↑ ↓ arrows and Enter. Tab completes what you are typing. Crossed-out answers have already been used and can’t be selected again. “Get a hint” shows the nearest capitals, then the first letter, and counts as an attempt. A mistake rules out your answer and unlocks the next hint. After the third one, the solution is shown and the question comes back later, without hints.',
-    hard: 'The letters you type stay readable. With “pa”, you may see “PaT#7” or “v4Qpa%L”. Type the full name to submit it.',
-    expert: 'Type your answer from memory, without a list.',
-    speedrun:
-      'Adds to the chosen level. The clock starts with your first action and stops at the last answer. Showing an answer costs 10 seconds. Your best time is kept for each setting.',
-    answers:
-      'The list follows the language chosen at the top right. Names in the other language and known variants also count. Accents, spaces and hyphens are optional.',
-    skipping:
-      '“Skip” keeps the question for the end, with no penalty. “Back” returns to the last question you skipped. You can view and customize every keyboard shortcut.',
+    goal: 'Find the capital of each country, or the country of each capital.',
+    steps: [
+      {
+        title: 'Set up your round',
+        text: 'Pick the direction, region and difficulty at the top of the screen.',
+      },
+      {
+        title: 'Give your answer',
+        text: 'Type it, or pick it from the list if your level has one.',
+      },
+      {
+        title: 'Skip if you are stuck',
+        text: 'The question comes back at the end, with no penalty.',
+      },
+    ],
+    levels: 'Levels',
+    more: 'Good to know',
+    topics: {
+      easy: {
+        summary: 'The full list, with hints',
+        points: [
+          'Answers you have already used are crossed out.',
+          '“Get a hint” shows the nearest capitals, then the first letter.',
+          'Each hint counts as an attempt.',
+          'A mistake rules out your answer and unlocks the next hint.',
+          'After the third mistake, the solution is shown. The question comes back later, without hints.',
+        ],
+        keys: 'On a keyboard: ↑ ↓ to choose, Enter to submit, Tab to complete.',
+      },
+      hard: {
+        summary: 'A list with scrambled letters',
+        points: [
+          'Only the letters you type are readable.',
+          'With “pa”, you may see “PaT#7” or “v4Qpa%L”.',
+          'Type the full name to submit it.',
+        ],
+      },
+      expert: {
+        summary: 'From memory, without a list',
+        points: [
+          'Type the full answer, with no suggestions.',
+          'The globe only shows the country and city once the answer is shown.',
+        ],
+      },
+      speedrun: {
+        summary: 'Against the clock, at the chosen level',
+        points: [
+          'The clock starts with your first action and stops at the last answer.',
+          'Showing an answer costs 10 seconds.',
+          'Your best time is kept for each setting.',
+        ],
+      },
+      globe: {
+        title: 'The globe',
+        summary: 'Spin it, enlarge it, zoom in',
+        points: [
+          'Drag to spin it.',
+          'Click to enlarge it.',
+          'Zoom with the wheel or two fingers.',
+          'The country is yellow. The dot marks the city.',
+        ],
+      },
+      names: {
+        title: 'Accepted answers',
+        summary: 'Accents, languages and variants',
+        points: [
+          'Accents, spaces and hyphens are optional.',
+          'English and French names both count, as do known variants.',
+          'The list follows the language chosen at the top right.',
+        ],
+      },
+      territories: {
+        title: 'Nations and territories',
+        summary: 'Scotland, Greenland, French Polynesia…',
+        points: [
+          'They are played along with the countries.',
+          'To remove them, open the region menu and tick “UN states only”.',
+        ],
+      },
+    },
   },
 
   question: {
@@ -257,9 +325,8 @@ export const en: Messages = {
     title: 'Statistics',
     savedFor: (name) => `Saved progress for ${name}`,
     loading: 'Loading…',
-    signedOutTitle: 'Track your daily streaks and recurring mistakes',
-    signedOutText:
-      'An account is entirely optional. Sign in or create one to keep your streak going day after day, spot your weak points and start targeted sessions.',
+    signedOutTitle: 'Track your daily streak and your mistakes',
+    signedOutText: 'An account is optional. It keeps your progress from one day to the next.',
     signIn: 'Sign in or create an account',
     continueWithout: 'Continue without an account',
     keyFigures: 'Key figures',
@@ -286,16 +353,14 @@ export const en: Messages = {
     practiceLabel: 'Session on recurring mistakes',
     practiceEyebrow: 'Targeted practice',
     practiceTitle: 'Practice your recurring mistakes',
-    practiceText:
-      'Automatically puts first the countries and capitals you miss or reveal most often, until you get through them without a mistake.',
+    practiceText: 'The questions you miss most come first, until you get them right.',
     practiceDirection: 'Session direction',
     practiceSize: 'Number of questions',
     practiceAll: 'All (max 50)',
     practiceStart: (count) => `Start the session (${count})`,
     practiceEmpty: 'No recurring mistakes in this direction for now.',
     mistakesLabel: 'List of recurring mistakes',
-    noMistakes:
-      'No mistakes recorded in this direction yet. Play a few questions to build up your statistics.',
+    noMistakes: 'No mistakes in this direction yet. Play a few questions to find out more.',
     mistakes: (count) => `${count} mistake${count === 1 ? '' : 's'}`,
     revealed: (count) => `${count} revealed`,
     mastery: (percent) => `${percent}% on the first try`,
@@ -318,14 +383,18 @@ export const en: Messages = {
     export: 'Export (JSON)',
     exported: 'JSON export downloaded.',
     signOut: 'Sign out',
-    delete: 'Permanently delete my account',
-    deleteWarning:
-      'This permanently deletes your account, your streaks and your mistake history. Enter your password to confirm.',
+    delete: 'Delete my account',
+    deleteWarning: 'Your account, daily streak and statistics will be erased forever.',
+    deletePassword: 'Enter your password to confirm',
     currentPassword: 'Current password',
     confirmDelete: 'Confirm deletion',
-    lead: 'You can play freely without an account. Create one only if you want to save your daily streaks, see your statistics and start sessions on your recurring mistakes.',
-    offline:
-      'The account server is not running in this environment. You can keep playing as usual in this browser.',
+    lead: 'You can play without an account. It only saves your progress.',
+    benefits: {
+      streak: 'Your daily streak is saved',
+      stats: 'You can see your statistics',
+      practice: 'You can review your mistakes',
+    },
+    offline: 'Accounts are unavailable right now. You can still play.',
     tabs: 'Sign-in options',
     signIn: 'Sign in',
     signUp: 'Create account',
@@ -342,18 +411,17 @@ export const en: Messages = {
     submitSignIn: 'Sign in',
     forgotPassword: 'Forgot password?',
     forgotTitle: 'Reset your password',
-    forgotLead:
-      'Enter your account email address. If it matches an existing account, we will send you a reset link valid for 1 hour.',
+    forgotLead: 'Enter your account email address. You will get a link valid for 1 hour.',
     forgotSubmit: 'Send reset link',
     forgotSent:
-      'If an account matches this email address, a reset link has been sent. Remember to check your spam folder.',
+      'If an account exists for this address, a link is on its way. Check your spam folder too.',
     backToSignIn: 'Back to sign in',
     verifyTitle: 'Confirm your email address',
-    verifyLead: (email) =>
-      `A confirmation link has been sent to ${email}. Open it to activate your account and sign in automatically.`,
-    verifyHint: 'This link is valid for 1 hour. Remember to check your spam folder.',
+    verifyLead: 'We have just sent an email to',
+    verifyAction: 'Open the link inside: it activates your account and signs you in.',
+    verifyHint: 'The link is valid for 1 hour. Nothing yet? Check your spam folder.',
     resendVerification: 'Resend verification email',
-    resendSent: 'If this account is still awaiting confirmation, a new email has been sent.',
+    resendSent: 'If this account is awaiting confirmation, a new email is on its way.',
     verifiedBanner: 'Email address confirmed! You are now signed in.',
     verifyErrorBanner: 'This verification link has expired or is no longer valid.',
     verifyOpenAccount: 'Resend a link',
@@ -363,13 +431,12 @@ export const en: Messages = {
     confirmPassword: 'Confirm password',
     resetSubmit: 'Save password',
     resetSuccessTitle: 'Password updated',
-    resetSuccessText:
-      'Your new password has been saved and your previous sessions have been signed out.',
+    resetSuccessText: 'Your password has been saved. Your previous sessions are signed out.',
     resetInvalidTitle: 'Invalid or expired link',
-    resetInvalidText:
-      'This reset link has expired or has already been used. Request a new one to choose a password.',
+    resetInvalidText: 'This link has expired or has already been used. Request a new one.',
     requestNewLink: 'Request a new link',
-    security: 'Hashed password (scrypt), HttpOnly session cookie, export and deletion at any time.',
+    security:
+      'Your password is never stored in plain text. You can export or delete your data at any time.',
     errors: {
       credentials: 'Incorrect email address or password.',
       exists: 'An account with this email address already exists.',
@@ -395,8 +462,7 @@ export const en: Messages = {
   },
 
   shortcuts: {
-    intro:
-      'Click a shortcut to record your own combination. Your preferences are saved locally in this browser.',
+    intro: 'Click a shortcut to change it. Your choices stay in this browser.',
     groups: { navigation: 'Navigation', typing: 'Typing', interface: 'Interface' },
     hotkeys: {
       'question.prev': {

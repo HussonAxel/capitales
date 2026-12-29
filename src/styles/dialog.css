@@ -27,6 +27,7 @@ dialog::backdrop {
   font-size: clamp(28px, 3.2vw, 40px);
   letter-spacing: -0.065em;
   line-height: 1.1;
+  text-wrap: balance;
 }
 .modal-header .icon-button {
   margin-right: -10px;
@@ -36,18 +37,11 @@ dialog::backdrop {
 }
 .modal-body p {
   font-size: 16px;
-  line-height: 1.4;
+  line-height: 1.55;
   margin: 18px 0;
   color: #23326b;
-  letter-spacing: -0.018em;
-}
-.help-levels {
-  border-block: 1px solid #d5ddfc;
-}
-.help-levels strong {
-  display: block;
-  color: var(--ink);
-  margin-bottom: 2px;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
 }
 .actions {
   display: flex;
